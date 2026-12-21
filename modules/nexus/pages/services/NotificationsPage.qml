@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Calamity.Config
 import Calamity.I18n
+import qs.components
 import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
@@ -69,6 +71,13 @@ PageBase {
         }
 
         ToggleRow {
+            text: Tr.tr("Keep every chat message")
+            subtext: Tr.tr("Chat apps like Discord replace a chat's notification with each new message; keep the earlier ones too")
+            checked: GlobalConfig.notifs.keepChatHistory
+            onToggled: GlobalConfig.notifs.keepChatHistory = checked
+        }
+
+        ToggleRow {
             text: Tr.tr("Open expanded")
             subtext: Tr.tr("Show notifications expanded by default")
             checked: GlobalConfig.notifs.openExpanded
@@ -76,6 +85,7 @@ PageBase {
         }
 
         StepperRow {
+            // SEARCH: how long dismiss expire duration
             label: Tr.tr("Default timeout")
             // TRANSLATORS: ms is the millisecond unit, leave it untranslated
             subtext: Tr.tr("Time before a notification dismisses (ms)")
@@ -95,6 +105,20 @@ PageBase {
             to: 10
             stepSize: 1
             onMoved: v => GlobalConfig.notifs.groupPreviewNum = Math.round(v)
+        }
+
+        // Sources
+        SectionHeader {
+            text: Tr.tr("Sources")
+        }
+
+        NavRow {
+            first: true
+            last: true
+            icon: "filter_alt"
+            text: Tr.tr("Notification sources")
+            subtext: Tr.tr("Allow, discard or silence notifications from particular apps")
+            onClicked: root.nState.openSubPage(3)
         }
 
         // Toasts
@@ -132,6 +156,13 @@ PageBase {
             text: Tr.tr("Charging changes")
             checked: GlobalConfig.utilities.toasts.chargingChanged
             onToggled: GlobalConfig.utilities.toasts.chargingChanged = checked
+        }
+
+        ToggleRow {
+            text: Tr.tr("Power profile settings applied")
+            subtext: Tr.tr("Show what was applied whenever a profile's settings are applied")
+            checked: GlobalConfig.utilities.toasts.lowPowerModeChanged
+            onToggled: GlobalConfig.utilities.toasts.lowPowerModeChanged = checked
         }
 
         ToggleRow {
@@ -184,9 +215,10 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: Tr.tr("Now playing")
-            checked: GlobalConfig.utilities.toasts.nowPlaying
-            onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
+            text: Tr.tr("Repo update available")
+            subtext: Tr.tr("New commit on cykler-caelestia/shell")
+            checked: GlobalConfig.utilities.toasts.repoUpdateAvailable
+            onToggled: GlobalConfig.utilities.toasts.repoUpdateAvailable = checked
         }
         // Position
         SectionHeader {

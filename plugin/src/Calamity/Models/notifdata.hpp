@@ -47,6 +47,9 @@ class NotifData : public util::RefGated {
     Q_PROPERTY(QString body READ body NOTIFY bodyChanged)
     Q_PROPERTY(QString appIcon READ appIcon NOTIFY appIconChanged)
     Q_PROPERTY(QString appName READ appName NOTIFY appNameChanged)
+    // NOTE(fork): the app's desktop file id, when it sent one: the surest way back to its window (see
+    // Notifs.sourceWindow). Not persisted, like the hints
+    Q_PROPERTY(QString desktopEntry READ desktopEntry NOTIFY desktopEntryChanged)
     Q_PROPERTY(QString image READ image NOTIFY imageChanged)
     Q_PROPERTY(QVariantMap hints READ hints NOTIFY hintsChanged)
     Q_PROPERTY(int progress READ progress NOTIFY progressChanged)
@@ -73,6 +76,7 @@ public:
     [[nodiscard]] QString body() const;
     [[nodiscard]] QString appIcon() const;
     [[nodiscard]] QString appName() const;
+    [[nodiscard]] QString desktopEntry() const;
     [[nodiscard]] QString image() const;
     [[nodiscard]] QVariantMap hints() const;
     [[nodiscard]] int progress() const;
@@ -97,6 +101,7 @@ signals:
     void bodyChanged();
     void appIconChanged();
     void appNameChanged();
+    void desktopEntryChanged();
     void imageChanged();
     void hintsChanged();
     void progressChanged();
@@ -109,10 +114,14 @@ signals:
 
     void changed();
     void closed();
+    // NOTE(fork): a chat app replaced this notification with a new message; the previous one is in
+    // m_previous (see beginReplace)
+    void messageReplaced();
 
 private slots:
     void syncFromBacker();
     void onBackerClosed();
+    void finishReplace();
 
 private:
     qint64 m_createdAt;
@@ -124,6 +133,7 @@ private:
     QString m_appIcon;
     QString m_originalAppIcon;
     QString m_appName;
+    QString m_desktopEntry;
     QString m_image;
     QString m_originalImage;
     QVariantMap m_hints;
@@ -135,6 +145,33 @@ private:
     bool m_hasActionIcons = false;
     QList<NotifAction> m_actions;
     QString m_timeStr;
+
+    // NOTE(fork): a notification a source rule discards: shown as a popup but never kept in the
+    // history, so the store neither lists nor saves it and drops it once no popup is left
+    bool m_transient = false;
+
+    // NOTE(fork): chat history. Chat apps reuse one notification per conversation and replace it
+    // with each new message; for the apps in chatApps the message being replaced is kept as its
+    // own notification. The backer's fields change one signal at a time, so the old message is
+    // snapshotted on the first change and the replacement is only acted on once they have all
+    // arrived (finishReplace)
+    struct Snapshot {
+        qint64 createdAt = 0;
+        QString summary;
+        QString body;
+        QString appIcon;
+        QString appName;
+        QString image;
+        int expireTimeout = 0;
+        Urgency urgency = Urgency::Normal;
+    };
+
+    bool m_synced = false;
+    bool m_replacing = false;
+    Snapshot m_previous;
+
+    void beginReplace();
+    [[nodiscard]] bool keepsHistory() const;
 
     void refreshTimeStr();
     [[nodiscard]] int timeStrInterval() const;

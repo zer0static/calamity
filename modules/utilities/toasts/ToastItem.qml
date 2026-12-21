@@ -6,6 +6,7 @@ import Calamity.I18n
 import Calamity.Scheme
 import qs.components
 import qs.components.effects
+import qs.services
 
 StyledRect {
     id: root

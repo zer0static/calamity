@@ -6,6 +6,7 @@ import Quickshell.Services.SystemTray
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 StyledRect {
     id: root

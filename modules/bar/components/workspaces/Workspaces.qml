@@ -18,10 +18,25 @@ ClipRect {
     required property bool fullscreen
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
-    readonly property bool onSpecial: !!Hypr.specialWorkspaceFor(monitor)
+    // NOTE(fork): switching special workspaces off makes the bar behave as if there were none - no
+    // strip, no dimming, no toggle on click - so the setting is honoured in one place
+    readonly property bool specialEnabled: Config.bar.workspaces.specialWorkspaces
+    readonly property bool onSpecial: root.specialEnabled && !!Hypr.specialWorkspaceFor(monitor)
     readonly property string activeWsAddress: monitor?.activeWorkspace?.address ?? ""
     readonly property int activeWsIdx: activeWsAddress ? workspaceIndex(activeWsAddress) : -1
     readonly property int shown: Math.max(1, Config.bar.workspaces.shown)
+    // NOTE(fork): the pointer over the strip trades the marks for the workspace numbers, and the
+    // pill follows it, so the workspace it is over reads before it is clicked
+    property bool stripHovered: false
+    property string hoveredWs: ""
+    readonly property bool numbersShown: root.stripHovered && Config.bar.workspaces.displayType === BarWorkspaceDisplay.Shapes
+    readonly property int litWsIdx: {
+        if (!root.hoveredWs)
+            return root.activeWsIdx;
+
+        const idx = root.workspaceIndex(root.hoveredWs);
+        return idx >= 0 ? idx : root.activeWsIdx;
+    }
 
     readonly property var wsAddresses: {
         if (Config.bar.workspaces.showUnoccupied)
@@ -77,12 +92,14 @@ ClipRect {
     radius: Tokens.rounding.full
 
     Item {
+        id: strip
+
         anchors.fill: parent
         scale: root.onSpecial ? 0.8 : 1
         opacity: root.onSpecial ? 0.5 : 1
         visible: !root.fullscreen
 
-        layer.enabled: root.blur > 0
+        layer.enabled: root.blur > 0 && PowerSaving.blur
         layer.effect: MultiEffect {
             blurEnabled: true
             blur: root.blur
@@ -128,7 +145,9 @@ ClipRect {
             delegate: Workspace {
                 activeWsAddress: root.activeWsAddress
                 ws: String(Config.bar.workspaces.showUnoccupied ? root.groupOffset + index + 1 : modelData)
+                revealNumber: root.numbersShown
                 monitor: root.monitor
+                screen: root.screen
 
                 displayType: Config.bar.workspaces.displayType
                 showWindows: Config.bar.workspaces.showWindows
@@ -168,7 +187,7 @@ ClipRect {
             sourceComponent: ActiveIndicator {
                 activeWs: {
                     CUtils.dependency(workspaces.itemsDirty);
-                    return workspaces.itemAtIndex(root.activeWsIdx) as Workspace;
+                    return workspaces.itemAtIndex(root.litWsIdx) as Workspace;
                 }
                 mask: workspaces
             }
@@ -176,13 +195,33 @@ ClipRect {
 
         MouseArea {
             anchors.fill: workspaces
+            // A press that lands on a window icon belongs to the icon, so the composed click is let
+            // through to it rather than switching to the workspace that icon sits in
+            propagateComposedEvents: true
+
             onClicked: event => {
-                const ws = (workspaces.itemAt(event.x, event.y) as Workspace)?.ws;
+                const item = workspaces.itemAt(event.x, event.y) as Workspace;
+                if (Config.bar.workspaces.windowActions && item?.windowIconHovered) {
+                    mouse.accepted = false;
+                    return;
+                }
+
+                const ws = item?.ws;
                 if (!ws)
                     return;
-                if (Hypr.focusedWorkspace?.address !== ws)
-                    Hypr.focusWorkspace(ws);
-                else
+
+                // The workspace belongs to this bar's screen, not to whichever one has the focus: switching on the focused
+                // monitor from a bar on the other one went to the wrong place, or nowhere when it was already showing
+                const name = root.monitor?.name;
+                const focusedHere = !name || Hypr.focusedMonitor?.name === name;
+                if (root.activeWsAddress !== ws) {
+                    if (name && Config.bar.workspaces.perMonitor)
+                        Hypr.focusWorkspaceOnMonitor(ws, name);
+                    else
+                        Hypr.focusWorkspace(ws);
+                } else if (!focusedHere)
+                    Hypr.focusMonitor(name);
+                else if (root.specialEnabled)
                     Hypr.toggleSpecial("special");
             }
         }
@@ -194,6 +233,31 @@ ClipRect {
         Behavior on opacity {
             Anim {
                 type: Anim.DefaultEffects
+            }
+        }
+
+        // A handler rather than the click area's own hover: a MouseArea with hover enabled sits
+        // over the window icons and would take their hover with it, so the preview popouts would
+        // never open. A HoverHandler is passive - it watches without holding the pointer
+        HoverHandler {
+            onHoveredChanged: {
+                root.stripHovered = hovered;
+                if (!hovered)
+                    root.hoveredWs = "";
+            }
+
+            onPointChanged: {
+                // The handler reads in the strip's coordinates, the list itself is inset from them
+                const local = workspaces.mapFromItem(strip, point.position.x, point.position.y);
+                let item = workspaces.itemAt(local.x, local.y) as Workspace;
+                // NOTE(fork): in the gap between two workspaces there is no item under the pointer,
+                // and an empty hover put the pill back on the workspace already open, so moving
+                // between two others flashed it home. The gap goes to the nearer of its neighbours
+                // instead, looking a little further out each way until one is found
+                for (let d = 1; !item && d <= 24; d++)
+                    item = (workspaces.itemAt(local.x, local.y - d) ?? workspaces.itemAt(local.x - d, local.y) ?? workspaces.itemAt(local.x, local.y + d) ?? workspaces.itemAt(local.x + d, local.y)) as Workspace;
+                if (item)
+                    root.hoveredWs = item.ws;
             }
         }
     }
@@ -218,6 +282,7 @@ ClipRect {
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.extraSmall
                 monitor: root.monitor
+                screen: root.screen
 
                 scale: 0.5
                 Component.onCompleted: scale = Qt.binding(() => root.onSpecial ? 1 : 0.5)

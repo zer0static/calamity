@@ -5,6 +5,7 @@ import Quickshell
 import Calamity.Config
 import Calamity.Scheme
 import qs.components.controls
+import qs.services
 import qs.modules.launcher.items
 import qs.modules.launcher.services
 
@@ -17,6 +18,9 @@ PathView {
     required property var content
 
     readonly property int itemWidth: Tokens.sizes.launcher.wallpaperWidth * 0.8 + Tokens.padding.medium * 2
+    // NOTE(fork): the screen the launcher is open on, which is the screen a pick sets when
+    // per-screen wallpapers are on (services/WallpaperSelection.qml)
+    readonly property string screenName: (QsWindow.window as QsWindow)?.screen?.name ?? ""
 
     readonly property int numItems: {
         const screen = (QsWindow.window as QsWindow)?.screen;
@@ -24,7 +28,7 @@ PathView {
             return 0;
 
         // Screen width - 4x outer rounding - 2x max side thickness (cause centered)
-        const barMargins = Math.max(Config.border.thickness, panels.bar.implicitWidth);
+        const barMargins = Math.max(Config.border.thickness, panels.bar.insetLeft, panels.bar.insetRight);
         let outerMargins = 0;
         if (panels.popouts.hasCurrent && panels.popouts.currentCenter + panels.popouts.nonAnimHeight / 2 > screen.height - content.implicitHeight - Config.border.thickness * 2)
             outerMargins = panels.popouts.nonAnimWidth;
@@ -36,7 +40,7 @@ PathView {
             return 0;
 
         const maxItemsOnScreen = Math.floor(maxWidth / itemWidth);
-        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, count);
+        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, scriptModel.values.length);
 
         if (visible === 2)
             return 1;
@@ -50,19 +54,23 @@ PathView {
 
         readonly property string search: root.search.text.split(" ").slice(1).join(" ")
 
-        values: WallpaperSearch.query(search)
-        onValuesChanged: root.currentIndex = search ? 0 : values.findIndex(w => w.path === Wallpapers.currentCommitted)
+        values: {
+            // NOTE(fork): read the list here so the model rebuilds when the static/animated filter
+            // changes (WallpaperSearch searches the filtered list)
+            const walls = WallpaperSelection.list;
+            return walls.length >= 0 ? WallpaperSearch.query(search) : [];
+        }
+        onValuesChanged: root.currentIndex = search ? 0 : Math.max(0, values.findIndex(w => w.path === WallpaperSelection.pathFor(root.screenName)))
     }
 
-    Component.onCompleted: currentIndex = Wallpapers.model.entries.findIndex(w => w.path === Wallpapers.currentCommitted)
-    Component.onDestruction: {
-        Wallpapers.reset();
-        Colours.reset();
-    }
+    Component.onCompleted: currentIndex = Math.max(0, WallpaperSelection.list.findIndex(w => w.path === WallpaperSelection.pathFor(root.screenName)))
+    Component.onDestruction: WallpaperSelection.stopPreview()
 
     onCurrentItemChanged: {
         if (currentItem)
-            Wallpapers.setWallpaper((currentItem as WallpaperItem).modelData.path, false);
+            WallpaperSelection.preview((currentItem as WallpaperItem).modelData.path, root.screenName);
+        else
+            WallpaperSelection.stopPreview();
     }
 
     implicitWidth: Math.min(numItems, count) * itemWidth
@@ -101,9 +109,18 @@ PathView {
 
     CustomMouseArea {
         function onWheel(event: WheelEvent): void {
-            if (event.angleDelta.y > 0)
+            // The list only runs sideways, so either axis steps it: vertical for a mouse wheel,
+            // sideways for a two finger trackpad swipe, and pixelDelta for devices that send a
+            // gesture without any angle at all
+            let delta = event.angleDelta.y;
+            if (delta === 0)
+                delta = event.angleDelta.x;
+            if (delta === 0)
+                delta = event.pixelDelta.y + event.pixelDelta.x;
+
+            if (delta > 0)
                 root.decrementCurrentIndex();
-            else if (event.angleDelta.y < 0)
+            else if (delta < 0)
                 root.incrementCurrentIndex();
         }
 

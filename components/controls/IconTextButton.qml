@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 ButtonBase {
     id: root

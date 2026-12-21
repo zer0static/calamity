@@ -4,6 +4,7 @@ import QtQuick.Templates
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 Switch {
     id: root

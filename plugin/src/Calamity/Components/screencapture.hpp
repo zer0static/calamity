@@ -20,6 +20,9 @@ class CaptureSession : public QObject {
     QML_ELEMENT
 
     Q_PROPERTY(calamity::shell::components::AnnotationDocument* document READ document CONSTANT FINAL)
+    // NOTE(fork): a window is captured with transparent rounded corners rather than the bits of
+    // whatever was behind them, so the next save or copy is cut to this radius (in logical pixels)
+    Q_PROPERTY(qreal cornerRadius READ cornerRadius WRITE setCornerRadius NOTIFY cornerRadiusChanged FINAL)
 
 public:
     explicit CaptureSession(QObject* parent = nullptr);
@@ -31,7 +34,11 @@ public:
 
     [[nodiscard]] AnnotationDocument* document() const;
 
+    [[nodiscard]] qreal cornerRadius() const;
+    void setCornerRadius(qreal radius);
+
 signals:
+    void cornerRadiusChanged();
     void unsupported();
     void saved(const QString& path);
     void saveFailed();
@@ -45,6 +52,7 @@ private:
     AnnotationDocument* m_document;
     ImageExporter* m_exporter;
     bool m_unsupportedEmitted = false;
+    qreal m_cornerRadius = 0.0;
 };
 
 class ScreenCapture : public QQuickPaintedItem {

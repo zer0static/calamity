@@ -1,0 +1,107 @@
+import QtQuick
+import QtQuick.Effects
+import Calamity.Config
+import Calamity.Scheme
+import qs.components
+import qs.services
+
+// A card to set other elements on: the surface colour, a container shade, the accent, a wash of
+// the accents, or nothing but its outline. Optionally with a shadow, an outline, accent hairlines
+// along its top and bottom (a band across the screen), and a window's title bar with its three
+// buttons (a terminal window)
+Item {
+    id: root
+
+    property real s: 1
+
+    property var lock: null
+    property var opts: ({})
+
+    readonly property real radius: Math.min((opts.radius ?? 36) * s, Math.min(width, height) / 2)
+    readonly property real barHeight: 44 * s
+
+    StyledRect {
+        id: fill
+
+        anchors.fill: parent
+        radius: root.radius
+        color: ({
+                surface: Colours.tPalette.surface,
+                container: Colours.tPalette.surfaceContainer,
+                high: Colours.tPalette.surfaceContainerHigh,
+                primary: Colours.tPalette.primaryContainer,
+                none: "transparent"
+            })[root.opts.colour] ?? Colours.tPalette.surface
+        border.width: (root.opts.border ?? false) ? Math.max(1, root.s) : 0
+        border.color: Qt.alpha(Colours.palette.outlineVariant, 0.6)
+        gradient: root.opts.colour === "gradient" ? wash : null
+
+        layer.enabled: (root.opts.shadow ?? true) && root.opts.colour !== "none"
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            blurMax: 20
+            shadowColor: Qt.alpha("black", 0.6)
+        }
+    }
+
+    Gradient {
+        id: wash
+
+        orientation: Gradient.Horizontal
+
+        GradientStop {
+            position: 0
+            color: Colours.palette.primaryContainer
+        }
+
+        GradientStop {
+            position: 1
+            color: Colours.palette.tertiaryContainer
+        }
+    }
+
+    Repeater {
+        model: (root.opts.edges ?? false) ? [0, 1] : []
+
+        Rectangle {
+            required property int modelData
+
+            x: root.radius
+            width: root.width - root.radius * 2
+            y: modelData === 0 ? 0 : root.height - height
+            height: Math.max(1, 2 * root.s)
+            color: Qt.alpha(Colours.palette.primary, 0.5)
+        }
+    }
+
+    StyledRect {
+        visible: root.opts.titleBar ?? false
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: root.barHeight
+        topLeftRadius: root.radius
+        topRightRadius: root.radius
+        color: Colours.tPalette.surfaceContainer
+
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: Tokens.padding.large * root.s
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.spacing.small * root.s
+
+            Repeater {
+                model: [Colours.palette.error, Colours.palette.tertiary, Colours.palette.primary]
+
+                Rectangle {
+                    required property color modelData
+
+                    width: 13 * root.s
+                    height: width
+                    radius: width / 2
+                    color: Qt.alpha(modelData, 0.85)
+                }
+            }
+        }
+    }
+}

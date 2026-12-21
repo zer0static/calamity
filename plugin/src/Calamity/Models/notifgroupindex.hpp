@@ -21,6 +21,8 @@ public:
     // Both return whether the group list itself changed
     bool add(NotifData* notif);
     bool remove(NotifData* notif);
+    // NOTE(fork): re-sorts a notification whose creation time changed
+    bool refresh(NotifData* notif);
 
 private:
     QObject* m_owner;

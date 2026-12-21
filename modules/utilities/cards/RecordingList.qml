@@ -11,16 +11,21 @@ import Calamity.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
+import qs.services
+import qs.utils
 
 ColumnLayout {
     id: root
 
     required property var props
     required property ScreenState screenState
+    // NOTE(fork): off for a card that draws the heading, and the caret, itself
+    property bool showHeader: true
 
     spacing: 0
 
     WrapperMouseArea {
+        visible: root.showHeader
         Layout.fillWidth: true
 
         cursorShape: Qt.PointingHandCursor
@@ -117,7 +122,9 @@ ColumnLayout {
                 onClicked: {
                     root.screenState.utilities = false;
                     root.screenState.sidebar = false;
-                    Quickshell.execDetached([...GlobalConfig.general.apps.explorer, recording.modelData.path]);
+                    // The folder the recording is in, not the recording: a file manager
+                    // given the .mp4 itself just complains it is not a folder
+                    Quickshell.execDetached([...GlobalConfig.general.apps.explorer, Paths.parentDir(recording.modelData.path)]);
                 }
             }
 

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Calamity.Config
+import Calamity.Services
 import qs.components
 import qs.services
 import qs.modules.bar.components
@@ -17,7 +18,47 @@ ColumnLayout {
     required property ScreenState screenState
     required property BarPopouts.Wrapper popouts
     required property bool fullscreen
+    // Whether the bar's middle stretch is currently cut away (see ContentWindow.qml) - the
+    // active-window entry hides along with it, rather than its "Desktop" placeholder being left
+    // floating on its own once there's nothing in the middle to anchor it to
+    required property bool middleHidden
     readonly property int vPadding: Tokens.padding.large
+    // The notch shows the time and date on an empty workspace, so the bar's clock steps aside
+    readonly property bool clockHidden: ShellState.componentsFor(screen)?.panels?.notch?.showsClock ?? false
+    // NOTE(fork): the notch shows the countdown instead, when it is up to show it
+    readonly property bool timerHidden: ShellState.componentsFor(screen)?.panels?.notch?.showsTimer ?? false
+    // NOTE(fork): and the download ring, so it is only here while the notch is not showing it
+    readonly property bool downloadsHidden: ShellState.componentsFor(screen)?.panels?.notch?.showsDownloads ?? false
+    // NOTE(fork): and the recording dot, on the same terms
+    readonly property bool recordingHidden: ShellState.componentsFor(screen)?.panels?.notch?.showsRecording ?? false
+
+    // Extent of the empty stretch between the first and last spacer, so the drawers can cut it out of the
+    // frame on an empty workspace (y coordinates along the bar)
+    property real middleStart
+    property real middleEnd
+    readonly property bool hasMiddle: middleEnd > middleStart
+
+    function updateMiddle(): void {
+        let first = null;
+        let last = null;
+        for (let i = 0; i < repeater.count; i++) {
+            const w = repeater.itemAt(i) as EntryWrapper;
+            if (w?.entryId === "spacer") {
+                if (!first)
+                    first = w;
+                last = w;
+            }
+        }
+        middleStart = first ? first.y : 0;
+        middleEnd = last ? last.y + last.height : 0;
+    }
+
+    Timer {
+        id: middleTimer
+
+        interval: 0
+        onTriggered: root.updateMiddle()
+    }
 
     function closeTray(): void {
         if (!Config.bar.tray.compact)
@@ -72,18 +113,29 @@ ColumnLayout {
             popouts.currentName = id.toLowerCase();
             popouts.currentCenter = (ch.item as Item).mapToItem(root, 0, (ch.item as Item).implicitHeight / 2).y ?? 0;
             popouts.hasCurrent = true;
+        } else if (id === "downloads") {
+            // What the ring cannot say: what it is downloading and how fast it is going
+            popouts.currentName = "downloads";
+            popouts.currentCenter = (ch.item as Item).mapToItem(root, 0, (ch.item as Item).implicitHeight / 2).y ?? 0;
+            popouts.hasCurrent = true;
+        } else if (id === "timer") {
+            // The section has room for the ring and nothing more, so hovering it opens the count's own panel
+            popouts.currentName = "timer";
+            popouts.currentCenter = (ch.item as Item).mapToItem(root, 0, (ch.item as Item).implicitHeight / 2).y ?? 0;
+            popouts.hasCurrent = true;
         }
     }
 
     function handleWheel(y: real, angleDelta: point): void {
         const ch = childAt(width / 2, y) as EntryWrapper;
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
-            // Workspace scroll
+            // Workspace scroll. With special workspaces switched off there is nothing to leave,
+            // so the wheel always scrolls the normal workspaces instead
             const mon = Hypr.monitorFor(screen);
             if (!mon || angleDelta.y === 0)
                 return;
 
-            const specialWs = Hypr.specialWorkspaceFor(mon)?.address;
+            const specialWs = Config.bar.workspaces.specialWorkspaces ? Hypr.specialWorkspaceFor(mon)?.address : "";
             if (specialWs)
                 Hypr.toggleSpecial(specialWs);
             else if (mon.activeWorkspace && (angleDelta.y < 0 || mon.activeWorkspace.address !== "1"))
@@ -98,9 +150,9 @@ ColumnLayout {
             // Brightness scroll on bottom half
             const monitor = Brightness.getMonitorForScreen(screen);
             if (angleDelta.y > 0)
-                monitor.setBrightness(monitor.brightness + GlobalConfig.services.brightnessIncrement);
+                monitor.stepBrightness(GlobalConfig.services.brightnessIncrement);
             else if (angleDelta.y < 0)
-                monitor.setBrightness(monitor.brightness - GlobalConfig.services.brightnessIncrement);
+                monitor.stepBrightness(-GlobalConfig.services.brightnessIncrement);
         }
     }
 
@@ -143,6 +195,8 @@ ColumnLayout {
             DelegateChoice {
                 roleValue: "activeWindow"
                 delegate: EntryWrapper {
+                    shown: !root.middleHidden
+
                     ActiveWindow {
                         objectName: "taskbarActiveWindow"
                         bar: root
@@ -153,14 +207,56 @@ ColumnLayout {
             DelegateChoice {
                 roleValue: "tray"
                 delegate: EntryWrapper {
+                    shown: tray.items.count > 0
+
                     Tray {
+                        id: tray
+
                         objectName: "taskbarTray"
+                    }
+                }
+            }
+            DelegateChoice {
+                roleValue: "recording"
+                delegate: EntryWrapper {
+                    // NOTE(fork): the notch's recording dot, in the bar for whenever the notch cannot
+                    // show it - the same trade the download ring below makes
+                    shown: Recording.running && !root.recordingHidden
+
+                    RecordingDot {
+                        objectName: "taskbarRecording"
+                        screenState: root.screenState
+                    }
+                }
+            }
+            DelegateChoice {
+                roleValue: "downloads"
+                delegate: EntryWrapper {
+                    // NOTE(fork): the notch's download ring, in the bar for whenever the notch cannot
+                    // show it - the same trade the countdown below makes
+                    shown: Downloads.busy && !root.downloadsHidden
+
+                    DownloadRing {
+                        objectName: "taskbarDownloads"
+                    }
+                }
+            }
+            DelegateChoice {
+                roleValue: "timer"
+                delegate: EntryWrapper {
+                    // Its own section, above the clock, taking no room at all while no timer is set
+                    shown: CountdownTimer.active && !root.timerHidden
+
+                    TimerRing {
+                        objectName: "taskbarTimer"
                     }
                 }
             }
             DelegateChoice {
                 roleValue: "clock"
                 delegate: EntryWrapper {
+                    shown: !root.clockHidden
+
                     Clock {
                         objectName: "taskbarClock"
                     }
@@ -196,8 +292,28 @@ ColumnLayout {
         Layout.bottomMargin: index === repeater.count - 1 ? root.vPadding : 0
         Layout.alignment: Qt.AlignHCenter
 
+        // Entries can be shown/hidden with a smooth grow/fade (the clock steps aside for the notch's)
+        property bool shown: true
+        property real presence: shown ? 1 : 0
+
+        visible: presence > 0
+        opacity: presence
+        clip: presence < 1
+
         implicitWidth: item?.implicitWidth ?? 0
-        implicitHeight: item?.implicitHeight ?? 0
+        implicitHeight: (item?.implicitHeight ?? 0) * presence
+
+        Behavior on presence {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        onYChanged: middleTimer.restart()
+
+        onHeightChanged: middleTimer.restart()
+
+        Component.onCompleted: middleTimer.restart()
 
         children: item
     }

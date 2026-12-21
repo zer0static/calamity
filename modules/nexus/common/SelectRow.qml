@@ -5,6 +5,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 
 ConnectedRect {
     id: root
@@ -19,6 +20,7 @@ ConnectedRect {
 
     signal selected(item: MenuItem)
 
+    searchLabel: root.label
     Layout.fillWidth: true
     implicitHeight: rowLayout.implicitHeight + rowLayout.anchors.margins * 2
     clip: false

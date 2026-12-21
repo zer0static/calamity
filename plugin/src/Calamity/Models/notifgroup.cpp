@@ -67,6 +67,20 @@ void NotifGroup::remove(NotifData* notif) {
     emit notifsChanged();
 }
 
+// NOTE(fork): moves a notification whose creation time changed (a chat message replaced, see
+// NotifStore::keepReplaced) back into order, without the group ever seeing it gone
+void NotifGroup::reorder(NotifData* notif) {
+    if (!m_notifs.removeOne(notif))
+        return;
+
+    const auto pos = std::ranges::find_if(m_notifs, [notif](const NotifData* n) {
+        return n->createdAt() <= notif->createdAt();
+    });
+    m_notifs.insert(pos, notif);
+    sync();
+    emit notifsChanged();
+}
+
 void NotifGroup::sync() {
     NotifData* imageSource = nullptr;
     NotifData* iconSource = nullptr;

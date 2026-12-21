@@ -130,9 +130,25 @@ class DashboardTokens : public settings::ObjectNode {
     CONFIG_PROPERTY(int, mediaProgressThickness, 6)
     CONFIG_PROPERTY(int, resourceProgressThickness, 6)
     CONFIG_PROPERTY(int, weatherWidth, 275)
+    // Narrowest the home page's calendar card is allowed to get - it is the only card there
+    // that stretches horizontally, so without this a column holding just the calendar would
+    // shrink to the width of its own (zero) implicit size
+    CONFIG_PROPERTY(int, calendarWidth, 340)
+    // Floor for the home page's height, used when nothing content-sized (weather, calendar) is
+    // left enabled and every remaining card would otherwise stretch to nothing
+    CONFIG_PROPERTY(int, homeMinHeight, 300)
+    // Least height each height-flexible home card is given before any spare height is shared
+    // out by weight. These are what keep the page as tall as its contents need: a column of
+    // nothing but flexible cards has no content height of its own to be measured by, and
+    // without them a card sharing a column with the calendar (as the profile does by default)
+    // would be squeezed to nothing
+    CONFIG_PROPERTY(int, homeClockMinHeight, 140)
+    CONFIG_PROPERTY(int, homeProfileMinHeight, 110)
+    CONFIG_PROPERTY(int, homeResourcesMinHeight, 180)
+    CONFIG_PROPERTY(int, homeMediaMinHeight, 200)
     CONFIG_PROPERTY(int, mediaCoverArtSize, 200)
     CONFIG_PROPERTY(int, mediaTabWidth, 1000)
-    CONFIG_PROPERTY(int, mediaTabHeight, 320)
+    CONFIG_PROPERTY(int, mediaTabHeight, 400)
     CONFIG_PROPERTY(int, mediaSectionWidth, 300)
     CONFIG_PROPERTY(int, perfHeroCardWidth, 400)
     CONFIG_PROPERTY(int, perfUsageShapeSize, 100)
@@ -194,14 +210,18 @@ class LockTokens : public settings::ObjectNode {
     CONFIG_PROPERTY(qreal, heightMult, 0.7)
     CONFIG_PROPERTY(qreal, ratio, 16.0 / 9.0)
     CONFIG_PROPERTY(int, centerWidth, 600)
-    CONFIG_PROPERTY(int, showWeatherDetailsHeight, 550)
-    CONFIG_PROPERTY(int, showForecastHeight, 975)
+    // NOTE(fork): these used to compare against the whole lock card's height (WeatherInfo and
+    // Fetch got the full root.height). Now that the side columns are weighted stacks
+    // (modules/lock/Content.qml), each widget only sees its own share of that - a few hundred
+    // px, not the whole card - so these are scaled down to match or they'd never trip
+    CONFIG_PROPERTY(int, showWeatherDetailsHeight, 70)
+    CONFIG_PROPERTY(int, showForecastHeight, 110)
     CONFIG_PROPERTY(int, forecastItemWidth, 51)
     CONFIG_PROPERTY(int, largeLogoWidth, 320)
     CONFIG_PROPERTY(int, largeFontWidth, 400)
-    CONFIG_PROPERTY(int, fetch4LinesHeight, 600)
-    CONFIG_PROPERTY(int, fetch3LinesHeight, 500)
-    CONFIG_PROPERTY(int, showColourBoxRowHeight, 570)
+    CONFIG_PROPERTY(int, fetch4LinesHeight, 90)
+    CONFIG_PROPERTY(int, fetch3LinesHeight, 55)
+    CONFIG_PROPERTY(int, showColourBoxRowHeight, 70)
 };
 
 class WInfoTokens : public settings::ObjectNode {

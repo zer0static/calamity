@@ -70,11 +70,39 @@ models::FileSystemModel* Wallpapers::model() const {
     return m_model;
 }
 
+QVariantMap Wallpapers::modePins() const {
+    return m_modePins;
+}
+
+void Wallpapers::setModePins(const QVariantMap& pins) {
+    if (m_modePins == pins)
+        return;
+
+    m_modePins = pins;
+    emit modePinsChanged();
+}
+
+std::optional<::caelestia::scheme::Mode> Wallpapers::pinnedMode(const QString& path) const {
+    const auto mode = m_modePins.value(path).toString();
+    if (mode == u"light")
+        return ::caelestia::scheme::Mode::Light;
+    if (mode == u"dark")
+        return ::caelestia::scheme::Mode::Dark;
+    return std::nullopt;
+}
+
 void Wallpapers::commit() {
     if (m_committed)
         return;
 
-    wallpaper::set(m_current, ::caelestia::config::Config::instance().scheme().smart()).then(this, [this] {
+    auto smart = ::caelestia::config::Config::instance().scheme().smart();
+    // NOTE(fork): the lib can't be handed a mode, so a wallpaper with a pinned mode goes up in the
+    // scheme's current mode rather than smart scheme's pick; services/WallpaperModes.qml then
+    // switches to the pinned mode if that differs
+    if (pinnedMode(m_current))
+        smart.mode = false;
+
+    wallpaper::set(m_current, smart).then(this, [this] {
         applyState(m_current, true);
     });
 }

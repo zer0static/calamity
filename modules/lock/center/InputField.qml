@@ -8,6 +8,7 @@ import Calamity.I18n
 import Calamity.Scheme
 import qs.components
 import qs.modules.lock
+import qs.services
 
 Item {
     id: root

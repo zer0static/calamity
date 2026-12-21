@@ -37,6 +37,13 @@ Item {
         }
 
         Popout {
+            name: "windowpreview"
+            sourceComponent: WindowPreview {
+                client: root.popouts.windowPreviewClient
+            }
+        }
+
+        Popout {
             id: networkPopout
 
             name: "network"
@@ -122,6 +129,18 @@ Item {
         Popout {
             name: "lockstatus"
             sourceComponent: LockStatus {}
+        }
+
+        Popout {
+            name: "timer"
+            sourceComponent: TimerDetails {}
+        }
+
+        Popout {
+            // NOTE(fork): the download ring in the bar says nothing on its own, so hovering it opens
+            // what the notch's bubble shows too
+            name: "downloads"
+            sourceComponent: DownloadDetails {}
         }
 
         Repeater {

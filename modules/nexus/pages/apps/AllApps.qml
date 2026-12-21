@@ -10,6 +10,7 @@ import Calamity.Scheme
 import qs.components
 import qs.utils
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root

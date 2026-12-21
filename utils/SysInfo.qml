@@ -14,13 +14,15 @@ Singleton {
     property string osPrettyName
     property string osId
     property list<string> osIdLike
-    property string osLogo: Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`)
+    property string osLogo: Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.png`)
     property bool isDefaultLogo: true
 
     property string uptime
     // Uptime trimmed to its two largest components
     property string uptimeShort
     readonly property string user: Quickshell.env("USER")
+    // NOTE(fork): the account's full name (the first part of its GECOS field), or "" without one
+    property string realName
     readonly property string wm: Quickshell.env("XDG_CURRENT_DESKTOP") || Quickshell.env("XDG_SESSION_DESKTOP")
     readonly property string shell: Quickshell.env("SHELL").split("/").pop()
 
@@ -62,7 +64,7 @@ Singleton {
 
             const logo = Quickshell.iconPath(fd("LOGO"), true);
             if (GlobalConfig.general.logo === "calamity") {
-                root.osLogo = Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`);
+                root.osLogo = Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.png`);
                 root.isDefaultLogo = true;
             } else if (GlobalConfig.general.logo) {
                 root.osLogo = Quickshell.iconPath(GlobalConfig.general.logo, true) || "file://" + Paths.absolutePath(GlobalConfig.general.logo);
@@ -85,6 +87,15 @@ Singleton {
     FileView {
         path: "/proc/sys/kernel/osrelease"
         onLoaded: root.kernel = text().trim()
+    }
+
+    FileView {
+        path: "/etc/passwd"
+        printErrors: false
+        onLoaded: {
+            const line = text().split("\n").find(l => l.startsWith(`${root.user}:`)) ?? "";
+            root.realName = (line.split(":")[4] ?? "").split(",")[0].trim();
+        }
     }
 
     FileView {

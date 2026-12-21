@@ -4,6 +4,7 @@ import Calamity.Components
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 BusyIndicator {
     id: root

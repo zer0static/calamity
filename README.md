@@ -1,1082 +1,285 @@
-<h1 align=center>calamity-shell</h1>
+<h1 align=center>cykler-caelestia</h1>
 
 <div align=center>
 
-![GitHub last commit](https://img.shields.io/github/last-commit/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
-![GitHub Repo stars](https://img.shields.io/github/stars/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=b9c8da)
-![GitHub repo size](https://img.shields.io/github/repo-size/caelestia-dots/shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
-[![Ko-Fi donate](https://img.shields.io/badge/donate-kofi?style=for-the-badge&logo=ko-fi&logoColor=ffffff&label=ko-fi&labelColor=101418&color=f16061&link=https%3A%2F%2Fko-fi.com%2Fsoramane)](https://ko-fi.com/soramane)
-[![Discord invite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscordapp.com%2Fapi%2Finvites%2FBGDCFCmMBk%3Fwith_counts%3Dtrue&query=approximate_member_count&style=for-the-badge&logo=discord&logoColor=ffffff&label=discord&labelColor=101418&color=96f1f1&link=https%3A%2F%2Fdiscord.gg%2FBGDCFCmMBk)][discord]
+A personal fork of [caelestia-dots/shell](https://github.com/caelestia-dots/shell) with the features we wanted on top of it.
+
+https://github.com/user-attachments/assets/83bc3015-1b8b-4b44-988c-f8a59c1dafeb
+
+**[▶ Watch the full showcase](https://cykler.dev/projects/calamity)**
+
+![GitHub last commit](https://img.shields.io/github/last-commit/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
+![GitHub release](https://img.shields.io/github/v/release/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
+![GitHub issues](https://img.shields.io/github/issues/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
+![GitHub repo size](https://img.shields.io/github/repo-size/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
+![GitHub license](https://img.shields.io/github/license/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
+[![Discord](https://img.shields.io/discord/1226845772159651880?style=flat-square&labelColor=101418&color=9ccbfb&logo=discord&logoColor=white&label=discord)](https://discord.gg/vYSmgeASsm)
 
 </div>
 
-https://github.com/user-attachments/assets/0840f496-575c-4ca6-83a8-87bb01a85c5f
-
-## Components
-
-- Widgets: [`Quickshell`](https://quickshell.outfoxxed.me)
-- Window manager: [`Hyprland`](https://hypr.land)
-- Dots: [`calamity`][dots-repo]
-
-## Installation
-
-> [!NOTE]
-> This repo is for Calamity's desktop shell only. If you want installation instructions
-> for the entire dotfiles (which include this shell), head to [the main repo][dots-repo] instead.
-
-### Arch Linux
-
 > [!WARNING]
-> If you want to make your own changes/tweaks to the shell, do NOT edit the files installed by the AUR
-> package. Instead, follow the instructions in the [manual installation section](#manual-installation).
+> **Optimised for our systems first.** The fork is built and tested around our own setups, but
+> it should work on most other systems. If you run into an error, please open an
+> [issue](https://github.com/cykler-caelestia/shell/issues).
 
-The shell is available from the AUR as `calamity-shell`. You can install it with an AUR helper (recommended),
-like [`paru`](https://github.com/morganamilo/paru), or by manually downloading the PKGBUILD and running `makepkg -si`.
+<details open>
+<summary><h2>Showcase</h2></summary>
 
-A package following the latest commit also exists as `calamity-shell-git`. This is bleeding-edge
-and likely to be unstable/have bugs. Regular users are recommended to use the stable package (`calamity-shell`).
+<table>
+  <tr>
+    <td width="25%"><a href="docs/screenshots/desktop-widgets.webp"><img src="docs/screenshots/desktop-widgets.webp" alt="Desktop widgets"></a></td>
+    <td width="25%"><a href="docs/screenshots/media-equalizer.webp"><img src="docs/screenshots/media-equalizer.webp" alt="Music and equalizer"></a></td>
+    <td width="25%"><a href="docs/screenshots/overview.webp"><img src="docs/screenshots/overview.webp" alt="Window overview"></a></td>
+    <td width="25%"><a href="docs/screenshots/launcher-ai.webp"><img src="docs/screenshots/launcher-ai.webp" alt="Launcher AI"></a></td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="docs/screenshots/sidebar-todo.webp"><img src="docs/screenshots/sidebar-todo.webp" alt="Sidebar to-do and utilities"></a></td>
+    <td width="25%"><a href="docs/screenshots/settings-audio.webp"><img src="docs/screenshots/settings-audio.webp" alt="Settings and audio"></a></td>
+    <td width="25%"><a href="docs/screenshots/updates-phone.webp"><img src="docs/screenshots/updates-phone.webp" alt="Updates and phone"></a></td>
+    <td width="25%"><a href="docs/screenshots/dev-workspace.webp"><img src="docs/screenshots/dev-workspace.webp" alt="Development workspace"></a></td>
+  </tr>
+</table>
 
-### Nix
+</details>
 
-You can run the shell directly via `nix run`:
+<details>
+<summary><h2>Features added in this fork</h2></summary>
+
+Our own work on top of upstream, plus upstream work we've pulled in and built on. The main features
+are grouped by area below.
+
+### Lock screen & login
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Lock screen editor** | Build your own lock screen: drag, resize and restyle any element, or start from 37 presets | *Nexus → Lock screen* | [▶](https://cykler.dev/calamity/demos/lock-screen) |
+| **SDDM login theme** | A login screen in the shell's colours, with Wi-Fi, battery and a power menu | [plugins](https://github.com/cykler-caelestia/plugins) | [▶](https://cykler.dev/calamity/demos/login-screen) |
+| **Polkit agent** | Password prompts for privileged actions in the shell instead of the GNOME dialog | *Whole session* | [▶](https://cykler.dev/calamity/demos/polkit) |
+
+### Desktop & widgets
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Desk editor** | Zoomed-out editing of the desktop: drag widgets in, resize them from any corner, and open a panel's settings from its page | Right-click the desktop, or hold a widget | [▶](https://cykler.dev/calamity/demos/desk-editor) |
+| **Desktop widgets** | Over 30 widget cards in four surface styles, arranged by dragging, plus app shortcuts | *Nexus → Panels → Desktop* | [▶](https://cykler.dev/calamity/demos/desktop) |
+| **Desktop lyrics** | Synced lyrics on the wallpaper, the sung word lit and each line scrolling as it plays | *Nexus → Panels → Wallpaper* | [▶](https://cykler.dev/calamity/demos/desktop-lyrics) |
+| **Drop shelf** | A shelf for files: drag them in from any window and back out where you want them | Notch / desktop widgets | [▶](https://cykler.dev/calamity/demos/drop-shelf) |
+| **Live wallpapers** | Video wallpapers with play, pause and speed, a matching login frame, and a pause while nothing can see them | *Nexus → Wallpaper & style* | - |
+| **Per-screen wallpapers** | Give each monitor its own wallpaper, picked from the launcher or the wallpaper page | *Nexus → Wallpaper & style* | - |
+| **Website builds** | A repository's current build and the step it is on, in the notch and as a desktop widget | *Nexus → Services → Website builds* | [▶](https://cykler.dev/calamity/demos/website-builds) |
+| **Calendar events** | Your GNOME Calendar events on the dashboard, desktop widgets and lock screen | *Nexus → Panels → Dashboard* | [▶](https://cykler.dev/calamity/demos/calendar-events) |
+| **Notch** | A dynamic island for the clock, music, timers, notifications, dropped files and password prompts, and for mic or camera use | *Nexus → Panels → Notch* | [▶](https://cykler.dev/calamity/demos/notch) |
+| **Download progress** | Browser and Steam downloads as a filling ring in the bar or notch | Bar / notch | [▶](https://cykler.dev/calamity/demos/download-progress) |
+
+### Layout & panels
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Layout editor** | Drag every part of the shell (bar, launcher, dashboard, notch, popups) into place | *Nexus → Layout* | [▶](https://cykler.dev/calamity/demos/layout) |
+| **Window overview** | Every workspace and window in one grid to jump to, rearrange and drag between; 4-finger swipes open and close it, and it slides in from the left edge | 4-finger swipe / hot corner | [▶](https://cykler.dev/calamity/demos/overview) |
+| **Workspace window previews** | Hover a window's icon in the taskbar for a live preview | Taskbar | [▶](https://cykler.dev/calamity/demos/window-previews) |
+| **Customisable control centre** | Choose, order and resize the utilities cards in a live preview, and drag hidden toggles back out of the tray | *Nexus → Panels → Utilities* | [▶](https://cykler.dev/calamity/demos/control-centre) |
+| **Dashboard grid** | Lay out the dashboard's home page as a grid of resizable cards, quick toggles, sliders and widgets, edited in place, with tiles that reshape to their content | Hold a tile on the dashboard | [▶](https://cykler.dev/calamity/demos/dashboard-layout) |
+| **Hot corners** | Give each screen corner its own action | *Nexus → Panels → Hot corners* | [▶](https://cykler.dev/calamity/demos/hot-corners) |
+
+### Screenshots
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Image editor** | Replaces `swappy`: draw, add text, shapes and arrows, blur, crop, and paste and cut out images | After a screenshot | [▶](https://cykler.dev/calamity/demos/image-editor) |
+| **Screenshot preview** | Captures go to the clipboard with a thumbnail you can click to edit or save | After a screenshot | [▶](https://cykler.dev/calamity/demos/screenshot) |
+| **OCR & Google Lens** | Copy the text from a screen region, or look it up in Google Lens | Launcher `>ocr` / `>lens` | [▶](https://cykler.dev/calamity/demos/launcher-ocr-lens) |
+| **QR & barcode scanner** | Copy or open the QR code or barcode in a screen region | Launcher `>qrscan`, right-click menu, hot corner, `Super + Shift + Q` (a plugin) | - |
+| **Webcam mirror** | A live picture from the camera in a small floating window | Launcher `>webcam`, right-click menu, utilities button (a plugin) | - |
+
+### Audio & media
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Music player & library** | Play your local music in the shell, with a queue and library browser | *Notif popout → Library* | [▶](https://cykler.dev/calamity/demos/media-player) |
+| **Per-app volume** | Set each app's volume on its own | *Dashboard → Media*, *Nexus → Audio* | [▶](https://cykler.dev/calamity/demos/per-app-volume) |
+| **Play on several devices** | Play through several outputs at once, like speakers and a headset | *Nexus → Audio*, bar audio popout | [▶](https://cykler.dev/calamity/demos/multiple-outputs) |
+| **System-wide equalizer** | A ten-band equalizer with presets for everything you hear | *Nexus → Plugins* | [▶](https://cykler.dev/calamity/demos/equalizer) |
+| **Desktop visualiser** | A spectrum along the bottom or top of the screen, with styles, colours and response curves | *Nexus → Panels → Wallpaper* | [▶](https://cykler.dev/calamity/demos/floor-visualiser) |
+
+### Notifications
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Notification silencing** | Allow, silence or discard each app's notifications, plus do-not-disturb | *Nexus → Services → Notifications* | [▶](https://cykler.dev/calamity/demos/notification-silencing) |
+| **Notification dock improvements** | Chat apps keep every message, each with its own picture | *Sidebar* | [▶](https://cykler.dev/calamity/demos/notifications) |
+
+### Productivity
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **To-do list** | Several lists with deadlines, reminders, notes and subtasks, renamed and reordered as you like | *Notif popout → To-do* | [▶](https://cykler.dev/calamity/demos/launcher-todo) |
+| **Notepad** | Plain-text notes in a folder of your choice, saved as you type | *Notif popout → Notepad* | [▶](https://cykler.dev/calamity/demos/notepad) |
+| **AI search & chat** | Ask from the launcher or chat in the sidebar, with Gemini, OpenAI, Anthropic, Ollama and more | *Nexus → Plugins*, then launcher `>ai` and *Sidebar* | [▶](https://cykler.dev/calamity/demos/launcher-ai) |
+| **Timers, stopwatch & alarms** | A countdown, a stopwatch with laps and alarms that ring with the panel shut | *Utilities → Timer* | [▶](https://cykler.dev/calamity/demos/timer) |
+| **SSH hosts** | Connect to a host from your `~/.ssh/config` | Launcher `>ssh` | [▶](https://cykler.dev/calamity/demos/launcher-ssh) |
+| **Clipboard history** | Search recent copies and paste one into the window you came from | Launcher `>clip` (off by default) | [▶](https://cykler.dev/calamity/demos/clipboard-history) |
+
+### Devices & connectivity
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Wi-Fi & Bluetooth device map** | Nearby networks and devices as a solar system; click one to connect or pair | *Nexus → Network / Connected devices* | [▶](https://cykler.dev/calamity/demos/nearby-map) |
+| **Phone integration** | Send files, browse storage and mirror the screen of an Android phone over KDE Connect | *Nexus → Plugins*, then *Utilities card* | [▶](https://cykler.dev/calamity/demos/phone-integration) |
+| **Displays page** | Arrange monitors and set resolution, refresh rate and scale, with automatic revert | *Nexus → Displays* | [▶](https://cykler.dev/calamity/demos/displays) |
+| **Battery & power management** | Automatic power saving per plug state and power profile, with battery thresholds, a charge history, idle timeouts on a timeline and a charge limit where the laptop's firmware allows one | *Nexus → Power & battery* | [▶](https://cykler.dev/calamity/demos/battery) |
+| **Input settings** | Mouse and touchpad speed, scrolling and acceleration | *Nexus → Input* | [▶](https://cykler.dev/calamity/demos/input) |
+
+### Settings & system
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **Updates page** | Update the shell and your system packages on pacman or dnf, with Snapper restore points | *Nexus → Updates* | [▶](https://cykler.dev/calamity/demos/updates) |
+| **Screen time** | App and site usage by hour, day and week, and what each app costs the battery, on a page of its own | *Nexus → Screen time* (a plugin) | - |
+| **Graphical installer** | Install the shell, its add-ons, the login theme and a few everyday apps from a window | `./install.sh --gui` in [dotfiles](https://github.com/cykler-caelestia/dotfiles) | [▶](https://cykler.dev/calamity/demos/installer) |
+| **Keybinds page** | Every keybind, grouped and searchable, and editable in place | *Nexus → Keybinds* | [▶](https://cykler.dev/calamity/demos/keybinds) |
+| **Shell assets page** | Change the logo, gifs, placeholder images and profile picture | *Nexus → Shell assets* | [▶](https://cykler.dev/calamity/demos/shell-assets) |
+| **Dashboard performance** | One combined resource graph, plus a sortable process list | *Dashboard → Performance* | [▶](https://cykler.dev/calamity/demos/dashboard) [▶](https://cykler.dev/calamity/demos/process-list) |
+
+### Plugins
+
+Every plugin ships with the shell and is switched on and off in *Nexus → Plugins*, where each one also has
+its own settings.
+
+| Feature | What it does | Where | Demo |
+|---|---|---|---|
+| **GPU mode switching** | Integrated, hybrid and dedicated graphics through `supergfxctl` | Launcher `>gpu` | [▶](https://cykler.dev/calamity/demos/launcher-gpu) |
+| **Shell priority fix** | A scheduling rule that stops ananicy treating the shell as a background daemon | Whole session | [▶](https://cykler.dev/calamity/demos/shell-priority-fix) |
+| **Let it snow** | Snowfall over the wallpaper that settles on the widgets and piles up along the bottom, with wind, speed and amount to pick from | Desktop | - |
+| **Christmas lights** | A string of lights along the top of the screen and around the settings window, twinkling, chasing or steady | Screen and *Nexus* | [▶](https://cykler.dev/calamity/demos/christmas-lights) |
+| **Drag select** | A selection box you can draw across the bare wallpaper, for fun | Desktop | [▶](https://cykler.dev/calamity/demos/drag-select) |
+| **QR & barcode scanner** | Reads a QR code or barcode out of a screen region, copying it or opening it, from the launcher, the right-click menu, a hot corner or `Super + Shift + Q` | Launcher, desktop menu, hot corners and keybind | - |
+
+### Smaller additions
+
+- **Splash text**: rotating lines along the bottom of the screen, with your own list and timing (*Nexus → Shell assets*)
+- **Keep awake**: off, prevent sleep, or also prevent lock, from the utilities card ([▶](https://cykler.dev/calamity/demos/idle))
+- **Popups and toasts in any corner** (*Nexus → Layout*, [▶](https://cykler.dev/calamity/demos/toast-corners))
+- **Toggleable sidebar tabs** (*Nexus → Sidebar*, [▶](https://cykler.dev/calamity/demos/sidebar-tabs))
+- **Colours**: schemes, colours taken from the playing album art, a light or dark mode pinned to each wallpaper, and wallpaper rotation (*Nexus → Wallpaper & style*, [▶](https://cykler.dev/calamity/demos/settings-app), [▶](https://cykler.dev/calamity/demos/wallpaper-cycling))
+- **Weather location picker**: search for a place or drop a pin ([▶](https://cykler.dev/calamity/demos/weather-location))
+- **Special workspaces switch**: closes them and moves their windows over ([▶](https://cykler.dev/calamity/demos/special-workspaces))
+- **Session menu customisation**: pick and order the actions (*Nexus → Panels → Session menu*, [▶](https://cykler.dev/calamity/demos/session-menu))
+- **Settings search**: finds individual options, not just pages
+- **Window rounding, window opacity and animation speed** (*Nexus → Wallpaper & style*)
+- **Game mode**: one toggle that turns off animations, blur, gaps and mouse acceleration, and pauses the shell's effects, visualisers, live wallpaper and frequent polling
+- **Bluetooth battery** in the bar's popout and as a widget
+- **Desktop portals (Wormhole)**: Material 3 portal dialogs for files, screen sharing, app choice and permissions, enabled from *Nexus → Plugins* (needs git, CMake, Qt 6, PipeWire and Wayland development packages)
+- **Sidebar options**: full height, reveal on hover, swipe back through tabs and close when the pointer leaves
+- **Screen recording** in three clip sizes, and a **VPN toggle** in the utilities card
+- **Dark mode and night light** toggles in the utilities card
+- **Window switcher**: Alt+Tab through every window with a live picture of each, outlined where the pick will go
+- **Window rescue**: windows that end up entirely off-screen are brought back
+- **Floating mode**: per workspace or for all of them at once
+- **Photos widget**: rotate a photo or pin one as the card
+- **Dino game** in the empty notification dock
+- `>b` opens a new browser tab; sound effects are available but off by default
+
+</details>
+
+<details>
+<summary><h2>Installation</h2></summary>
+
+> **Note:** This repo is the shell on its own. To install it together with the CLI, the Hyprland
+> config and the app themes, use [cykler-caelestia/dotfiles](https://github.com/cykler-caelestia/dotfiles):
+>
+> ```sh
+> curl -fsSL https://raw.githubusercontent.com/cykler-caelestia/dotfiles/main/bootstrap.sh | bash
+> ```
+
+**Supported systems:** Arch Linux and its derivatives (CachyOS, EndeavourOS and the rest of the Arch
+family) and Fedora 45 or newer, running Hyprland on Wayland, and the flake kept below for Nix is untested.
+
+### Building the shell alone
+
+The dotfiles installer's `install-deps.sh` installs everything the build needs, including
+[caelestia-lib](https://github.com/cykler-caelestia/lib), the C++ library the shell and the CLI are
+built on. Build and install that first if you are setting things up by hand. With those in place:
 
 ```sh
-nix run github:zer0static/caelestia-shell#with-cli
-```
-
-Or add it to your system configuration:
-
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-
-    calamity-shell = {
-      url = "github:zer0static/caelestia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-}
-```
-
-For full functionality, use `calamity-shell.packages.<system>.with-cli`, which can be added to your
-`environment.systemPackages`, `users.users.<username>.packages`, `home.packages` if using home-manager,
-or a devshell. The `default` package does not include the CLI.
-You can then run the shell with `calamity-shell`.
-
-For home-manager, you can also use Calamity's Home Manager module (explained in [the configuration section](#home-manager-module)), which installs and configures the shell and CLI.
-
-### Manual installation
-
-Dependencies:
-
-- [`caelestia-cli`](https://github.com/caelestia-dots/cli)
-- [`quickshell-git`](https://git.outfoxxed.me/quickshell/quickshell) - this has to be the git version, not the latest tagged version
-- `glibc`
-- `gcc-libs`
-- [`ddcutil`](https://github.com/rockowitz/ddcutil)
-- [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
-- [`libcava`](https://github.com/LukashonakV/cava)
-- `python-pyte` (integrated package manager console)
-- [`networkmanager`](https://gitlab.freedesktop.org/NetworkManager/NetworkManager)
-- [`lm_sensors`](https://github.com/lm-sensors/lm-sensors)
-- [`aubio`](https://github.com/aubio/aubio)
-- [`libpipewire`](https://github.com/PipeWire/pipewire)
-- [`libqalculate`](https://github.com/Qalculate/libqalculate)
-- [`power-profiles-daemon`](https://gitlab.freedesktop.org/upower/power-profiles-daemon)
-- [`ttf-material-symbols-variable`](https://github.com/google/material-design-icons)
-- [`ttf-rubik-vf`](https://github.com/googlefonts/rubik)
-- [`ttf-cascadia-code-nerd`](https://github.com/ryanoasis/nerd-fonts)
-- `qt6-base`
-- `qt6-declarative`
-- `qt6-imageformats`
-- `qt6-multimedia`
-- [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes)
-- [`swappy`](https://github.com/jtheoof/swappy)
-- [`fish`](https://github.com/fish-shell/fish-shell)
-- [`bash`](https://www.gnu.org/software/bash)
-
-Build dependencies:
-
-- [`cmake`](https://gitlab.kitware.com/cmake/cmake)
-- [`ninja`](https://github.com/ninja-build/ninja)
-- `qt6-shadertools`
-
-> [!IMPORTANT]
-> The commands below (and in the "Updating" section) assume `$XDG_CONFIG_HOME` is set.
-> If it is unset, substitute it with the path to your config folder (typically `~/.config`).
-
-To install the shell manually, install all dependencies and clone this repo to `$XDG_CONFIG_HOME/quickshell/calamity`.
-Then build and install using CMake.
-
-```sh
-cd $XDG_CONFIG_HOME/quickshell
-git clone https://github.com/zer0static/caelestia-shell.git calamity
-
-cd calamity
+git clone https://github.com/cykler-caelestia/shell.git cykler-caelestia
+cd cykler-caelestia
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
 cmake --build build
 sudo cmake --install build
 ```
 
-> [!TIP]
-> You can customise the installation location via the CMake flags `INSTALL_QMLDIR` and
-> `INSTALL_QSCONFDIR` for the QML plugin and Quickshell config directories respectively.
->
-> For example, installing to `~/.config/quickshell/calamity` for easy local changes:
->
-> ```sh
-> mkdir -p ~/.config/quickshell/calamity
-> cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QSCONFDIR="$HOME/.config/quickshell/calamity"
-> cmake --build build
-> sudo cmake --install build
-> sudo chown -R $USER ~/.config/quickshell/calamity
-> ```
+Then start it with `calamity shell start -d`. After that, `./scripts/rebuild.sh` rebuilds this checkout
+and installs it over the running shell.
 
-## Usage
+> **Important:** If you previously installed `calamity-shell` or `calamity-shell-git` from the AUR,
+> remove it first - this fork installs the same files and they conflict.
 
-You can start the shell by running `calamity shell -d` (preferred) or `qs -c calamity -n -d`.
-You may omit `-d` from the command to keep the shell attached to the current terminal if necessary,
-though you likely want it to be detached (so it doesn't close when the terminal is closed).
+Optional dependencies:
 
-If using the [Calamity dotfiles][dots-repo], the shell will be autostarted on login
-via a `hl.on("hyprland.start", ...)` function in the Hyprland config.
+-   [`evolution-data-server`](https://gitlab.gnome.org/GNOME/evolution-data-server) and `python-gobject` -
+    for the calendar events, which are read from the store GNOME Calendar keeps, so the dashboard and the
+    event cards show the same calendars and events the app does
+-   [`kdeconnect`](https://invent.kde.org/network/kdeconnect-kde) - for the phone share card, which needs a
+    systemd user session because the shell runs `kdeconnectd` as its own `calamity-kdeconnect` unit
+-   [`sshfs`](https://github.com/libfuse/sshfs) - for browsing and downloading files from a phone in the
+    phone share card. This is KDE Connect's own optional dependency, since its SFTP plugin mounts the phone
+-   [`adb`](https://developer.android.com/tools/adb) - for screen mirroring in the phone share card
+-   [`scrcpy`](https://github.com/Genymobile/scrcpy) 4.0 or newer - for screen mirroring in the phone share card
+-   [`qrencode`](https://fukuchi.org/works/qrencode/) - for the QR code shown when pairing a phone for
+    wireless mirroring. Without it the pairing code is shown as text instead
+-   [`gh`](https://cli.github.com/) (`github-cli` on Arch) - for the build watcher, which follows a GitHub
+    repository's deploys in the notch and on the builds card. Sign in once with `gh auth login`. Without
+    it the card and *Nexus → Services* say it is missing instead of waiting on builds that never come
+-   [`zbar`](https://github.com/mchehab/zbar) - for the QR & barcode scanner plugin, which reads codes
+    with `zbarimg`. Without it the plugin's actions say what is missing instead of doing nothing
+-   [`hyprsunset`](https://github.com/hyprwm/hyprsunset) - for the night light toggle and its temperature
+    slider, which warm the screen through Hyprland's colour transform matrix rather than a shader, so the
+    tint stays out of screenshots and recordings. It needs Hyprland 0.45 or newer. Without it the toggle
+    says what is missing instead of doing nothing
 
-### Shortcuts/IPC
-
-All keybinds are accessible via Hyprland [global shortcuts](https://wiki.hypr.land/Configuring/Basics/Binds/#dbus-global-shortcuts).
-If using the [Calamity dotfiles][dots-repo], the keybinds are already configured for you.
-Otherwise, the [`keybinds.lua`](https://github.com/caelestia-dots/caelestia/blob/main/hypr/hyprland/keybinds.lua#L63-L67) file
-contains an example of how to use global shortcuts.
-
-All IPC commands can be accessed via `calamity shell ...`, for example:
-
-```sh
-calamity shell mpris getActive trackTitle
-```
-
-You can view the list of available IPC commands by running `calamity shell -s`.
-
-### PFP/Wallpapers
-
-The profile picture for the dashboard is read from the file `~/.face`. You can set it by clicking it in the dashboard,
-or by manually copying or symlinking your image to the path.
-
-The wallpapers for the wallpaper switcher are read from `~/Pictures/Wallpapers`
-by default. To change it, modify `paths.wallpapersDir` in `~/.config/calamity/config.json`.
-The dynamic scheme's light/dark mode and flavour follow the wallpaper unless
-`scheme.smart.mode` or `scheme.smart.flavour` is set to `false` in the same file.
-
-To set the wallpaper, you can type `>wallpaper` in the launcher to open the wallpaper switcher.
-Alternatively, you can also use `calamity wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
-Use `calamity wallpaper -h` for more info about this command.
-
-## Updating
-
-### Packaged install (AUR)
-
-If using the full dotfiles or the CLI, run `calamity update` to perform a full system update and
-update the dots.
-Otherwise, if you installed the shell on its own, update your system using your AUR helper (e.g., `paru`).
-
-### Manual install
-
-If you installed the shell manually by cloning the repo, you can update by pulling the changes from git
-in the local checkout.
-
-For example, if you installed to `$XDG_CONFIG_HOME/quickshell/calamity`:
+Nix users can try the upstream flake that this fork keeps (although we haven't tested it ourselves):
 
 ```sh
-cd $XDG_CONFIG_HOME/quickshell/calamity
-git pull
+nix run github:cykler-caelestia/shell#with-cli
 ```
 
-## Configuring
+### Keeping up to date
 
-All configuration options belong in `~/.config/calamity/shell.json`. This file is _not_ created by
-default; you must create it manually. Options that you omit from the config file will use their default
-values.
-
-### Per-monitor configuration
-
-You can configure per-monitor options in `~/.config/calamity/monitors/<monitor_name>/shell.json`.
-List the names of your available monitors by running:
-
-```sh
-hyprctl monitors -j | jq -r '.[].name'
-```
-
-Options set in these files will **override** the respective options in the global config. Any options not present in
-per-monitor configs will inherit their values from the global config.
-
-For example, to automatically hide the bar on the monitor named `DP-1`:
-
-**`~/.config/calamity/monitors/DP-1/shell.json`**
-
-```json
-{
-    "bar": {
-        "persistent": false
-    }
-}
-```
-
-> [!NOTE]
-> Not all options respect per-monitor overrides. Most notably, the following options will only read
-> from the global config, and ignore the respective option in per-monitor config files.
->
-> <details><summary>Ignored options</summary>
->
-> - `appearance`: `anim.*`, `transparency.*`
-> - `bar.tray`: `hiddenIcons`, `iconSubs`
-> - `bar.workspaces`: `ignoredTags`, `specialWorkspaceIcons`, `windowIcons`, `workspaceIcons`
-> - `dashboard`: `mediaUpdateInterval`, `resourceUpdateInterval`
-> - `general`: `apps.*`, `battery.*`, `idle.*`, `logo`
-> - `launcher`: `actionPrefix`, `actions`, `enableDangerousActions`, `favouriteApps`, `hiddenApps`, `specialPrefix`, `useFuzzy.*`, `vimKeybinds`
-> - `lock`: `enabled`, `enableFaceAuth`, `enableFprint`, `faceAuthProvider`, `maxFaceAuthTries`, `maxFprintTries`, `triggerFaceAuthOnWake`
-> - `nexus`: `networkRescanInterval`
-> - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
-> - `paths`: `lyricsDir`
-> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `visualiserBars`, `weatherLocation`, `weatherUnits`
-> - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`
->
-> </details>
-
-### Example configuration
-
-> [!WARNING]
-> The example configuration includes **ALL** configuration options in `shell.json`. It is
-> **not** recommended to copy and paste this entire configuration into `shell.json`,
-> as options or their default values may change across updates, resulting in a stale config.
->
-> This is meant to serve as a reference of all the available options, and you should
-> <ins>only add the ones you want to change</ins> to `shell.json`.
-
-<details><summary>Example config</summary>
-
-```json
-{
-    "enabled": true,
-    "appearance": {
-        "scale": 1,
-        "deformScale": 1,
-        "rounding": {
-            "scale": 1
-        },
-        "spacing": {
-            "scale": 1
-        },
-        "padding": {
-            "scale": 1
-        },
-        "font": {
-            "scale": 1,
-            "clock": "Rubik",
-            "workspaces": "Rubik",
-            "headline": {
-                "family": "GoogleSansFlex",
-                "large": {
-                    "size": 32,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "medium": {
-                    "size": 28,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "small": {
-                    "size": 24,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                }
-            },
-            "title": {
-                "family": "GoogleSansFlex",
-                "large": {
-                    "size": 22,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "medium": {
-                    "size": 16,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "small": {
-                    "size": 14,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                }
-            },
-            "body": {
-                "family": "GoogleSansFlex",
-                "large": {
-                    "size": 16,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "medium": {
-                    "size": 14,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "small": {
-                    "size": 12,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                }
-            },
-            "label": {
-                "family": "GoogleSansFlex",
-                "large": {
-                    "size": 14,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "medium": {
-                    "size": 12,
-                    "weight": 500,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                },
-                "small": {
-                    "size": 11,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": { "ROND": 25 }
-                }
-            },
-            "mono": {
-                "family": "CaskaydiaCove NF",
-                "large": {
-                    "size": 16,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                },
-                "medium": {
-                    "size": 14,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                },
-                "small": {
-                    "size": 12,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                }
-            },
-            "icon": {
-                "family": "Material Symbols Rounded",
-                "extraLarge": {
-                    "size": 36,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                },
-                "large": {
-                    "size": 24,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                },
-                "medium": {
-                    "size": 18,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                },
-                "small": {
-                    "size": 15,
-                    "weight": 400,
-                    "italic": false,
-                    "vaxes": {}
-                }
-            }
-        },
-        "anim": {
-            "durations": {
-                "scale": 1
-            }
-        },
-        "transparency": {
-            "enabled": false,
-            "base": 0.85,
-            "layers": 0.4
-        },
-        "blur": {
-            "strength": 8,
-            "passes": 1
-        }
-    },
-    "general": {
-        "logo": "",
-        "aurHelper": "yay",
-        "showOverFullscreen": false,
-        "github": {
-            "username": "",
-            "token": ""
-        },
-        "mediaGifSpeedAdjustment": 300,
-        "sessionGifSpeed": 0.7,
-        "apps": {
-            "terminal": ["foot"],
-            "audio": ["pwvucontrol"],
-            "playback": ["mpv"],
-            "explorer": ["thunar"]
-        },
-        "idle": {
-            "lockBeforeSleep": true,
-            "inhibitWhenAudio": true,
-            "inhibitWhenCharging": false,
-            "timeouts": [
-                {
-                    "timeout": 180,
-                    "idleAction": "lock",
-                    "inhibitWhenAudio": false,
-                    "inhibitWhenCharging": false,
-                    "respectInhibitors": true
-                },
-                {
-                    "timeout": 300,
-                    "idleAction": "dpms off",
-                    "returnAction": "dpms on"
-                },
-                {
-                    "timeout": 600,
-                    "idleAction": ["suspendThenHibernate"]
-                }
-            ]
-        },
-        "battery": {
-            "warnLevels": [
-                {
-                    "level": 20,
-                    "title": "Low battery",
-                    "message": "You might want to plug in a charger",
-                    "icon": "battery_android_frame_2"
-                },
-                {
-                    "level": 10,
-                    "title": "Did you see the previous message?",
-                    "message": "You should probably plug in a charger <b>now</b>",
-                    "icon": "battery_android_frame_1"
-                },
-                {
-                    "level": 5,
-                    "title": "Critical battery level",
-                    "message": "PLUG THE CHARGER RIGHT NOW!!",
-                    "icon": "battery_android_alert",
-                    "critical": true
-                }
-            ],
-            "criticalLevel": 3
-        }
-    },
-    "background": {
-        "enabled": true,
-        "wallpaperEnabled": true,
-        "desktopClock": {
-            "enabled": false,
-            "scale": 1.0,
-            "position": "bottom-right",
-            "invertColors": false,
-            "background": {
-                "enabled": false,
-                "opacity": 0.7,
-                "blur": true
-            },
-            "shadow": {
-                "enabled": true,
-                "opacity": 0.7,
-                "blur": 0.4
-            }
-        },
-        "visualiser": {
-            "enabled": false,
-            "autoHide": true,
-            "blur": false,
-            "rounding": 1,
-            "spacing": 1,
-            "centerGap": 0.2
-        }
-    },
-    "bar": {
-        "persistent": true,
-        "showOnHover": true,
-        "dragThreshold": 20,
-        "scrollActions": {
-            "workspaces": true,
-            "volume": true,
-            "brightness": true
-        },
-        "popouts": {
-            "activeWindow": true,
-            "tray": true,
-            "statusIcons": true
-        },
-        "workspaces": {
-            "shown": 5,
-            "activeIndicator": true,
-            "occupiedBg": false,
-            "showUnoccupied": true,
-            "perMonitor": true,
-            "showWindows": true,
-            "showWindowsOnSpecialWorkspaces": true,
-            "maxWindowIcons": 5,
-            "activeTrail": false,
-            "displayType": "shapes",
-            "specialDisplayType": "icons",
-            "label": "  ",
-            "occupiedLabel": "󰮯",
-            "activeLabel": "󰮯",
-            "capitalisation": "preserve",
-            "workspaceIcons": [],
-            "specialWorkspaceIcons": [
-                {
-                    "name": "special",
-                    "icon": "star"
-                },
-                {
-                    "name": "communication",
-                    "icon": "forum"
-                },
-                {
-                    "name": "music",
-                    "icon": "music_cast"
-                },
-                {
-                    "name": "todo",
-                    "icon": "checklist"
-                },
-                {
-                    "name": "sysmon",
-                    "icon": "monitor_heart"
-                }
-            ],
-            "ignoredTags": ["hide_in_bar", "xwl_popup"],
-            "windowIcons": [
-                {
-                    "regex": "steam(_app_(default|[0-9]+))?",
-                    "icon": "sports_esports"
-                }
-            ]
-        },
-        "activeWindow": {
-            "compact": false,
-            "inverted": false,
-            "showOnHover": true
-        },
-        "tray": {
-            "background": false,
-            "recolour": false,
-            "compact": false,
-            "iconSubs": [],
-            "hiddenIcons": []
-        },
-        "clock": {
-            "background": false,
-            "showDate": false,
-            "showIcon": true
-        },
-        "statusIcons": [
-            {
-                "id": "lockStatus",
-                "enabled": true
-            },
-            {
-                "id": "audio",
-                "enabled": false
-            },
-            {
-                "id": "microphone",
-                "enabled": false
-            },
-            {
-                "id": "kbLayout",
-                "enabled": false
-            },
-            {
-                "id": "network",
-                "enabled": true
-            },
-            {
-                "id": "bluetooth",
-                "enabled": true
-            },
-            {
-                "id": "battery",
-                "enabled": true
-            }
-        ],
-        "entries": [
-            {
-                "id": "logo",
-                "enabled": true
-            },
-            {
-                "id": "workspaces",
-                "enabled": true
-            },
-            {
-                "id": "spacer",
-                "enabled": true
-            },
-            {
-                "id": "activeWindow",
-                "enabled": true
-            },
-            {
-                "id": "spacer",
-                "enabled": true
-            },
-            {
-                "id": "tray",
-                "enabled": true
-            },
-            {
-                "id": "clock",
-                "enabled": true
-            },
-            {
-                "id": "statusIcons",
-                "enabled": true
-            },
-            {
-                "id": "power",
-                "enabled": true
-            }
-        ],
-        "excludedScreens": []
-    },
-    "border": {
-        "thickness": 10,
-        "rounding": 25,
-        "smoothing": 20,
-        "screenRounding": 0
-    },
-    "dashboard": {
-        "enabled": true,
-        "showOnHover": true,
-        "showDashboard": true,
-        "showMedia": true,
-        "showPerformance": true,
-        "showWeather": true,
-        "showGithub": true,
-        "mediaUpdateInterval": 500,
-        "resourceUpdateInterval": 1000,
-        "dragThreshold": 50,
-        "performance": {
-            "showBattery": true,
-            "showGpu": true,
-            "showCpu": true,
-            "showMemory": true,
-            "showStorage": true,
-            "showNetwork": true
-        }
-    },
-    "launcher": {
-        "enabled": true,
-        "showOnHover": false,
-        "maxShown": 7,
-        "maxWallpapers": 9,
-        "specialPrefix": "@",
-        "actionPrefix": ">",
-        "enableDangerousActions": false,
-        "dragThreshold": 50,
-        "vimKeybinds": false,
-        "favouriteApps": [],
-        "hiddenApps": [],
-        "useFuzzy": {
-            "apps": false,
-            "actions": false,
-            "schemes": false,
-            "wallpapers": false
-        },
-        "actions": [
-            {
-                "name": "Calculator",
-                "icon": "calculate",
-                "description": "Do simple math equations (powered by Qalc)",
-                "command": ["autocomplete", "calc"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Scheme",
-                "icon": "palette",
-                "description": "Change the current colour scheme",
-                "command": ["autocomplete", "scheme"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Wallpaper",
-                "icon": "image",
-                "description": "Change the current wallpaper",
-                "command": ["autocomplete", "wallpaper"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Random",
-                "icon": "casino",
-                "description": "Switch to a random wallpaper",
-                "command": ["ipc", "wallpaper", "random"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Light",
-                "icon": "light_mode",
-                "description": "Change the scheme to light mode",
-                "command": ["setMode", "light"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Dark",
-                "icon": "dark_mode",
-                "description": "Change the scheme to dark mode",
-                "command": ["setMode", "dark"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Shutdown",
-                "icon": "power_settings_new",
-                "description": "Shutdown the system",
-                "command": ["poweroff"],
-                "enabled": true,
-                "dangerous": true
-            },
-            {
-                "name": "Reboot",
-                "icon": "cached",
-                "description": "Reboot the system",
-                "command": ["reboot"],
-                "enabled": true,
-                "dangerous": true
-            },
-            {
-                "name": "Logout",
-                "icon": "exit_to_app",
-                "description": "Log out of the current session",
-                "command": ["logout"],
-                "enabled": true,
-                "dangerous": true
-            },
-            {
-                "name": "Lock",
-                "icon": "lock",
-                "description": "Lock the current session",
-                "command": ["loginctl", "lock-session"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Sleep",
-                "icon": "bedtime",
-                "description": "Suspend then hibernate",
-                "command": ["suspendThenHibernate"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
-                "name": "Settings",
-                "icon": "settings",
-                "description": "Configure the shell",
-                "command": ["ipc", "nexus", "open"],
-                "enabled": true,
-                "dangerous": false
-            }
-        ]
-    },
-    "lock": {
-        "enabled": true,
-        "hidden": false,
-        "useWallpaper": false,
-        "recolourLogo": true,
-        "enableFprint": true,
-        "maxFprintTries": 3,
-        "enableFaceAuth": true,
-        "faceAuthProvider": "Howdy",
-        "maxFaceAuthTries": 3,
-        "triggerFaceAuthOnWake": true,
-        "hideNotifs": false,
-        "enableSessionControls": true
-    },
-    "nexus": {
-        "wallpapersPerRow": 4,
-        "networkRescanInterval": 15000
-    },
-    "notifs": {
-        "expire": true,
-        "fullscreen": "On",
-        "defaultExpireTimeout": 5000,
-        "fullscreenExpireTimeout": 2000,
-        "clearThreshold": 0.3,
-        "clearVelocity": 1000,
-        "expandThreshold": 20,
-        "actionOnClick": false,
-        "groupPreviewNum": 3,
-        "openExpanded": false
-    },
-    "osd": {
-        "enabled": true,
-        "showOnHover": true,
-        "hideDelay": 2000,
-        "enableBrightness": true,
-        "enableMicrophone": false
-    },
-    "services": {
-        "weatherLocation": "",
-        "weatherUnits": "Auto",
-        "sensorUnits": "Celsius",
-        "dataUnits": "Binary",
-        "clockFormat": "Auto",
-        "gpuType": "Auto",
-        "visualiserBars": 60,
-        "audioIncrement": 0.1,
-        "brightnessIncrement": 0.1,
-        "maxVolume": 1.0,
-        "defaultPlayer": "Spotify",
-        "playerAliases": [
-            { "from": "com.github.th_ch.youtube_music", "to": "YT Music" }
-        ],
-        "lyricsBackend": "Auto"
-    },
-    "session": {
-        "enabled": true,
-        "dragThreshold": 30,
-        "vimKeybinds": false,
-        "icons": {
-            "logout": "logout",
-            "shutdown": "power_settings_new",
-            "hibernate": "downloading",
-            "reboot": "cached"
-        },
-        "commands": {
-            "logout": ["logout"],
-            "shutdown": ["poweroff"],
-            "hibernate": ["hibernate"],
-            "reboot": ["reboot"]
-        }
-    },
-    "sidebar": {
-        "enabled": true,
-        "showOnHover": false,
-        "minHoverThreshold": 200,
-        "dragThreshold": 80
-    },
-    "utilities": {
-        "enabled": true,
-        "showOnHover": true,
-        "maxToasts": 4,
-        "toasts": {
-            "fullscreen": "off",
-            "configLoaded": true,
-            "chargingChanged": true,
-            "gameModeChanged": true,
-            "dndChanged": true,
-            "audioOutputChanged": true,
-            "audioInputChanged": true,
-            "capsLockChanged": true,
-            "numLockChanged": true,
-            "kbLayoutChanged": true,
-            "kbLimit": true,
-            "vpnChanged": true,
-            "nowPlaying": false
-        },
-        "vpn": {
-            "enabled": false,
-            "provider": [
-                {
-                    "name": "wireguard",
-                    "interface": "your-connection-name",
-                    "displayName": "Wireguard (Your VPN)",
-                    "enabled": false
-                }
-            ]
-        },
-        "quickToggles": [
-            {
-                "id": "wifi",
-                "enabled": true
-            },
-            {
-                "id": "bluetooth",
-                "enabled": true
-            },
-            {
-                "id": "mic",
-                "enabled": true
-            },
-            {
-                "id": "settings",
-                "enabled": true
-            },
-            {
-                "id": "gameMode",
-                "enabled": true
-            },
-            {
-                "id": "dnd",
-                "enabled": true
-            },
-            {
-                "id": "vpn",
-                "enabled": false
-            }
-        ],
-        "gameMode": {
-            "options": {
-                "animations:enabled": 0,
-                "decoration:blur:enabled": 0,
-                "decoration:shadow:enabled": 0,
-                "decoration:rounding": 0,
-                "general:gaps_in": 0,
-                "general:gaps_out": 0,
-                "general:border_size": 1,
-                "general:allow_tearing": 1
-            }
-        }
-    },
-    "paths": {
-        "lyricsDir": "~/Music/lyrics/",
-        "sessionGif": "root:/assets/kurukuru.gif",
-        "mediaGif": "root:/assets/bongocat.gif",
-        "noNotifsPic": "root:/assets/dino.png",
-        "lockNoNotifsPic": "root:/assets/dino.png"
-    }
-}
-```
+Updates are done from inside the session: *Settings → Updates* checks the repo, shows what is
+incoming, and can pull, rebuild, install and restart the shell for you. Uncommitted changes are
+stashed while it builds and put back afterwards (or left in the stash if they would clash with the
+update), and you can pick which branch to track there. The same page also updates your system
+packages and manages restore points.
 
 </details>
-
-### Advanced configuration
-
-> [!CAUTION]
-> Do NOT change any of these options unless you know what you are doing. These options control the
-> tokens used internally within the shell, and can cause visual issues if modified incorrectly.
-> The available options may change or be removed without notice across versions.
-
-A separate `~/.config/calamity/shell-tokens.json` file allows editing the internal tokens without
-touching the source code of the shell. These tokens affect the dimensions and appearance of visual elements,
-including individual rounding, spacing, padding, font size, animation durations and curves, and the sizes of
-certain components. The appearance scale values in `shell.json` are multiplied against these base
-token values to produce the final computed values.
-
-Per-monitor token overrides are also available at
-`~/.config/calamity/monitors/<monitor_name>/shell-tokens.json`.
-
-### Home Manager Module
-
-For NixOS users, a Home Manager module is also available.
-
-<details><summary><code>home.nix</code></summary>
-
-```nix
-programs.calamity = {
-  enable = true;
-  systemd = {
-    enable = false; # if you prefer starting from your compositor
-    target = "graphical-session.target";
-    environment = [];
-  };
-  settings = {
-    bar.statusIcons = [
-      { id = "lockStatus"; enabled = true; }
-      { id = "network"; enabled = true; }
-      { id = "bluetooth"; enabled = true; }
-      { id = "battery"; enabled = false; }
-    ];
-  };
-  cli = {
-    enable = true; # Also add caelestia-cli to path
-    settings = {
-      theme.enableGtk = false;
-    };
-  };
-};
-```
-
-The module automatically adds the shell to the path with **full functionality**. The CLI is not required; however, you can enable and configure it.
-
-</details>
-
-## FAQ
-
-### Need help or support?
-
-You can join the Calamity Discord server for assistance and discussion [here][discord].
-
-### I want to make my own changes to the Hyprland config!
-
-Check out the configuring section on the [dots repo](https://github.com/caelestia-dots/caelestia#configuring).
-
-### I want to make my own changes to other stuff!
-
-See the [manual installation](#manual-installation) section for the corresponding repo.
-
-### I want to disable \_\_\_ feature!
-
-Please read the [configuring](#configuring) section.
-If there is no corresponding option, make a [feature request](https://github.com/zer0static/caelestia-shell/issues/new?template=feature.yml).
-
-### How do I make my colour scheme change to match my wallpaper?
-
-Set a wallpaper via `>wallpaper` in the launcher or `calamity wallpaper`, and set the scheme to the dynamic scheme via
-`>scheme` in the launcher or `calamity scheme set`, e.g.:
-
-```sh
-calamity wallpaper -f <path_to_wallpaper>
-calamity scheme set -n dynamic
-```
-
-### My wallpapers aren't showing up in the launcher!
-
-The launcher pulls wallpapers from `~/Pictures/Wallpapers` by default. You can change this via `paths.wallpapersDir` in
-`~/.config/calamity/config.json`. Additionally,
-the launcher only shows an odd number of wallpapers at one time. If you only have 2 wallpapers, consider getting more
-(or just putting one).
 
 ## Credits
 
-Thanks to the Hyprland Discord community (especially the homies in #rice-discussion) for all the help and suggestions
-for improving these dots!
+This fork is only worth anything because of the people below.
 
-A special thanks to [@outfoxxed](https://github.com/outfoxxed) for making Quickshell and the effort put into fixing issues
-and implementing various feature requests.
+- **[Calamity](https://github.com/caelestia-dots/shell)** - the shell itself, by
+  [@soramanew](https://github.com/soramanew) and the upstream contributors. Everything here is their
+  work with our additions on top.
+- **[imnuclr](https://github.com/imnuclr)** - being the co-developer of this project and helping lots especially with the visuals and UI.
+- **Battery power management** - based on [PR #1](https://github.com/cykler-caelestia/shell/pull/1) by [@PixelKhaos](https://github.com/PixelKhaos).
+- **Displays page** - based on [PR #1629](https://github.com/caelestia-dots/shell/pull/1629) by
+  [@devalentineomonya](https://github.com/devalentineomonya).
+- **KDE-Connect card** - based on [PR #4](https://github.com/cykler-caelestia/shell/pull/4) by
+  [@Mestane](https://github.com/Mestane).
+- **Clipboard history** - from [PR #55](https://github.com/cykler-caelestia/shell/pull/55) by
+  [@obedjoshua](https://github.com/obedjoshua).
+- **workspace preview** and **proccess list** - based on [calamity](https://github.com/luca-saggese/calamity) by [@luca-saggese](https://github.com/luca-saggese)
+- **Widgets Inspiration** - based on [lucid](https://github.com/Sn3akyy1/lucid) by [@Sn3akyy1](https://github.com/Sn3akyy1)
+- **[Wormhole](https://github.com/AstraSuite/Wormhole)** - Material 3 `xdg-desktop-portal` backend by
+  [@dim-ghub](https://github.com/dim-ghub) and the AstraSuite contributors.
 
-Another special thanks to [@end_4](https://github.com/end-4) for his [config](https://github.com/end-4/dots-hyprland)
-which helped me a lot with learning how to use Quickshell.
+And special thanks again to [@Sn3akyy1](https://github.com/Sn3akyy1) for helping out with visual elements and offering feedback on the project.
 
-Finally, another thank you to all the configs I took inspiration from (only one for now):
+## License
 
-- [Axenide/Ax-Shell](https://github.com/Axenide/Ax-Shell)
+GPL-3.0, inherited from [upstream](https://github.com/caelestia-dots/shell).
 
-## Stonks 📈
+## Star history
 
-<a href="https://www.star-history.com/#caelestia-dots/shell&Date">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=caelestia-dots/shell&type=Date&theme=dark" />
-        <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=caelestia-dots/shell&type=Date" />
-        <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=caelestia-dots/shell&type=Date" />
-    </picture>
-</a>
-
-[dots-repo]: https://github.com/caelestia-dots/caelestia
-[discord]: https://caelestiashell.com/discord
+[![Star History Chart](https://api.star-history.com/svg?repos=cykler-caelestia/shell&type=Date)](https://star-history.com/#cykler-caelestia/shell&Date)

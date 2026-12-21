@@ -8,6 +8,7 @@ import Calamity.Config
 import Calamity.Scheme
 import qs.components
 import qs.components.effects
+import qs.services
 import qs.modules.drawers
 
 MouseArea {
@@ -28,9 +29,30 @@ MouseArea {
     property real marginX
     property real marginY
 
+    // thisSideY above is the *preferred* vertical side; if the menu doesn't fit there
+    // (e.g. attached to something near the top of the screen with menuOnTop), it opens
+    // on the other side instead rather than clipping off-screen.
+    readonly property bool preferAbove: thisSideY === Menu.Bottom
+    readonly property real itemTopY: {
+        watcher.transform;
+        return attachTo.mapToItem(parent, 0, 0).y;
+    }
+    readonly property real itemBottomY: {
+        watcher.transform;
+        return attachTo.mapToItem(parent, 0, attachTo.height).y;
+    }
+    readonly property real spaceAbove: itemTopY
+    readonly property real spaceBelow: (parent?.height ?? 0) - itemBottomY
+    readonly property bool effectiveAbove: preferAbove ? (spaceAbove >= menu.height || spaceBelow < menu.height) : !(spaceBelow >= menu.height || spaceAbove < menu.height)
+    readonly property real effectiveMarginY: effectiveAbove === preferAbove ? marginY : -marginY
+
     property list<MenuItem> items
     property MenuItem active: items[0] ?? null
     property bool expanded
+    // Tighter rows and no minimum width, for menus that hang off something small such as a bar icon
+    property bool compact
+    // Breathing room kept between the menu and the edge of the area it opens in
+    readonly property real screenMargin: Tokens.padding.small
 
     signal itemSelected(item: MenuItem)
 
@@ -55,6 +77,19 @@ MouseArea {
         }
     }
 
+    // NOTE(fork): the menu is reparented into the interaction wrapper, so it outlives whatever it
+    // was opened from. When that goes away - a panel closing, a card folded out of sight - the
+    // control it hangs off stops being visible (Qt passes a parent's visible down to its
+    // children), and the menu goes with it rather than being left on its own over the desktop
+    Connections {
+        function onVisibleChanged(): void {
+            if (!root.attachTo?.visible)
+                root.expanded = false;
+        }
+
+        target: root.attachTo
+    }
+
     TransformWatcher {
         id: watcher
 
@@ -62,7 +97,7 @@ MouseArea {
         b: root.attachTo
     }
 
-    Elevation {
+    Item {
         id: menu
 
         x: {
@@ -71,30 +106,39 @@ MouseArea {
             let off = root.attachSideX === Menu.Left ? 0 : item.width;
             if (root.thisSideX === Menu.Right)
                 off -= width;
-            return item.mapToItem(root.parent, off, 0).x + root.marginX;
+            const preferred = item.mapToItem(root.parent, off, 0).x + root.marginX;
+            return Math.max(root.screenMargin, Math.min(root.parent.width - width - root.screenMargin, preferred));
         }
         y: {
             CUtils.dependency(watcher.transform); // mapToItem is not reactive so this forces updates
             const item = root.attachTo;
-            let off = root.attachSideY === Menu.Top ? 0 : item.height;
-            if (root.thisSideY === Menu.Bottom)
+            let off = root.effectiveAbove ? 0 : item.height;
+            if (root.effectiveAbove)
                 off -= height;
-            return item.mapToItem(root.parent, 0, off).y + root.marginY;
+            const preferred = item.mapToItem(root.parent, 0, off).y + root.effectiveMarginY;
+            return Math.max(root.screenMargin, Math.min(root.parent.height - height - root.screenMargin, preferred));
         }
 
-        radius: Tokens.rounding.large
-        level: 2
-
-        implicitWidth: Math.max(200, column.implicitWidth + column.anchors.margins * 2)
+        width: Math.min(implicitWidth, root.parent.width - root.screenMargin * 2)
+        height: Math.min(implicitHeight, root.parent.height - root.screenMargin * 2)
+        implicitWidth: Math.max(root.compact ? 0 : 200, column.implicitWidth + column.anchors.margins * 2)
         implicitHeight: column.implicitHeight + column.anchors.margins * 2
 
         transform: Scale {
             yScale: root.expanded ? 1 : 0.1
-            origin.y: root.thisSideY === Menu.Bottom ? menu.height : 0
+            origin.y: root.effectiveAbove ? menu.height : 0
 
             Behavior on yScale {
                 Anim {}
             }
+        }
+
+        // Shadow only. Elevation hides itself when shadows are off in Power & battery, so the menu's
+        // own contents sit outside it and keep rendering either way.
+        Elevation {
+            anchors.fill: parent
+            radius: Tokens.rounding.large
+            level: 2
         }
 
         MouseArea {
@@ -105,7 +149,7 @@ MouseArea {
 
         StyledRect {
             anchors.fill: parent
-            radius: parent.radius
+            radius: Tokens.rounding.large
             color: Colours.palette.surfaceContainerLow
 
             ColumnLayout {
@@ -126,10 +170,11 @@ MouseArea {
                         required property int index
                         required property MenuItem modelData
                         readonly property bool active: modelData === root?.active
+                        readonly property int itemPadding: root?.compact ? Tokens.padding.small : Tokens.padding.medium
 
                         Layout.fillWidth: true
-                        implicitWidth: menuOptionRow.implicitWidth + Tokens.padding.medium * 2
-                        implicitHeight: menuOptionRow.implicitHeight + Tokens.padding.medium * 2
+                        implicitWidth: menuOptionRow.implicitWidth + itemPadding * 2
+                        implicitHeight: menuOptionRow.implicitHeight + itemPadding * 2
 
                         radius: active ? Tokens.rounding.medium : Tokens.rounding.extraSmall
                         topLeftRadius: index === 0 ? Tokens.rounding.medium : radius
@@ -163,7 +208,7 @@ MouseArea {
                             id: menuOptionRow
 
                             anchors.fill: parent
-                            anchors.margins: Tokens.padding.medium
+                            anchors.margins: item.itemPadding
                             spacing: Tokens.spacing.small
 
                             MaterialIcon {

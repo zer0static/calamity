@@ -22,7 +22,17 @@ if("shell" IN_LIST ENABLE_MODULES)
     endforeach()
 
     install(PROGRAMS assets/wrap_term_launch.sh DESTINATION "${INSTALL_QSCONFDIR}/assets")
+    install(PROGRAMS assets/fetch-tile.sh DESTINATION "${INSTALL_QSCONFDIR}/assets")
+    # Repaints the login screen from the shell's palette (daemons/LoginScreenSync.qml)
+    install(PROGRAMS sddm/sync-sddm.sh DESTINATION "${INSTALL_QSCONFDIR}/sddm")
+    # Runtime helpers spawned through Quickshell.shellPath (the process list,
+    # the calendar's event reader, the Claude limits reader, and the system updater); the dev-only scripts beside them stay out of
+    # the install
+    install(PROGRAMS scripts/calamity-process-monitor.py scripts/calamity-calendar.py scripts/calamity-claude-limits.py scripts/calamity-updater.py scripts/calamity-config.py scripts/calamity-window-geometry.py scripts/calamity-usage-tracker.py DESTINATION "${INSTALL_QSCONFDIR}/scripts")
 
+    # NOTE(fork): read when configuring, so make an edit to it re-run that on the next build; without
+    # this a plain rebuild installed the shell.qml from whenever the build directory was configured
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS shell.qml)
     file(READ shell.qml SHELL_QML)
     string(REPLACE "settings.watchFiles: true" "settings.watchFiles: false" SHELL_QML "${SHELL_QML}")
     file(WRITE "${CMAKE_BINARY_DIR}/qml/shell.qml" "${SHELL_QML}")

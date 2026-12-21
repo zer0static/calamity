@@ -9,12 +9,45 @@ import qs.services
 import qs.modules.nexus
 import qs.modules.packagemanager
 import qs.utils
+import Quickshell.Io
 
 Scope {
     id: root
 
     property bool launcherInterrupted
     readonly property bool hasFullscreen: Hypr.hasFullscreenWindow(Hypr.focusedMonitor)
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "packages"
+        description: "Open package manager"
+        onPressed: PackageManagerLauncher.toggle()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleUp"
+        description: "Increase shell size"
+        onPressed: InternalIpc.call("appearance", "increase", [])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleDown"
+        description: "Decrease shell size"
+        onPressed: InternalIpc.call("appearance", "decrease", [])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleReset"
+        description: "Reset shell size"
+        onPressed: InternalIpc.call("appearance", "reset", [])
+    }
 
     // qmllint disable unresolved-type
     CustomShortcut {
@@ -89,6 +122,149 @@ Scope {
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
+        // The notification dock, media library, to-do list, notepad and AI chat are tabs of the
+        // sidebar's own top card (see modules/sidebar/Content.qml), rather than a separate popout
+        name: "notifPopoutOpen"
+        description: "Open the sidebar"
+        onPressed: {
+            if (!root.hasFullscreen)
+                ShellState.forActive().sidebar = true;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "notifPopoutClose"
+        description: "Close the sidebar, go back a tab, or open the overview"
+        onPressed: {
+            const screenState = ShellState.forActive();
+            // NOTE(fork): the overview comes out of the left edge, so this swipe (left to right)
+            // pulls it out - but only with the sidebar closed, and the other swipe puts it away.
+            // Swiping this way again with it open does nothing, rather than anything surprising
+            if (screenState.overview)
+                return;
+
+            if (!screenState.sidebar) {
+                if (!root.hasFullscreen)
+                    screenState.overview = true;
+                return;
+            }
+
+            // NOTE(fork): the way back through the tabs the other swipe goes forward through; only
+            // from the first tab does it close the sidebar
+            const tabs = SidebarTabs.keys;
+            const at = tabs.indexOf(screenState.notifPopoutTabKey);
+            if (at > 0)
+                screenState.notifPopoutTabKey = tabs[at - 1];
+            else
+                screenState.sidebar = false;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        // What the sidebar's left swipe does: opening it the first time, then moving between its
+        // tabs on every swipe after that, since a gesture can only carry one action
+        name: "notifPopoutOpenOrNextTab"
+        description: "Open the sidebar, or switch its tab"
+        onPressed: {
+            const screenState = ShellState.forActive();
+            // NOTE(fork): with the overview out, this swipe (right to left) puts it back into the
+            // edge it came from; the sidebar only comes out once it is closed
+            if (screenState.overview) {
+                screenState.overview = false;
+                return;
+            }
+
+            if (!screenState.sidebar) {
+                screenState.sidebar = true;
+                return;
+            }
+
+            // Every enabled tab in the tab bar's order, then back to the first. The notification
+            // dock always comes first
+            const tabs = SidebarTabs.keys;
+            screenState.notifPopoutTabKey = tabs[(tabs.indexOf(screenState.notifPopoutTabKey) + 1) % tabs.length];
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "overviewOpen"
+        description: "Open the overview"
+        onPressed: {
+            if (!root.hasFullscreen)
+                ShellState.forActive().overview = true;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "overviewClose"
+        description: "Close the overview"
+        onPressed: ShellState.forActive().overview = false
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "overview"
+        description: "Toggle the overview"
+        onPressed: {
+            const screenState = ShellState.forActive();
+            if (!screenState.overview && root.hasFullscreen)
+                return;
+            screenState.overview = !screenState.overview;
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        // The to-do list is a tab of the sidebar rather than a panel of its own
+        name: "todoPopout"
+        description: "Toggle the to-do list"
+        onPressed: {
+            const screenState = ShellState.forActive();
+            const isTodoOpen = screenState.sidebar && screenState.notifPopoutTabKey === "todo";
+            if (isTodoOpen) {
+                screenState.sidebar = false;
+            } else {
+                if (root.hasFullscreen || !SidebarTabs.isEnabled("todo"))
+                    return;
+                screenState.notifPopoutTabKey = "todo";
+                screenState.sidebar = true;
+            }
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        // The notepad is a tab of the sidebar rather than a panel of its own
+        name: "notepadPopout"
+        description: "Toggle the notepad"
+        onPressed: {
+            const screenState = ShellState.forActive();
+            const isNotepadOpen = screenState.sidebar && screenState.notifPopoutTabKey === "notes";
+            if (isNotepadOpen) {
+                screenState.sidebar = false;
+            } else {
+                if (root.hasFullscreen || !SidebarTabs.isEnabled("notes"))
+                    return;
+                screenState.notifPopoutTabKey = "notes";
+                screenState.sidebar = true;
+            }
+        }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
         name: "sidebar"
         description: "Toggle sidebar"
         onPressed: {
@@ -117,33 +293,71 @@ Scope {
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
-        name: "packages"
-        description: "Open package manager"
-        onPressed: PackageManagerLauncher.toggle()
+        // Open clipboard history directly in the launcher so auto-paste can return to the prior window
+        name: "clipboard"
+        description: "Toggle clipboard history popup"
+        onPressed: {
+            if (root.hasFullscreen || !GlobalConfig.launcher.enableClipboard)
+                return;
+
+            const screenState = ShellState.forActive();
+            if (screenState.launcher && screenState.launcherClipboardMode) {
+                screenState.launcher = false;
+                return;
+            }
+
+            Clipboard.captureTargetWindow();
+            screenState.launcherSearchRequest = "";
+            screenState.launcherClipboardMode = true;
+            screenState.launcher = true;
+        }
     }
 
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
-        name: "scaleUp"
-        description: "Increase shell size"
-        onPressed: InternalIpc.call("appearance", "increase", [])
+        // NOTE(fork): opens the launcher's emoji picker, in place of the CLI's fuzzel one
+        // (`calamity emoji pick`). A second press while it is open closes it again
+        name: "emoji"
+        description: "Toggle the emoji picker"
+        onPressed: {
+            if (root.hasFullscreen)
+                return;
+
+            const screenState = ShellState.forActive();
+            if (screenState.launcher && screenState.launcherEmojiMode) {
+                screenState.launcher = false;
+                return;
+            }
+
+            screenState.launcherClipboardMode = false;
+            screenState.launcherSearchRequest = `${GlobalConfig.launcher.actionPrefix}emoji `;
+            screenState.launcherEmojiMode = true;
+            screenState.launcher = true;
+        }
     }
 
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
-        name: "scaleDown"
-        description: "Decrease shell size"
-        onPressed: InternalIpc.call("appearance", "decrease", [])
+        name: "ocr"
+        description: "Run OCR"
+        onPressed: ShellState.runRegionTool("ocr", [])
     }
 
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
-        name: "scaleReset"
-        description: "Reset shell size"
-        onPressed: InternalIpc.call("appearance", "reset", [])
+        // NOTE(fork): the QR & barcode scanner plugin's keybind. The bind itself is only made
+        // while the plugin is on (see services/Hypr.qml), and this refuses a stale one as well
+        name: "qrscan"
+        description: "Scan a QR code or barcode"
+        onPressed: {
+            if (!GlobalConfig.plugins.qrScan.enabled)
+                return;
+            const open = GlobalConfig.plugins.qrScan.action === QrScanAction.Open;
+            ShellState.runRegionTool("qrscan", open ? ["open"] : []);
+        }
     }
 
     InternalIpc.Handler {
@@ -178,6 +392,13 @@ Scope {
             WindowFactory.create();
         }
 
+        // Opens Nexus on one settings page, e.g. `calamity shell nexus openPage updates` (see PageRegistry)
+        function openPage(page: string): void {
+            WindowFactory.create(null, {
+                startPage: page
+            });
+        }
+
         target: "nexus"
     }
 
@@ -202,8 +423,34 @@ Scope {
     }
 
     InternalIpc.Handler {
+        // NOTE(fork): get/set are the shared wallpaper, which the colour scheme follows and every
+        // screen without one of its own shows; getFor/setFor are one screen's with per-screen
+        // wallpapers on (services/WallpaperSelection.qml)
+        function get(): string {
+            return Wallpapers.currentCommitted;
+        }
+
+        function set(path: string): void {
+            WallpaperSelection.setWallpaper(path);
+        }
+
+        function getFor(screen: string): string {
+            return WallpaperSelection.pathFor(screen);
+        }
+
+        function setFor(screen: string, path: string): void {
+            WallpaperSelection.setWallpaper(path, screen);
+        }
+
+        // Static and animated ones alike
+        function list(): string {
+            return Wallpapers.model.entries.map(w => w.path).join("\n");
+        }
+
+        // NOTE(fork): with per-screen wallpapers on, for the screen in view, like the rotation
+        // (daemons/WallpaperRotator.qml)
         function random(): void {
-            Wallpapers.setRandom();
+            WallpaperSelection.setRandom(Hypr.focusedMonitor?.name ?? "");
         }
 
         function pause(): void {

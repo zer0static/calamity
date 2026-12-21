@@ -188,6 +188,7 @@ Item {
         screen: root.screen
         freeze: true
         resizeMode: root.cState.annotating
+        includeFrame: root.cState.windowFrame
         cursorShape: {
             if (!root.cState.annotating)
                 return Qt.CrossCursor;
@@ -197,6 +198,10 @@ Item {
         }
 
         onSelected: region => {
+            // NOTE(fork): a picked window comes out with its own rounded corners. Not when
+            // annotating, as the region can still be moved off the window afterwards
+            capture.session.cornerRadius = !root.cState.annotate && root.cState.windowFrame ? root.cState.selection.cornerRadius : 0;
+
             if (root.cState.annotate)
                 root.cState.annotating = true;
             else

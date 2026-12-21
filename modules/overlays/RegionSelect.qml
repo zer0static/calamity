@@ -10,6 +10,9 @@ MouseArea {
     property alias screen: clients.screen
     property alias freeze: clients.freeze
     property bool resizeMode
+    // NOTE(fork): a window picked by a click is taken with its whole border round it, rather
+    // than the window's own size, which leaves a sliver of the border down each side
+    property bool includeFrame
 
     property var hoveredRect // var so it can be null
     property bool pendingSelect
@@ -76,9 +79,16 @@ MouseArea {
         pendingSelect = false;
 
         if (selection.selectClients && hoveredRect) {
+            // NOTE(fork): see includeFrame
+            const frame = includeFrame ? clients.frameFor(hoveredRect) : {
+                border: 0,
+                radius: 0
+            };
+            const b = frame.border;
             selection.empty = false;
-            selection.start = toGlobal(hoveredRect.x, hoveredRect.y);
-            selection.end = toGlobal(hoveredRect.x + hoveredRect.width, hoveredRect.y + hoveredRect.height);
+            selection.start = toGlobal(hoveredRect.x - b, hoveredRect.y - b);
+            selection.end = toGlobal(hoveredRect.x + hoveredRect.width + b, hoveredRect.y + hoveredRect.height + b);
+            selection.cornerRadius = frame.radius;
         }
 
         const rect = selection.rect;
@@ -104,6 +114,7 @@ MouseArea {
         if (pendingSelect) {
             selection.selecting = true;
             selection.empty = false;
+            selection.cornerRadius = 0; // NOTE(fork): a dragged box is never rounded
             selection.start = pressPos;
             pendingSelect = false;
         }

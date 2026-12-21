@@ -5,6 +5,7 @@
 #include <qobject.h>
 #include <qqmlintegration.h>
 #include <qstring.h>
+#include <qstringlist.h>
 #include <qvector3d.h>
 
 #include <caelestia/config/scheme.hpp>
@@ -121,6 +122,40 @@ private:
     lib::SchemeColours m_colours;
 };
 
+// NOTE(fork): the transparency the shell actually draws with, as opposed to what the config asks for. It is
+// off while blur is unavailable (a battery profile or game mode turned it off), since panels left translucent
+// over a sharp desktop let the widgets behind read straight through them as ghost text. In light mode the
+// opacities are also taken most of the way to opaque: whatever is behind is usually darker than a light surface
+// and shows through it as grey smudges, so what reads as glass on a dark surface reads as dirt on a light one
+class ColourTransparency : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ColourTransparency instances can only be retrieved from Colours")
+
+    Q_PROPERTY(bool enabled READ enabled NOTIFY enabledChanged)
+    Q_PROPERTY(qreal base READ base NOTIFY baseChanged)
+    Q_PROPERTY(qreal layers READ layers NOTIFY layersChanged)
+
+public:
+    explicit ColourTransparency(QObject* parent = nullptr);
+
+    [[nodiscard]] bool enabled() const;
+    [[nodiscard]] qreal base() const;
+    [[nodiscard]] qreal layers() const;
+
+    void set(bool enabled, qreal base, qreal layers);
+
+signals:
+    void enabledChanged();
+    void baseChanged();
+    void layersChanged();
+
+private:
+    bool m_enabled = false;
+    qreal m_base = 1;
+    qreal m_layers = 1;
+};
+
 struct SchemeHandle;
 Q_MOC_INCLUDE("schemehandles.hpp")
 
@@ -144,6 +179,22 @@ class Colours : public QObject {
 
     Q_PROPERTY(bool __layerNeedsUpdate READ layerNeedsUpdate NOTIFY layerNeedsUpdateChanged)
 
+    // NOTE(fork): whether the current scheme is one of the dynamic (wallpaper derived) schemes, and their names
+    Q_PROPERTY(bool dynamic READ dynamic NOTIFY schemeChanged)
+    Q_PROPERTY(QStringList dynamicSchemes READ dynamicSchemes CONSTANT)
+
+    // NOTE(fork): the effective transparency (see ColourTransparency). Blur availability is set from the shell
+    // side, which knows about power saving and game mode
+    Q_PROPERTY(calamity::shell::scheme::ColourTransparency* transparency READ transparency CONSTANT)
+    Q_PROPERTY(bool blurAvailable READ blurAvailable WRITE setBlurAvailable NOTIFY blurAvailableChanged)
+
+    // NOTE(fork): the current wallpaper's luminance, for desktop widgets that adapt to how bright it is
+    Q_PROPERTY(qreal wallLuminance READ wallLuminance NOTIFY wallLuminanceChanged)
+
+    // NOTE(fork): the playing album's colours, laid over the scheme's in the shell only. They are never
+    // committed, so apps and the saved scheme keep the real scheme, and clearing them brings it back
+    Q_PROPERTY(bool albumActive READ albumActive NOTIFY albumActiveChanged)
+
 public:
     enum class Mode : quint8 {
         Light = static_cast<quint8>(lib::Mode::Light),
@@ -165,6 +216,20 @@ public:
     [[nodiscard]] ColourPalette* tPalette() const;
 
     [[nodiscard]] static bool layerNeedsUpdate();
+
+    [[nodiscard]] bool dynamic() const;
+    [[nodiscard]] static QStringList dynamicSchemes();
+
+    [[nodiscard]] ColourTransparency* transparency() const;
+    [[nodiscard]] bool blurAvailable() const;
+    void setBlurAvailable(bool blurAvailable);
+
+    [[nodiscard]] static qreal wallLuminance();
+
+    [[nodiscard]] bool albumActive() const;
+    /// Generates a scheme from the image at `path` and shows it in place of the current one until cleared.
+    Q_INVOKABLE void loadAlbum(const QString& path);
+    Q_INVOKABLE void clearAlbum();
 
     Q_INVOKABLE void commit();
     Q_INVOKABLE void reset();
@@ -188,6 +253,10 @@ signals:
 
     void layerNeedsUpdateChanged();
 
+    void blurAvailableChanged();
+    void wallLuminanceChanged();
+    void albumActiveChanged();
+
 private:
     bool m_committed = true;
 
@@ -197,6 +266,23 @@ private:
     lib::SchemeData m_state;
     QList<SchemeHandle> m_schemes;
     utils::FileWatcher m_watcher;
+
+    ColourTransparency* const m_transparency;
+    bool m_blurAvailable = true;
+
+    bool m_albumActive = false;
+    QString m_albumPath;
+    lib::SchemeColours m_albumColours;
+    quint64 m_albumGeneration = 0;
+
+    [[nodiscard]] bool light() const;
+    [[nodiscard]] bool transparencyEnabled() const;
+    [[nodiscard]] qreal transparencyBase() const;
+    [[nodiscard]] qreal transparencyLayers() const;
+    [[nodiscard]] qreal toLightOpacity(qreal alpha) const;
+
+    void resolveAlbum();
+    void syncPalette();
 
     [[nodiscard]] QColor alter(const QColor& colour, qreal alpha, int layer) const;
 

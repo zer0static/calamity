@@ -20,6 +20,10 @@ qml_module(calamity-services
         networkusage.cpp
         hyprdevices.cpp
         hyprextras.cpp
+        discordrpc.cpp
+        downloads.cpp
+        adbdiscovery.cpp
+        kdeconnectdaemon.cpp
         recorder.cpp
     LIBRARIES
         Qt::Concurrent

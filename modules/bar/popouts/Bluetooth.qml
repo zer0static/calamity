@@ -10,6 +10,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.utils
+import qs.services
 
 ColumnLayout {
     id: root
@@ -105,6 +106,15 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: device.modelData.name
                 elide: Text.ElideRight
+            }
+
+            // The level as well as the glyph: the icon alone only says roughly how much is left, and a
+            // headset that is about to die is worth reading at a glance
+            StyledText {
+                visible: device.modelData.state === BluetoothDeviceState.Connected && device.modelData.batteryAvailable
+                text: Strings.percentOne(device.modelData.battery)
+                color: device.modelData.battery < 0.2 ? Colours.palette.error : Colours.palette.onSurfaceVariant
+                font: Tokens.font.label.small
             }
 
             MaterialIcon {

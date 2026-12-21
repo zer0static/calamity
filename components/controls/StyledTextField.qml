@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 TextFieldBase {
     id: root
@@ -97,6 +98,11 @@ TextFieldBase {
             anchors.leftMargin: root.leftPadding
             anchors.topMargin: Tokens.padding.extraSmall
             renderType: Text.QtRendering
+
+            // A placeholder longer than the field (a full URL, say) is cut short rather than running
+            // out past its edge. Divided by the scale so the smaller floated label gets the same room
+            width: Math.min(implicitWidth, Math.max(0, root.width - root.leftPadding - root.rightPadding) / scale)
+            elide: Text.ElideRight
 
             text: root.placeholderText
             color: root.isError ? Colours.palette.error : (root.activeFocus ? Colours.palette.primary : root.text ? Colours.palette.outline : root.placeholderTextColor)

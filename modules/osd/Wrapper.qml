@@ -59,6 +59,10 @@ Item {
             root.volume = Audio.volume;
         }
 
+        function onVolumeLimitReached(): void {
+            root.show();
+        }
+
         function onSourceMutedChanged(): void {
             root.show();
             root.sourceMuted = Audio.sourceMuted;
@@ -101,6 +105,9 @@ Item {
         active: root.shouldBeActive || root.visible
 
         sourceComponent: Content {
+            // The content itself keeps its normal (unmirrored) layout
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             monitor: root.monitor
             screenState: root.screenState
             volume: root.volume

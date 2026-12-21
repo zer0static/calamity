@@ -17,6 +17,9 @@ Item {
 
     property bool hadPrevious
     property color fallbackColour: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
+    // Defaults to the active mpris player, but any image source can be shown instead
+    property string source: Players.getArtUrl(Players.active)
+    property bool spinning: Players.active?.isPlaying ?? false
 
     // Slight glow to separate from bg
     layer.enabled: true
@@ -44,15 +47,21 @@ Item {
             implicitSize: root.width
             shape: MaterialShape.Cookie12Sided
             color: Qt.alpha(root.fallbackColour, 1)
+        }
 
-            Anim on rotation {
-                running: true
-                paused: !Players.active?.isPlaying
-                from: 360
-                to: 0
-                duration: 23500
-                easing.type: Easing.Linear
-                loops: Animation.Infinite
+        // One turn every 23.5 s, stepped at the shared decorative rate rather than animated at the screen's refresh
+        // rate. It also holds still when animations are off in Power & battery, or while it isn't on screen.
+        Timer {
+            property real last
+
+            interval: PowerSaving.frameMs
+            repeat: true
+            running: root.spinning && PowerSaving.animations && !PowerSaving.onBattery && root.visible
+            onRunningChanged: last = Date.now()
+            onTriggered: {
+                const now = Date.now();
+                shape.rotation = (shape.rotation - (now - last) / 23500 * 360) % 360;
+                last = now;
             }
         }
     }
@@ -77,7 +86,9 @@ Item {
     Loader {
         anchors.centerIn: parent
         asynchronous: true
-        active: opacity > 0
+        // Not while animations are off in Power & battery: the indicator loops for as long as a cover is loading, and
+        // a cover that never arrives (offline) would otherwise keep the screen redrawing indefinitely
+        active: opacity > 0 && PowerSaving.animations
         opacity: image.status === Image.Loading ? 1 : 0
 
         sourceComponent: LoadingIndicator {
@@ -97,7 +108,7 @@ Item {
 
         anchors.fill: parent
 
-        source: Players.getArtUrl(Players.active)
+        source: root.source
 
         layer.enabled: true
         layer.effect: Mask {

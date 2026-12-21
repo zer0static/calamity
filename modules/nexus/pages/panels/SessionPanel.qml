@@ -4,12 +4,24 @@ import QtQuick
 import QtQuick.Layouts
 import Calamity.Config
 import Calamity.I18n
+import Calamity.Scheme
+import qs.components
 import qs.modules.nexus.common
 
+// What the session menu (the panel that slides in with the session keybind) offers. The animation in
+// the middle of it isn't an action, so it stays put and is set under Shell assets instead.
 PageBase {
     id: root
 
-    title: Tr.tr("Session")
+    readonly property var builtinEntries: ({
+            lock: Tr.tr("Lock"),
+            logout: Tr.tr("Log out"),
+            shutdown: Tr.tr("Shut down"),
+            sleep: Tr.tr("Sleep"),
+            reboot: Tr.tr("Reboot")
+        })
+
+    title: Tr.tr("Session menu")
     isSubPage: true
 
     ColumnLayout {
@@ -20,27 +32,79 @@ PageBase {
 
         SectionHeader {
             first: true
-            text: Tr.tr("General")
+            text: Tr.tr("Actions")
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.small
+            text: Tr.tr("What the menu offers, top to bottom, and in what order. Switch one off to keep it from showing.")
+            color: Colours.palette.outline
+            font: Tokens.font.label.small
+            wrapMode: Text.WordWrap
+        }
+
+        ListEditor {
+            function labelFor(item: var): string {
+                return root.builtinEntries[item.id] ?? item.id;
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
+            }
+
+            z: 1
+            first: true
+            values: Config.session.entries.values
+            onItemMoved: (from, to) => GlobalConfig.session.entries.move(from, to)
+            onItemRemoved: index => GlobalConfig.session.entries.remove(index)
+            onItemToggled: (index, checked) => GlobalConfig.session.entries.at(index).enabled = checked
+        }
+
+        DialogSelectButton {
+            id: addItemContainer
+
+            rootParent: root.flickable
+            icon: "add"
+            label: Tr.tr("Add entry")
+            header: Tr.tr("Add new entry")
+            acceptLabel: Tr.trCtx("Add", "button")
+
+            model: Object.keys(root.builtinEntries).map(k => ({
+                        id: k,
+                        label: root.builtinEntries[k]
+                    }))
+
+            onAccepted: {
+                if (!selectedItem)
+                    return;
+
+                GlobalConfig.session.entries.insert({
+                    id: selectedItem,
+                    enabled: true
+                });
+            }
+        }
+
+        SectionHeader {
+            text: Tr.tr("Behaviour")
         }
 
         ToggleRow {
             first: true
-            text: Tr.trCtx("Enabled", "toggle label")
+            text: Tr.tr("Vim keybinds")
+            subtext: Tr.tr("Move between the actions with Ctrl+J/K or Ctrl+N/P")
+            checked: Config.session.vimKeybinds
+            onToggled: GlobalConfig.session.vimKeybinds = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("Enabled")
+            subtext: Tr.tr("Show the session menu at all")
             checked: Config.session.enabled
             onToggled: GlobalConfig.session.enabled = checked
         }
-
-        StepperRow {
-            last: true
-            label: Tr.tr("Drag threshold")
-            subtext: Tr.tr("Pixels dragged before the session menu opens")
-            value: Config.session.dragThreshold
-            from: 0
-            to: 200
-            stepSize: 5
-            onMoved: v => GlobalConfig.session.dragThreshold = v
-        }
-
         // Position
         SectionHeader {
             text: Tr.tr("Position")
@@ -51,5 +115,6 @@ PageBase {
             first: true
             last: true
         }
+
     }
 }

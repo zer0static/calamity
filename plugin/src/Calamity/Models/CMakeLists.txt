@@ -5,11 +5,15 @@ qml_module(calamity-models
         filesystemmodel.cpp
         filtermodel.cpp
         appdb.cpp
+        musictags.cpp
+        musiccovers.cpp
+        clipboardmodel.cpp
         notifdata.cpp
         notifgroup.cpp
         notifgroupindex.cpp
         notifpopups.cpp
         notifstore.cpp
+        notiflegacyimport.cpp
     LIBRARIES
         calamity-util
         calamity-config
@@ -20,4 +24,5 @@ qml_module(calamity-models
         Qt::Multimedia
         Qt::Concurrent
         Qt::Sql
+        PkgConfig::Taglib
 )

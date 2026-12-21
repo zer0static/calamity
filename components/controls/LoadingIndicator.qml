@@ -3,6 +3,7 @@ import Quickshell
 import M3Shapes
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 MaterialShape {
     id: root

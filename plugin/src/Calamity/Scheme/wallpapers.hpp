@@ -3,9 +3,13 @@
 #include <qjsengine.h>
 #include <qqmlengine.h>
 #include <qqmlintegration.h>
+#include <qvariantmap.h>
 
 #include <caelestia/media/analysis.hpp>
+#include <caelestia/scheme/scheme.hpp>
 #include <caelestia/utils/filewatcher.hpp>
+
+#include <optional>
 
 #include "models/filesystemmodel.hpp"
 
@@ -26,6 +30,11 @@ class Wallpapers : public QObject {
 
     Q_PROPERTY(calamity::shell::models::FileSystemModel* model READ model CONSTANT)
 
+    // NOTE(fork): light or dark modes pinned to wallpapers, by path ("light" or "dark"). They are
+    // kept by services/WallpaperModes.qml; a pinned mode takes the place of smart scheme's pick for
+    // its wallpaper, so previews show it and committing leaves smart scheme's pick out
+    Q_PROPERTY(QVariantMap modePins READ modePins WRITE setModePins NOTIFY modePinsChanged)
+
 public:
     static Wallpapers* instance();
     static Wallpapers* create(QQmlEngine* engine, QJSEngine* jsEngine);
@@ -41,6 +50,10 @@ public:
 
     [[nodiscard]] models::FileSystemModel* model() const;
 
+    [[nodiscard]] QVariantMap modePins() const;
+    void setModePins(const QVariantMap& pins);
+    [[nodiscard]] std::optional<::caelestia::scheme::Mode> pinnedMode(const QString& path) const;
+
     Q_INVOKABLE void commit();
     Q_INVOKABLE void reset();
 
@@ -54,6 +67,7 @@ signals:
     void currentChanged();
     void currentCommittedChanged();
     void coloursChanged();
+    void modePinsChanged();
 
     void analysisDone(bool committed);
 
@@ -67,6 +81,7 @@ private:
     media::Analysis m_analysis;
     utils::FileWatcher m_watcher;
     models::FileSystemModel* const m_model;
+    QVariantMap m_modePins;
 
     void loadState();
     void applyState(const QString& path, bool committed);

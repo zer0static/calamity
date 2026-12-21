@@ -31,6 +31,12 @@ namespace {
 
 constexpr SmartSchemeOpts k_noSmart{ .mode = false, .flavour = false };
 
+// NOTE(fork): the dynamic scheme and variant album colours are generated with when the current scheme is not a
+// dynamic one, and how much of the gap to fully opaque light mode closes (see ColourTransparency)
+constexpr QStringView k_albumScheme = u"dynamic";
+constexpr QStringView k_albumFlavour = u"tonalspot";
+constexpr qreal k_lightOpacityShare = 0.6;
+
 qreal luminance(const QColor& colour) {
     const auto r = static_cast<qreal>(colour.redF());
     const auto g = static_cast<qreal>(colour.greenF());
@@ -114,8 +120,11 @@ QFuture<lib::SchemeData> resolveScheme(
         }
 
         const auto choice = lib::smartChoice(analysis);
+        // NOTE(fork): a mode pinned to the wallpaper takes the place of smart scheme's pick
+        const auto* wallpapers = Wallpapers::instance();
+        const auto smartMode = wallpapers->pinnedMode(wallpapers->current()).value_or(choice.mode);
         return getSchemeData(lib::Scheme::forColour(scheme, analysis.colours.first()),
-            smart.flavour ? choice.flavour : flavour, smart.mode ? choice.mode : mode);
+            smart.flavour ? choice.flavour : flavour, smart.mode ? smartMode : mode);
     }
 
     return lib::Scheme::forName(scheme)
@@ -148,11 +157,42 @@ CALAMITY_PALETTE_COLOURS(GETTER)
 
 #undef GETTER
 
+ColourTransparency::ColourTransparency(QObject* parent)
+    : QObject(parent) {}
+
+bool ColourTransparency::enabled() const {
+    return m_enabled;
+}
+
+qreal ColourTransparency::base() const {
+    return m_base;
+}
+
+qreal ColourTransparency::layers() const {
+    return m_layers;
+}
+
+void ColourTransparency::set(bool enabled, qreal base, qreal layers) {
+    if (m_enabled != enabled) {
+        m_enabled = enabled;
+        emit enabledChanged();
+    }
+    if (!qFuzzyCompare(1 + m_base, 1 + base)) {
+        m_base = base;
+        emit baseChanged();
+    }
+    if (!qFuzzyCompare(1 + m_layers, 1 + layers)) {
+        m_layers = layers;
+        emit layersChanged();
+    }
+}
+
 Colours::Colours(QObject* parent)
     : QObject(parent)
     , m_palette(new ColourPalette(this))
     , m_tPalette(new ColourPalette(this))
-    , m_watcher(lib::statePath()) {
+    , m_watcher(lib::statePath())
+    , m_transparency(new ColourTransparency(this)) {
     connect(&m_watcher, &utils::FileWatcher::changed, this, &Colours::loadState);
 
     const auto* transparency = config::ConfigSingleton::instance()->appearance()->transparency();
@@ -160,6 +200,7 @@ Colours::Colours(QObject* parent)
     connect(transparency, &config::AppearanceTransparency::baseChanged, this, &Colours::updateLayer);
     connect(transparency, &config::AppearanceTransparency::layersChanged, this, &Colours::updateLayer);
     connect(Wallpapers::instance(), &Wallpapers::analysisDone, this, &Colours::updateLayer);
+    connect(Wallpapers::instance(), &Wallpapers::analysisDone, this, &Colours::wallLuminanceChanged);
 
     connectResolveSchemeUpdates(this, [this](bool committed) {
         if (committed || !lib::Scheme::dynamicNames().contains(m_state.name))
@@ -169,6 +210,7 @@ Colours::Colours(QObject* parent)
             m_state.name, m_state.flavour, m_state.mode, false, caelestia::config::Config::instance().scheme().smart());
     });
 
+    m_transparency->set(transparencyEnabled(), transparencyBase(), transparencyLayers());
     loadState();
     loadSchemes();
 }
@@ -205,6 +247,112 @@ bool Colours::layerNeedsUpdate() {
     return false;
 }
 
+bool Colours::dynamic() const {
+    return lib::Scheme::dynamicNames().contains(m_state.name);
+}
+
+QStringList Colours::dynamicSchemes() {
+    return lib::Scheme::dynamicNames();
+}
+
+ColourTransparency* Colours::transparency() const {
+    return m_transparency;
+}
+
+bool Colours::blurAvailable() const {
+    return m_blurAvailable;
+}
+
+void Colours::setBlurAvailable(bool blurAvailable) {
+    if (m_blurAvailable == blurAvailable)
+        return;
+
+    m_blurAvailable = blurAvailable;
+    emit blurAvailableChanged();
+    updateLayer();
+}
+
+qreal Colours::wallLuminance() {
+    return Wallpapers::instance()->analysis().luminance;
+}
+
+bool Colours::albumActive() const {
+    return m_albumActive;
+}
+
+void Colours::loadAlbum(const QString& path) {
+    if (path == m_albumPath)
+        return;
+
+    m_albumPath = path;
+    resolveAlbum();
+}
+
+void Colours::clearAlbum() {
+    m_albumPath.clear();
+    ++m_albumGeneration; // Drops any generation still running
+
+    if (!m_albumActive)
+        return;
+
+    m_albumActive = false;
+    syncPalette();
+    emit albumActiveChanged();
+}
+
+void Colours::resolveAlbum() {
+    if (m_albumPath.isEmpty())
+        return;
+
+    // The album's scheme follows the current dynamic scheme and variant if there is one, so it looks like the
+    // wallpaper's would, and is always in the current mode
+    const auto generation = ++m_albumGeneration;
+    const bool isDynamic = dynamic();
+    const auto name = isDynamic ? m_state.name : k_albumScheme.toString();
+    const auto flavour = isDynamic ? m_state.flavour : k_albumFlavour.toString();
+    const auto mode = m_state.mode;
+    const auto path = m_albumPath;
+
+    lib::Scheme::forMedia(name, path)
+        .then([path, flavour, mode](const std::shared_ptr<lib::Scheme>& s) {
+            if (!s)
+                throw std::runtime_error(u"no colours found in %1"_s.arg(path).toStdString());
+            return getSchemeData(s, flavour, mode);
+        })
+        .unwrap()
+        .then(this,
+            [this, generation](const lib::SchemeData& data) {
+                if (generation != m_albumGeneration)
+                    return;
+
+                m_albumColours = data.colours;
+                const bool wasActive = m_albumActive;
+                m_albumActive = true;
+                syncPalette();
+                if (!wasActive)
+                    emit albumActiveChanged();
+            })
+        .onFailed(this, [this, generation](const std::exception& e) {
+            if (generation != m_albumGeneration)
+                return;
+
+            qCWarning(lcColours) << "Failed to generate album colours:" << e.what();
+            // The scheme comes back rather than leaving the last album's colours up for this one
+            if (m_albumActive) {
+                m_albumActive = false;
+                syncPalette();
+                emit albumActiveChanged();
+            }
+        });
+}
+
+void Colours::syncPalette() {
+    // A preview (an uncommitted scheme, as while browsing wallpapers) still wins over the album's colours, being
+    // the more deliberate
+    m_palette->setColours(m_albumActive && m_committed ? m_albumColours : m_state.colours);
+    syncTPalette();
+}
+
 void Colours::commit() {
     if (m_committed)
         return;
@@ -215,6 +363,10 @@ void Colours::commit() {
 
     m_committed = true;
     emit committedChanged();
+
+    // NOTE(fork): the album's colours come back once a preview is committed
+    if (m_albumActive)
+        syncPalette();
 }
 
 void Colours::reset() {
@@ -279,18 +431,38 @@ QColor Colours::_layer(const QColor& colour, int layer) const {
 }
 
 QColor Colours::layer(const QColor& colour, int layer) const {
-    const auto* transparency = config::ConfigSingleton::instance()->appearance()->transparency();
-
-    if (!transparency->enabled())
+    // NOTE(fork): uses the effective transparency (see ColourTransparency) rather than the raw config
+    if (!transparencyEnabled())
         return colour;
 
     if (layer == 0) {
         auto result = colour;
-        result.setAlphaF(static_cast<float>(transparency->base()));
+        result.setAlphaF(static_cast<float>(transparencyBase()));
         return result;
     }
 
-    return alter(colour, transparency->layers(), layer);
+    return alter(colour, transparencyLayers(), layer);
+}
+
+bool Colours::light() const {
+    return m_state.mode == lib::Mode::Light;
+}
+
+bool Colours::transparencyEnabled() const {
+    return config::ConfigSingleton::instance()->appearance()->transparency()->enabled() && m_blurAvailable;
+}
+
+qreal Colours::transparencyBase() const {
+    return toLightOpacity(config::ConfigSingleton::instance()->appearance()->transparency()->base());
+}
+
+qreal Colours::transparencyLayers() const {
+    return toLightOpacity(config::ConfigSingleton::instance()->appearance()->transparency()->layers());
+}
+
+qreal Colours::toLightOpacity(qreal alpha) const {
+    alpha = std::clamp(alpha, 0.0, 1.0);
+    return light() ? alpha + (1 - alpha) * k_lightOpacityShare : alpha;
 }
 
 QColor Colours::alter(const QColor& colour, qreal alpha, int layer) const {
@@ -299,14 +471,13 @@ QColor Colours::alter(const QColor& colour, qreal alpha, int layer) const {
     if (lum <= 0)
         return QColor::fromRgbF(0, 0, 0, a);
 
-    const auto light = m_state.mode == lib::Mode::Light;
-    const auto direction = !light || layer == 1 ? 1.0 : -layer / 2.0;
-    const auto strength = light ? 0.2 : 0.3;
-    const auto wallBoostLight = layer == 1 ? 3.0 : 1.0;
-    const auto wallBoost = light ? wallBoostLight : 2.5;
-    const auto* transparency = config::ConfigSingleton::instance()->appearance()->transparency();
+    // NOTE(fork): in light mode each layer steps darker, as M3's light containers do. Brightening the first
+    // layer took cards and rows on a light surface to plain white, so nothing in a light panel stood apart from
+    // what it sat on. The step is fixed rather than tied to the base transparency, since light mode's surfaces
+    // are near opaque and that left it at a few percent
     const auto wallLuminance = Wallpapers::instance()->analysis().luminance;
-    const auto offset = direction * strength * (1 - transparency->base()) * (1 + wallLuminance * wallBoost);
+    const auto offset =
+        light() ? -layer * 0.025 * (1 + wallLuminance) : 0.3 * (1 - transparencyBase()) * (1 + wallLuminance * 2.5);
     const auto scale = (lum + offset) / lum;
 
     const auto scaled = [scale](float c) -> float {
@@ -316,6 +487,7 @@ QColor Colours::alter(const QColor& colour, qreal alpha, int layer) const {
 }
 
 void Colours::updateLayer() {
+    m_transparency->set(transparencyEnabled(), transparencyBase(), transparencyLayers());
     emit layerNeedsUpdateChanged();
     syncTPalette();
 }
@@ -367,18 +539,25 @@ QFuture<void> Colours::applyState(
 void Colours::applyState(const lib::SchemeData& data, bool committed) {
     const bool schemeChanged =
         m_state.name != data.name || m_state.flavour != data.flavour || m_state.mode != data.mode;
+    const bool modeChanged = m_state.mode != data.mode;
 
     m_state = data;
-    m_palette->setColours(data.colours);
-    syncTPalette();
-
-    if (schemeChanged)
-        emit this->schemeChanged();
 
     if (committed != m_committed) {
         m_committed = committed;
         emit committedChanged();
     }
+
+    // NOTE(fork): the album's colours stay up over a new scheme, but are generated again in its mode and variant.
+    // The light-mode transparency depends on the mode, so the layers are worked out again when it changes
+    if (modeChanged)
+        updateLayer();
+    syncPalette();
+    if (schemeChanged)
+        resolveAlbum();
+
+    if (schemeChanged)
+        emit this->schemeChanged();
 }
 
 void Colours::syncTPalette() {

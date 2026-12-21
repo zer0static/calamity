@@ -17,6 +17,8 @@ LazyLoader {
     property bool annotate
     property rect region
     property bool open
+    // NOTE(fork): see CaptureState.windowFrame
+    property bool windowFrame: true
     property real contentOpacity: open ? 1 : 0
 
     signal saved(path: string)
@@ -44,6 +46,7 @@ LazyLoader {
 
         readonly property CaptureState cState: CaptureState {
             annotate: root.annotate
+            windowFrame: root.windowFrame
             annotating: root.region.width > 0 && root.region.height > 0
             selection.empty: !(root.region.width > 0 && root.region.height > 0)
             selection.start: Qt.point(root.region.x, root.region.y)
@@ -67,6 +70,16 @@ LazyLoader {
             onSaveFailed: root.failed()
             onCopyFailed: root.failed()
             onUnsupported: root.unsupported()
+        }
+
+        // NOTE(fork): a window's corner radius only lasts for the capture it was picked for
+        Connections {
+            function onOpenChanged(): void {
+                if (root.open)
+                    captureSession.cornerRadius = 0;
+            }
+
+            target: root
         }
 
         Variants {

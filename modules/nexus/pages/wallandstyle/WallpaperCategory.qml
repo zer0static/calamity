@@ -6,6 +6,7 @@ import Calamity.Config
 import Calamity.Models
 import Calamity.Scheme
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -27,7 +28,8 @@ PageBase {
 
         Repeater {
             model: {
-                const walls = Wallpapers.model.entries.filter(w => {
+                // NOTE(fork): only the kind of wallpaper (static or animated) the picker is showing
+                const walls = WallpaperSelection.list.filter(w => {
                     return Wallpapers.categoryFor(w) === root.nState.selectedWallpaperCategory;
                 }).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -46,7 +48,7 @@ PageBase {
                 source: String(modelData?.path ?? "")
                 text: modelData?.name ?? ""
                 onClicked: {
-                    Wallpapers.setWallpaper(modelData.path);
+                    WallpaperSelection.setWallpaper(modelData.path, root.nState.screen?.name ?? "");
                     root.nState.closeSubPage();
                     root.nState.closeSubPage();
                 }

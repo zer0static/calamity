@@ -15,6 +15,7 @@ Item {
     id: root
 
     required property HyprlandMonitor monitor
+    required property ShellScreen screen
 
     readonly property string activeSpecialAddress: Hypr.specialWorkspaceFor(monitor)?.address ?? ""
     readonly property var wsAddresses: {
@@ -166,6 +167,7 @@ Item {
             activeWsAddress: root.activeSpecialAddress
             ws: modelData
             monitor: root.monitor
+            screen: root.screen
             offMonitorColour: Colours.palette.outline
             displayType: Config.bar.workspaces.specialDisplayType
             showWindows: Config.bar.workspaces.showWindowsOnSpecialWorkspaces
@@ -203,6 +205,9 @@ Item {
         property bool dragging
 
         anchors.fill: parent
+        // A press that lands on a window icon belongs to the icon, so the composed click is let
+        // through to it rather than toggling the special workspace
+        propagateComposedEvents: true
 
         onPressed: event => {
             startY = event.y;
@@ -223,6 +228,11 @@ Item {
                 return;
 
             const ws = view.itemAt(event.x, event.y - view.y) as Workspace;
+            if (Config.bar.workspaces.windowActions && ws?.windowIconHovered) {
+                mouse.accepted = false;
+                return;
+            }
+
             if (ws) {
                 const match = Hypr.workspaceByAddress(ws.ws);
                 if (match)

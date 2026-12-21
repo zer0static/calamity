@@ -16,17 +16,31 @@ import qs.services
 Item {
     id: root
 
+    required property MediaSource source
+
     // Funny binding hack to make lyrics update
     readonly property var _: {
-        const p = Players.active;
-        if (p)
-            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
+        if (root.source.available)
+            Lyrics.setTrack(root.source.artist, root.source.title, root.source.album, root.source.length, root.source.spotifyId);
         else
             Lyrics.clearTrack();
     }
 
-    readonly property real fadeAmount: 0.1
-    property list<string> lyricList: Lyrics.lyrics
+    // The word sweep has to be placed from a clock that ticks faster than the player's readings
+    // arrive, or every word would jump a half second at a time
+    readonly property LyricsClock clock: LyricsClock {
+        source: root.source
+        wordTimed: Lyrics.wordTimed
+    }
+
+    readonly property LyricGlide glide: LyricGlide {
+        view: lyrics
+    }
+
+    // NOTE(fork): a fifth of the pane at each end, so lines fade in and out rather than being cut
+    readonly property real fadeAmount: 0.2
+    // The lines with their word timings, so a line can be swept rather than lit whole
+    property var lyricList: Lyrics.lines
 
     layer.enabled: true
     layer.effect: Mask {
@@ -226,20 +240,35 @@ Item {
         anchors.topMargin: parent.height * root.fadeAmount / 2
         anchors.bottomMargin: parent.height * root.fadeAmount / 2
 
-        displayMarginBeginning: anchors.topMargin
-        displayMarginEnd: anchors.bottomMargin
+        // NOTE(fork): a whole view's worth either side. The lines scrolling off are still on their
+        // way out when the view has already moved on (LyricGlide), and with only a sliver kept
+        // they were taken away mid-glide and vanished from the top of the pane
+        displayMarginBeginning: height
+        displayMarginEnd: height
 
         model: root.lyricList
+        // NOTE(fork): half a view of room above the first line and below the last, so they can be
+        // centred like any other: without it the first lines of a song sat at the top while the mark
+        // for the sung line pointed at whatever happened to be in the middle
+        header: Item {
+            width: 1
+            height: lyrics.height / 2
+        }
+        footer: Item {
+            width: 1
+            height: lyrics.height / 2
+        }
         Component.onCompleted: {
             currentIndex = Qt.binding(() => {
                 model; // Force update when lyrics change
-                return Lyrics.indexForTime(Players.active?.position ?? 0);
+                return Lyrics.indexForTime(clock.position);
             });
             positionViewAtIndex(currentIndex, ListView.Center);
         }
         onModelChanged: Qt.callLater(() => positionViewAtIndex(currentIndex, ListView.Center))
 
-        highlightRangeMode: ListView.ApplyRange
+        // NOTE(fork): the view is moved on by LyricGlide, in a staggered wave
+        highlightRangeMode: ListView.NoHighlightRange
         highlightMoveDuration: Tokens.anim.durations.large
         highlightMoveVelocity: -1
         preferredHighlightBegin: (height - (currentItem?.implicitHeight ?? 0)) / 2
@@ -249,29 +278,29 @@ Item {
         opacity: 0
         enabled: opacity > 0
 
-        delegate: StyledText {
+        delegate: LyricLine {
             id: lyric
 
-            required property string modelData
+            required property var modelData
             required property int index
+            // 1 for the line being sung and 0 for the rest; the halo follows it the same way
             property real effectScale: ListView.isCurrentItem ? 1 : 0
 
-            anchors.left: lyrics.contentItem.left
-            anchors.right: lyrics.contentItem.right
+            width: lyrics.width
 
-            text: modelData || ". . ."
-            color: ListView.isCurrentItem ? Colours.palette.primary : mouse.containsMouse ? Colours.palette.onSurface : Colours.palette.outline
-            font: Tokens.font.body.medium
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-
-            layer.enabled: effectScale > 0
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Colours.palette.primary
-                shadowOpacity: 0.5 * lyric.effectScale
-                shadowBlur: 0.6 * lyric.effectScale
-                blur: 0.4 * lyric.effectScale
-            }
+            line: modelData
+            lineIndex: index
+            time: clock.position
+            current: ListView.isCurrentItem
+            // The sweep runs from the outline colour up to the brightest text colour, rather
+            // than from the text colour across to the accent. A neutral scheme has no accent to
+            // speak of - on this one primary and onSurface are 1.3:1 apart and primary is the
+            // darker of the two, so a word got slightly *dimmer* as it was sung and the sweep was
+            // invisible. Lightness is the one channel every scheme has, so the sung words simply
+            // get brighter; which line is current is carried by the halo (glow below).
+            dim: mouse.containsMouse ? Colours.palette.onSurfaceVariant : Colours.palette.outline
+            lit: Colours.palette.onSurface
+            glow: lyric.effectScale
 
             Behavior on effectScale {
                 Anim {
@@ -286,9 +315,8 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 hoverEnabled: true
                 onClicked: {
-                    const p = Players.active;
-                    if (p)
-                        p.position = Lyrics.timeForIndex(lyric.index);
+                    if (root.source.available)
+                        root.source.seek(Lyrics.timeForIndex(lyric.index));
                 }
             }
         }

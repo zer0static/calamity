@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import Calamity.Config
 import Calamity.I18n
 import Calamity.Scheme
-import Calamity.State
 import qs.components
 import qs.services
 
@@ -19,9 +18,9 @@ Item {
 
     property real clockScale: Config.background.desktopClock.scale
     readonly property bool bgEnabled: Config.background.desktopClock.background.enabled
-    readonly property bool blurEnabled: bgEnabled && Config.background.desktopClock.background.blur && !RuntimeState.gameMode
+    readonly property bool blurEnabled: bgEnabled && Config.background.desktopClock.background.blur && !GameMode.enabled && PowerSaving.blur
     readonly property bool invertColors: Config.background.desktopClock.invertColors
-    readonly property bool useLightSet: Colours.mode === ColoursImpl.Light ? !invertColors : invertColors
+    readonly property bool useLightSet: (Colours.mode === Colours.Light) ? !invertColors : invertColors
     readonly property color safePrimary: useLightSet ? Colours.palette.primaryContainer : Colours.palette.primary
     readonly property color safeSecondary: useLightSet ? Colours.palette.secondaryContainer : Colours.palette.secondary
     readonly property color safeTertiary: useLightSet ? Colours.palette.tertiaryContainer : Colours.palette.tertiary
@@ -34,7 +33,7 @@ Item {
 
         anchors.fill: parent
 
-        layer.enabled: Config.background.desktopClock.shadow.enabled
+        layer.enabled: Config.background.desktopClock.shadow.enabled && PowerSaving.shadows
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

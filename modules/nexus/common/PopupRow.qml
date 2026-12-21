@@ -7,6 +7,7 @@ import Calamity.Scheme
 import qs.components
 import qs.modules.drawers
 import qs.modules.nexus.common
+import qs.services
 
 ConnectedRect {
     id: root
@@ -18,6 +19,7 @@ ConnectedRect {
     readonly property alias popup: popup
     default required property Item content
 
+    searchLabel: root.label
     Layout.fillWidth: true
     implicitHeight: navLayout.implicitHeight + navLayout.anchors.margins * 2
 

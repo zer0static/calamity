@@ -57,6 +57,8 @@ private:
     void close(NotifData* notif);
     void closeAll();
     void regroup(NotifData* notif);
+    void refresh(NotifData* notif);
+    [[nodiscard]] bool contains(NotifData* notif) const;
 
     friend class NotifStore;
 };

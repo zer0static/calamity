@@ -7,6 +7,7 @@ import Calamity.I18n
 import Calamity.Models
 import Calamity.Scheme
 import qs.components
+import qs.modules.launcher.services as LauncherServices
 
 StyledRect {
     id: root
@@ -222,7 +223,8 @@ StyledRect {
             wrapMode: Text.WordWrap
 
             onLinkActivated: link => {
-                Qt.openUrlExternally(link);
+                // NOTE(fork): through the default browser chosen in the settings rather than the system handler
+                LauncherServices.Browser.open(link);
                 root.linkActivated();
             }
         }

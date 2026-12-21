@@ -189,6 +189,9 @@ Item {
                             return Tr.tr("This folder is done with you");
                         if (noFiles.clicks >= 6)
                             return Tr.tr("This folder is annoyed");
+                        // NOTE(fork): folder mode hides files, so the folder may not really be empty
+                        if (root.dState.folderMode)
+                            return Tr.tr("No folders in here");
                         return Tr.tr("This folder is empty");
                     }
                     color: Colours.palette.onSurfaceVariant
@@ -267,6 +270,8 @@ Item {
                     id: model
 
                     showHidden: root.dState.showHidden
+                    // NOTE(fork): only folders can be picked in folder mode, so files would only be in the way
+                    filter: root.dState.folderMode ? FileSystemModel.Dirs : FileSystemModel.NoFilter
                 }
             }
 

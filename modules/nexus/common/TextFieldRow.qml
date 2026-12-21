@@ -7,6 +7,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 
 ConnectedRect {
     id: root
@@ -29,6 +30,7 @@ ConnectedRect {
         input.clear();
     }
 
+    searchLabel: root.label
     Component.onDestruction: {
         if (value !== input.text)
             editingFinished(input.text);

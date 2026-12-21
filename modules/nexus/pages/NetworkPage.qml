@@ -61,11 +61,14 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Nmcli.hasAvailableEthernet ? Tokens.spacing.large : 0
             first: true
+            // SEARCH: wifi wireless wlan internet
             text: Tr.tr("Wi-Fi")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: Nmcli.wifiEnabled
+            actionIcon: Nmcli.wifiEnabled ? "radar" : ""
             onToggled: Nmcli.enableWifi(checked)
+            onActionClicked: root.nState.openSubPage(7) // Nearby map sub-page
         }
 
         NetworkList {
@@ -98,6 +101,14 @@ PageBase {
             }
         }
 
+        RowButton {
+            icon: "radar"
+            text: Tr.tr("Nearby map")
+            trailingIcon: "chevron_right"
+            disabled: !Nmcli.wifiEnabled
+            onClicked: root.nState.openSubPage(7) // Nearby map sub-page
+        }
+
         // Saved networks button
         RowButton {
             icon: "bookmark"
@@ -119,6 +130,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large
             Layout.fillWidth: true
             first: true
+            // SEARCH: tunnel wireguard openvpn
             text: Tr.tr("VPN")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased

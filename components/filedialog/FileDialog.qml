@@ -19,6 +19,8 @@ LazyLoader {
     property list<string> nameFilters
     property int filters
     property bool save
+    // NOTE(fork): pick a folder instead of a file (see DialogState.folderMode)
+    property bool folderMode
     property string confirmLabel: save ? Tr.trCtx("Save", "button") : Tr.trCtx("Select", "button")
 
     signal accepted(path: string)
@@ -44,6 +46,7 @@ LazyLoader {
             filters: loader.filters
             save: loader.save
             confirmLabel: loader.confirmLabel
+            folderMode: loader.folderMode
 
             onAccepted: path => loader.accepted(path)
             onRejected: loader.rejected()
@@ -55,6 +58,13 @@ LazyLoader {
                     return;
 
                 dState.accepted(dState.cwd.join("/") + "/" + dState.search);
+                return;
+            }
+
+            // NOTE(fork): in folder mode Enter picks the highlighted folder rather than opening it, like the
+            // Select button; double-clicking a folder still opens it
+            if (dState.folderMode) {
+                dState.accepted(dState.folderPath);
                 return;
             }
 

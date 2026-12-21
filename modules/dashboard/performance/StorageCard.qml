@@ -8,6 +8,7 @@ import Calamity.Services
 import qs.components
 import qs.components.controls
 import qs.utils
+import qs.services
 
 StyledRect {
     id: root

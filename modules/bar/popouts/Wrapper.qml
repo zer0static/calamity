@@ -27,10 +27,16 @@ Item {
 
     property alias currentName: popoutState.currentName
     property alias hasCurrent: popoutState.hasCurrent
+    property alias windowPreviewClient: popoutState.windowPreviewClient
+    property alias windowPreviewTrigger: popoutState.windowPreviewTrigger
     property real currentCenter
 
     property string detachedMode
     property string queuedMode
+
+    // The sidebar is up: it covers the corner these hang into, so they stay shut rather than
+    // opening over it
+    readonly property bool blocked: ShellState.forScreen(root.screen)?.sidebar ?? false
 
     // Dummy object so Tokens attached prop resolves to global config
     // Anim configs are not per-monitor
@@ -63,6 +69,16 @@ Item {
 
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
+
+    onBlockedChanged: {
+        if (blocked)
+            hasCurrent = false;
+    }
+
+    onHasCurrentChanged: {
+        if (hasCurrent && blocked)
+            hasCurrent = false;
+    }
 
     focus: hasCurrent
     Keys.onEscapePressed: {
@@ -144,7 +160,8 @@ Item {
                 anchors.fill: parent
                 nState.screen: root.screen
                 nState.animatingContainer: nexus.opacity < 1
-                nState.currentPageIdx: ["appearance", "network", "bluetooth", "audio"].indexOf(root.queuedMode)
+                // Opened by name, so it lands on the right page however the settings sidebar is ordered
+                nState.currentPageIdx: Math.max(0, PageRegistry.indexOfKey(root.queuedMode === "appearance" ? "wallpaper" : root.queuedMode))
                 onClose: root.close()
             }
         }

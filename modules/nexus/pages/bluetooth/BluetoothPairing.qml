@@ -11,6 +11,7 @@ import qs.components
 import qs.components.controls
 import qs.utils
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -73,6 +74,14 @@ PageBase {
             }
         }
 
+        ToggleRow {
+            // SEARCH: hide unnamed unknown bluetooth devices
+            text: Tr.tr("Hide unnamed devices")
+            subtext: Tr.tr("Leave out devices that do not report a name")
+            checked: GlobalConfig.nexus.hideUnnamedBluetoothDevices
+            onToggled: GlobalConfig.nexus.hideUnnamedBluetoothDevices = checked
+        }
+
         ItemList {
             id: deviceList
 
@@ -85,7 +94,7 @@ PageBase {
             list.anchors.top: scanIndicator.bottom
 
             model: ScriptModel {
-                values: Bluetooth.devices.values.filter(d => !d.paired).sort((a, b) => (b.pairing - a.pairing) || (!a.deviceName - !b.deviceName) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
+                values: Bluetooth.devices.values.filter(d => !d.paired && (!GlobalConfig.nexus.hideUnnamedBluetoothDevices || !BluetoothDevices.isUnnamed(d))).sort((a, b) => (b.pairing - a.pairing) || (!a.deviceName - !b.deviceName) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
             }
 
             delegate: Item {

@@ -6,6 +6,7 @@ import Calamity.Config
 import Calamity.Scheme
 import qs.components
 import qs.modules.nexus.common
+import qs.services
 
 ConnectedRect {
     id: root
@@ -17,6 +18,7 @@ ConnectedRect {
     property color iconColour: Colours.palette.onSurfaceVariant
     property Component leadingComponent: icon ? iconComp : null
 
+    searchLabel: root.label
     Layout.fillWidth: true
     implicitHeight: rowLayout.implicitHeight + rowLayout.anchors.margins * 2
 

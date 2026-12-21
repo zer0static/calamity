@@ -9,6 +9,7 @@
 #include <qmetaobject.h>
 #include <qqml.h>
 #include <qquickimageprovider.h>
+#include <qtimer.h>
 #include <quuid.h>
 
 #include <caelestia/utils/process.hpp>
@@ -98,7 +99,7 @@ void NotifAction::invoke() {
         const auto& hints = m_parent->hints();
         auto argv = hints.value(u"x-calamity-action-"_s + m_identifier).toStringList();
         if (argv.isEmpty())
-            argv = hints.value(u"x-caelestia-action-"_s + m_identifier).toStringList();
+            argv = hints.value(u"x-calamity-action-"_s + m_identifier).toStringList();
         if (!argv.isEmpty()) {
             utils::execDetached(argv.first(), argv.mid(1));
             return;
@@ -128,6 +129,7 @@ NotifData::NotifData(QObject* backer, QObject* parent)
 
     syncFromBacker();
     connectBacker();
+    m_synced = true;
 }
 
 QString NotifData::id() const {
@@ -148,6 +150,10 @@ QString NotifData::appIcon() const {
 
 QString NotifData::appName() const {
     return m_appName;
+}
+
+QString NotifData::desktopEntry() const {
+    return m_desktopEntry;
 }
 
 QString NotifData::image() const {
@@ -255,6 +261,9 @@ void NotifData::syncFromBacker() {
     if (!m_backer)
         return;
 
+    // NOTE(fork): before any field is overwritten, so the message being replaced can be kept
+    beginReplace();
+
     bool dirty = false;
 
     if (assign(m_summary, m_backer->property("summary").toString())) {
@@ -275,6 +284,9 @@ void NotifData::syncFromBacker() {
         dirty = true;
         emit appNameChanged();
     }
+    // NOTE(fork): not saved, so it does not mark the notification dirty
+    if (assign(m_desktopEntry, m_backer->property("desktopEntry").toString()))
+        emit desktopEntryChanged();
     if (assign(m_originalImage, m_backer->property("image").toString())) {
         m_image = m_originalImage;
         dirty = true;
@@ -313,6 +325,57 @@ void NotifData::syncFromBacker() {
 
     if (dirty)
         emit changed();
+}
+
+bool NotifData::keepsHistory() const {
+    const auto* const cfg = config::ConfigSingleton::instance()->notifs();
+    if (!cfg->keepChatHistory())
+        return false;
+
+    return std::ranges::any_of(cfg->chatApps(), [this](const QString& app) {
+        return !app.isEmpty() && m_appName.contains(app, Qt::CaseInsensitive);
+    });
+}
+
+void NotifData::beginReplace() {
+    // Only once the notification has arrived: the first sync is its arrival, not a replacement.
+    // A discarded notification is not in the history, so neither is anything it replaces
+    if (!m_synced || m_replacing || m_transient || released() || !keepsHistory())
+        return;
+
+    const auto summary = m_backer->property("summary").toString();
+    const auto body = m_backer->property("body").toString();
+    const auto image = m_backer->property("image").toString();
+    if (summary == m_summary && body == m_body && image == m_originalImage)
+        return;
+
+    m_replacing = true;
+    m_previous = {
+        .createdAt = m_createdAt,
+        .summary = m_summary,
+        .body = m_body,
+        .appIcon = m_appIcon,
+        .appName = m_appName,
+        // An image still served by an image provider belongs to the live notification and goes
+        // with it; a file (cached or not) can be kept
+        .image = m_image.startsWith(u"image:"_s) ? QString() : m_image,
+        .expireTimeout = m_expireTimeout,
+        .urgency = m_urgency,
+    };
+
+    QTimer::singleShot(0, this, &NotifData::finishReplace);
+}
+
+void NotifData::finishReplace() {
+    m_replacing = false;
+    if (released())
+        return;
+
+    // Only the image changed, e.g. an avatar finished loading
+    if (m_previous.summary == m_summary && m_previous.body == m_body)
+        return;
+
+    emit messageReplaced();
 }
 
 void NotifData::onBackerClosed() {

@@ -17,12 +17,17 @@ qml_module(calamity-config
         barconfig.hpp
         dashboardconfig.hpp
         generalconfig.hpp
+        hotcornersconfig.hpp
         launcherconfig.hpp
         lockconfig.hpp
         nexusconfig.hpp
+        notchconfig.hpp
+        notifpopoutconfig.hpp
         notifsconfig.hpp
         osdconfig.hpp
         panelplacement.hpp
+        overviewconfig.hpp
+        pluginsconfig.hpp
         serviceconfig.hpp
         sessionconfig.hpp
         sidebarconfig.hpp

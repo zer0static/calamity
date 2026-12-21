@@ -10,11 +10,16 @@
 #include "dashboardconfig.hpp"
 #include "font.hpp"
 #include "generalconfig.hpp"
+#include "hotcornersconfig.hpp"
 #include "launcherconfig.hpp"
 #include "lockconfig.hpp"
 #include "nexusconfig.hpp"
+#include "notchconfig.hpp"
+#include "notifpopoutconfig.hpp"
 #include "notifsconfig.hpp"
 #include "osdconfig.hpp"
+#include "overviewconfig.hpp"
+#include "pluginsconfig.hpp"
 #include "serviceconfig.hpp"
 #include "sessionconfig.hpp"
 #include "sidebarconfig.hpp"
@@ -36,11 +41,16 @@ class ConfigRoot : public settings::RootNode {
     CONFIG_SUBOBJECT(BarConfig, bar)
     CONFIG_SUBOBJECT(BorderConfig, border)
     CONFIG_SUBOBJECT(DashboardConfig, dashboard)
+    CONFIG_SUBOBJECT(HotCornersConfig, hotCorners)
     CONFIG_SUBOBJECT(LauncherConfig, launcher)
     CONFIG_SUBOBJECT(LockConfig, lock)
     CONFIG_SUBOBJECT(NexusConfig, nexus)
+    CONFIG_SUBOBJECT(NotchConfig, notch)
+    CONFIG_SUBOBJECT(NotifPopoutConfig, notifPopout)
     CONFIG_SUBOBJECT(NotifsConfig, notifs)
     CONFIG_SUBOBJECT(OsdConfig, osd)
+    CONFIG_SUBOBJECT(OverviewConfig, overview)
+    CONFIG_SUBOBJECT(PluginsConfig, plugins)
     CONFIG_SUBOBJECT(ServiceConfig, services)
     CONFIG_SUBOBJECT(SessionConfig, session)
     CONFIG_SUBOBJECT(SidebarConfig, sidebar)

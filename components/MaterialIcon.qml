@@ -1,6 +1,7 @@
 import QtQuick
 import Calamity.Config
 import Calamity.Scheme
+import qs.services
 
 StyledText {
     property real fill

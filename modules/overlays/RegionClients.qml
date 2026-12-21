@@ -106,6 +106,35 @@ Item {
         return null;
     }
 
+    // NOTE(fork): the border and outer corner radius of the window filling the given rect, so a
+    // window can be captured with its whole border and rounded corners. Fullscreen windows have
+    // neither
+    function frameFor(r: rect): var {
+        for (const c of clients) {
+            const cr = rectForClient(c);
+            if (cr.x !== r.x || cr.y !== r.y || cr.width !== r.width || cr.height !== r.height)
+                continue;
+
+            if (c.lastIpcObject?.fullscreen === 2)
+                return {
+                    border: 0,
+                    radius: 0
+                };
+
+            const props = clientProps[c.address];
+            const border = props?.border_size ?? 0;
+            const rounding = props?.rounding ?? 0;
+            return {
+                border: border,
+                radius: rounding > 0 ? rounding + border : 0
+            };
+        }
+        return {
+            border: 0,
+            radius: 0
+        };
+    }
+
     Component.onCompleted: {
         Hypr.extras.refreshOptions();
 

@@ -8,6 +8,7 @@ import Calamity.Scheme
 import qs.components
 import qs.utils
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -17,6 +18,18 @@ PageBase {
 
     property string quickshellVersion
     property string cliVersion
+
+    // Hidden debug menu: tap the version under the logo 7 times to reveal it
+    property bool debugUnlocked: false
+    property int debugTaps: 0
+    property bool dbgOverlay: false
+    property bool dbgDamage: false
+
+    function hyprDebug(key: string, on: bool): void {
+        // Hyprland's config is Lua now, so `hyprctl keyword` is gone; eval takes the same table hl.config does
+        dbgProc.command = ["hyprctl", "eval", `hl.config({debug={${key}=${on}}})`];
+        dbgProc.running = true;
+    }
 
     title: Tr.tr("About")
 
@@ -39,13 +52,17 @@ PageBase {
         // warning when the (optional) CLI isn't installed
         Process {
             running: true
-            command: ["sh", "-c", "calamity --version 2>/dev/null || caelestia --version 2>/dev/null"]
+            command: ["sh", "-c", "calamity --version 2>/dev/null || calamity --version 2>/dev/null"]
             stdout: StdioCollector {
                 onStreamFinished: {
-                    const m = text.match(/(?:caelestia|calamity)-cli\S*\s+(\d+(?:\.\d+)*)/);
+                    const m = text.match(/(?:calamity|calamity)-cli\S*\s+(\d+(?:\.\d+)*)/);
                     root.cliVersion = m ? m[1] : "";
                 }
             }
+        }
+
+        Process {
+            id: dbgProc
         }
 
         // Hero
@@ -71,7 +88,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: "Calamity"
+                    text: "cykler - Calamity"
                     font: Tokens.font.headline.builders.large.width(110).build()
                 }
 
@@ -80,6 +97,23 @@ PageBase {
                     text: CUtils.version ? `v${CUtils.version}` : "…"
                     color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.medium
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -Tokens.padding.medium
+                        onClicked: {
+                            tapReset.restart();
+                            if (!root.debugUnlocked && ++root.debugTaps >= 7)
+                                root.debugUnlocked = true;
+                        }
+                    }
+
+                    Timer {
+                        id: tapReset
+
+                        interval: 2000
+                        onTriggered: root.debugTaps = 0
+                    }
                 }
             }
         }
@@ -144,16 +178,45 @@ PageBase {
             value: CUtils.qtVersion || "…"
         }
 
-        // Plugins
+        // Debug (hidden)
         SectionHeader {
-            text: Tr.tr("Plugins")
+            visible: root.debugUnlocked
+            text: Tr.tr("Debug")
         }
 
-        InfoRow {
+        ToggleRow {
+            visible: root.debugUnlocked
             first: true
+            text: Tr.tr("FPS overlay")
+            subtext: Tr.tr("Hyprland's debug overlay with frame time and FPS")
+            checked: root.dbgOverlay
+            onToggled: {
+                root.dbgOverlay = checked;
+                root.hyprDebug("overlay", checked);
+            }
+        }
+
+        ToggleRow {
+            visible: root.debugUnlocked
+            text: Tr.tr("Damage blink")
+            subtext: Tr.tr("Flash regions Hyprland redraws")
+            checked: root.dbgDamage
+            onToggled: {
+                root.dbgDamage = checked;
+                root.hyprDebug("damage_blink", checked);
+            }
+        }
+
+        ToggleRow {
+            visible: root.debugUnlocked
             last: true
-            label: Tr.tr("Loaded plugins")
-            value: root.pluginCount.toString()
+            text: Tr.tr("Hide debug menu")
+            subtext: Tr.tr("Lock this section again until the next 7 taps")
+            checked: false
+            onToggled: {
+                root.debugUnlocked = false;
+                root.debugTaps = 0;
+            }
         }
     }
 }

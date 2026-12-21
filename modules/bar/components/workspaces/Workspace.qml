@@ -7,8 +7,10 @@ import Quickshell.Hyprland
 import M3Shapes
 import Calamity.Components
 import Calamity.Config
+import Calamity.I18n
 import Calamity.Scheme
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.utils
 
@@ -20,6 +22,7 @@ Item {
     required property string activeWsAddress
     required property string ws
     required property HyprlandMonitor monitor
+    required property ShellScreen screen
 
     required property int displayType
     required property bool showWindows
@@ -27,10 +30,18 @@ Item {
     property string activeLabel
     property string occupiedLabel
     property string label
+    // NOTE(fork): with the pointer resting on the strip the mark steps aside for this workspace's
+    // number, so a bar of shapes can be read as numbers without changing the display type
+    property bool revealNumber: false
 
     readonly property list<HyprlandToplevel> toplevels: Hypr.toplevelsForWs(ws, GlobalConfig.bar.workspaces.ignoredTags)
     readonly property bool isOccupied: toplevels.length > 0
     readonly property bool hasWindows: isOccupied && showWindows && Config.bar.workspaces.maxWindowIcons > 0
+    // Off by default: the window icons stay decorative unless the actions are turned on
+    readonly property bool windowActions: Config.bar.workspaces.windowActions
+    // Set while the pointer is over one of this workspace's window icons. The bar's own click area
+    // checks it so a press there reaches the icon instead of switching to the workspace
+    property bool windowIconHovered
     readonly property bool focused: !!ws && activeWsAddress === ws
     readonly property list<int> focusedShapeList: [MaterialShape.Slanted, MaterialShape.Oval, MaterialShape.Pill, MaterialShape.Triangle, MaterialShape.Arrow, MaterialShape.Diamond, MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.VerySunny, MaterialShape.Sunny, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided, MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided, MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Ghostish]
 
@@ -49,25 +60,11 @@ Item {
         return Colours.layer(Colours.palette.outlineVariant, 2);
     }
 
-    function updateShape(): void {
-        const shape = indicator.item as MaterialShape;
-        if (!shape)
-            return;
-
-        if (focused)
-            shape.shape = focusedShapeList[Math.floor(Math.random() * focusedShapeList.length)];
-        else
-            shape.shape = Qt.binding(() => isOccupied ? MaterialShape.Square : MaterialShape.Circle);
-    }
-
     anchors.horizontalCenter: parent?.horizontalCenter
     LazyListView.preferredHeight: LazyListView.removing ? 0 : layout.implicitHeight + (hasWindows ? Tokens.padding.extraSmall : 0)
     LazyListView.visibleHeight: LazyListView.preferredHeight
 
     opacity: LazyListView.removing || LazyListView.adding ? 0 : 1
-
-    onFocusedChanged: updateShape()
-    Component.onCompleted: updateShape()
 
     Behavior on LazyListView.visibleHeight {
         Anim {}
@@ -88,21 +85,79 @@ Item {
     Component {
         id: shapeComponent
 
-        MaterialShape {
-            implicitSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
+        Item {
+            id: shapeWrap
 
-            color: root.fgColour
-            scale: root.focused ? 2 / 3 : root.isOccupied ? 1 / 3 : 1 / 4
+            readonly property real size: Tokens.sizes.bar.innerWidth - Tokens.padding.small
 
-            animationEasing: Tokens.anim.expressiveDefaultSpatial
-            animationDuration: Tokens.anim.durations.expressiveDefaultSpatial * Tokens.anim.durations.scale
-
-            Behavior on color {
-                CAnim {}
+            // A fresh shape each time this workspace takes focus, so the strip is never the same
+            // twice; every other state keeps one that says what it is
+            function reshuffle(): void {
+                if (root.focused)
+                    shapeMark.shape = root.focusedShapeList[Math.floor(Math.random() * root.focusedShapeList.length)];
+                else
+                    shapeMark.shape = Qt.binding(() => root.isOccupied ? MaterialShape.Square : MaterialShape.Circle);
             }
 
-            Behavior on scale {
-                Anim {}
+            implicitWidth: size
+            implicitHeight: size
+
+            Component.onCompleted: reshuffle()
+
+            Connections {
+                function onFocusedChanged(): void {
+                    shapeWrap.reshuffle();
+                }
+
+                target: root
+            }
+
+            MaterialShape {
+                id: shapeMark
+
+                anchors.centerIn: parent
+                implicitSize: shapeWrap.size
+                color: root.fgColour
+                // The number takes the cell over as the pointer arrives, so the mark shrinks back
+                // into the middle of it rather than sitting beside the digit
+                scale: (root.focused ? 2 / 3 : root.isOccupied ? 1 / 3 : 1 / 4) * (root.revealNumber ? 0.5 : 1)
+                opacity: root.revealNumber ? 0 : 1
+
+                animationEasing: Tokens.anim.expressiveDefaultSpatial
+                animationDuration: Tokens.anim.durations.expressiveDefaultSpatial * Tokens.anim.durations.scale
+
+                Behavior on color {
+                    CAnim {}
+                }
+
+                Behavior on scale {
+                    Anim {}
+                }
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+            }
+
+            StyledText {
+                anchors.centerIn: parent
+                text: String(root.ws)
+                color: root.fgColour
+                font: Tokens.font.label.medium
+                opacity: root.revealNumber ? 1 : 0
+                scale: root.revealNumber ? 1 : 0.6
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+
+                Behavior on scale {
+                    Anim {}
+                }
             }
         }
     }
@@ -191,8 +246,6 @@ Item {
                     return textComponent;
                 return shapeComponent;
             }
-
-            onItemChanged: root.updateShape()
         }
 
         Loader {
@@ -227,12 +280,78 @@ Item {
                     required property var modelData
                     required property int index // Needed, LazyListView will fail to set it if it doesn't exist
 
+                    readonly property bool hovered: iconMouse.containsMouse
+
+                    function focusWindow(): void {
+                        const address = String(modelData.address || "").replace(/^0x/, "");
+                        if (!address)
+                            return;
+
+                        // A minimised window sits on special:minimized, where it can be neither seen
+                        // nor focused, so bring it back to the active workspace first
+                        if (String(modelData.lastIpcObject.workspace?.name || "") === "special:minimized") {
+                            const activeWorkspaceId = Number(Hypr.focusedMonitor?.lastIpcObject.activeWorkspace?.id ?? 0);
+                            const workspace = Hypr.workspaces.values.find(w => w.id === activeWorkspaceId && w.id > 0)
+                                ?? Hypr.workspaces.values.find(w => w.id > 0 && w.monitor === Hypr.focusedMonitor?.name)
+                                ?? Hypr.workspaces.values.find(w => w.id > 0);
+                            const target = workspace?.id ?? 1;
+                            const window = `address:0x${address}`;
+                            Hypr.dispatch(`hl.dsp.window.move({workspace=${target},follow=true,window="${window}"})`);
+                            Qt.callLater(() => Hypr.focusWindow(address));
+                        } else {
+                            Hypr.focusWindow(address);
+                        }
+                    }
+
+                    function minimizeWindow(): void {
+                        const address = String(modelData.address || "").replace(/^0x/, "");
+                        if (!address)
+                            return;
+                        const target = `address:0x${address}`;
+                        Hypr.dispatch(`hl.dsp.window.move({workspace="special:minimized",follow=false,window="${target}"})`);
+                    }
+
+                    function closeWindow(): void {
+                        const address = String(modelData.address || "").replace(/^0x/, "");
+                        if (!address)
+                            return;
+                        const target = `address:0x${address}`;
+                        Hypr.dispatch(`hl.dsp.window.close({window="${target}"})`);
+                    }
+
+                    function showWindowPreview(): void {
+                        const components = ShellState.componentsFor(root.screen);
+                        const popouts = components?.panels?.popouts;
+                        const bar = components?.bar;
+                        if (!popouts || !bar)
+                            return;
+
+                        const center = mapToItem(bar, width / 2, height / 2);
+                        popouts.windowPreviewClient = modelData;
+                        popouts.windowPreviewTrigger = win;
+                        popouts.currentName = "windowpreview";
+                        popouts.currentCenter = bar.vertical ? center.y : center.x;
+                        popouts.hasCurrent = true;
+                    }
+
+                    function hideWindowPreview(): void {
+                        const popouts = ShellState.componentsFor(root.screen)?.panels?.popouts;
+                        if (popouts?.currentName === "windowpreview")
+                            popouts.hasCurrent = false;
+                    }
+
                     grade: 0
                     horizontalAlignment: Text.AlignHCenter
                     text: Icons.getAppCategoryIcon(modelData.lastIpcObject.class, "terminal")
-                    color: root.onOtherMonitor ? root.offMonitorColour : Colours.palette.onSurfaceVariant
+                    color: win.hovered ? Colours.palette.primary : root.onOtherMonitor ? root.offMonitorColour : Colours.palette.onSurfaceVariant
 
                     opacity: LazyListView.adding || LazyListView.removing ? 0 : 1
+
+                    onHoveredChanged: root.windowIconHovered = hovered
+
+                    Behavior on color {
+                        CAnim {}
+                    }
 
                     Behavior on opacity {
                         Anim {
@@ -242,6 +361,72 @@ Item {
 
                     Behavior on y {
                         Anim {}
+                    }
+
+                    MouseArea {
+                        id: iconMouse
+
+                        anchors.fill: parent
+                        enabled: root.windowActions
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+
+                        onEntered: win.showWindowPreview()
+
+                        onClicked: event => {
+                            if (event.button === Qt.RightButton) {
+                                win.hideWindowPreview();
+                                contextMenu.expanded = true;
+                            } else {
+                                win.focusWindow();
+                            }
+                        }
+
+                        Menu {
+                            id: contextMenu
+
+                            attachTo: win
+                            compact: true
+                            attachSideX: ShellState.componentsFor(root.screen)?.bar?.onRight ? Menu.Left : Menu.Right
+                            thisSideX: ShellState.componentsFor(root.screen)?.bar?.onRight ? Menu.Right : Menu.Left
+                            attachSideY: Menu.Bottom
+                            thisSideY: Menu.Top
+                            // These are actions, not a choice, so no row is highlighted as the current one;
+                            // without this the first entry would sit in the selection colour until it was
+                            // clicked, reading as a chosen value that the menu does not have
+                            active: null
+                            items: [minimizeItem, closeItem]
+
+                            onExpandedChanged: {
+                                if (!expanded)
+                                    active = null;
+                            }
+
+                            MenuItem {
+                                id: minimizeItem
+
+                                text: Tr.tr("Minimize")
+                                icon: "minimize"
+                                onClicked: win.minimizeWindow()
+                            }
+
+                            MenuItem {
+                                id: closeItem
+
+                                text: Tr.tr("Close")
+                                icon: "close"
+                                onClicked: win.closeWindow()
+                            }
+                        }
+
+                        // Clicks on the bar land on the menu's own overlay, but the bar only takes input
+                        // over itself, so a click anywhere else would otherwise leave the menu open
+                        HyprlandFocusGrab {
+                            active: contextMenu.expanded
+                            windows: [QsWindow.window]
+                            onCleared: contextMenu.expanded = false
+                        }
                     }
                 }
             }

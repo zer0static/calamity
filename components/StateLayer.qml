@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Calamity
 import Calamity.Config
 import Calamity.Scheme
+import qs.services
 
 MouseArea {
     id: root

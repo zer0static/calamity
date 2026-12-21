@@ -13,6 +13,7 @@ import qs.utils
 Item {
     id: root
 
+    required property ShellScreen screen
     required property ScreenState screenState
     readonly property FileDialog facePicker: FileDialog {
         title: Tr.tr("Select a profile picture")
@@ -31,7 +32,18 @@ Item {
     readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
 
+    // Which edge the dashboard hangs from and where along it (config dashboard.edge / dashboard.align)
+    readonly property bool atTop: Config.dashboard.edge === PanelEdge.Top
+    readonly property int align: Config.dashboard.align
+
     visible: offsetScale < 1
+    // Plain x/y bindings rather than anchors, which don't reset reliably when the edge changes live
+    readonly property var placement: Config.dashboard.placement
+    readonly property bool usePlacement: placement.anchor !== "auto"
+    readonly property real baseX: align === PanelAlign.Start ? 0 : align === PanelAlign.End ? parent.width - width : (parent.width - width) / 2
+    readonly property real baseY: atTop ? (-height - 5) * offsetScale : parent.height - height + (height + 5) * offsetScale
+    x: usePlacement ? PanelLayout.x("dashboard", placement, parent.width, width) : baseX + (placement.offsetX ?? 0)
+    y: usePlacement ? PanelLayout.y("dashboard", placement, parent.height, height) + PanelLayout.hiddenY("dashboard", placement, height) * offsetScale : baseY + (placement.offsetY ?? 0)
     implicitHeight: content.implicitHeight
     implicitWidth: content.implicitWidth || 854 // Hard coded fallback for first open
     opacity: 1 - offsetScale
@@ -43,12 +55,13 @@ Item {
     Loader {
         id: content
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        x: (parent.width - width) / 2
+        y: root.atTop ? parent.height - height : 0
 
         active: root.shouldBeActive || root.visible
 
         sourceComponent: Content {
+            screen: root.screen
             screenState: root.screenState
             facePicker: root.facePicker
         }

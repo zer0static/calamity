@@ -9,6 +9,7 @@ import Calamity.I18n
 import Calamity.Scheme
 import qs.components
 import qs.modules.nexus.common
+import qs.services
 
 ItemList {
     id: root

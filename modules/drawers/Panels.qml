@@ -5,7 +5,9 @@ import qs.components
 import qs.utils
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
+import qs.modules.dock as Dock
 import qs.modules.launcher as Launcher
+import qs.modules.notch as Notch
 import qs.modules.notifications as Notifications
 import qs.modules.osd as Osd
 import qs.modules.session as Session
@@ -30,11 +32,35 @@ Item {
     readonly property alias sessionWrapper: sessionWrapper
     readonly property alias launcher: launcher
     readonly property alias dashboard: dashboard
+    readonly property alias notch: notch
     readonly property alias popouts: popoutsWrapper.content
     readonly property alias popoutsWrapper: popoutsWrapper
     readonly property alias utilities: utilities
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
+    readonly property alias dock: dock
+
+    // Which side edge each group of panels opens from. Every panel has its own setting (right by default); with
+    // the bar on the right and bar.mirrorPanels on, all of them flip to the opposite side.
+    readonly property bool flipSides: bar.onRight && Config.bar.mirrorPanels
+    readonly property bool osdLeft: (Config.osd.side === PanelSide.Left) !== flipSides
+    readonly property bool sessionLeft: (Config.session.side === PanelSide.Left) !== flipSides
+    // The sidebar, notifications, utilities and toasts stack together, so they share one side
+    readonly property bool stackLeft: (Config.sidebar.side === PanelSide.Left) !== flipSides
+    readonly property bool notifsLeft: (Config.notifs.side === PanelSide.Left) !== flipSides
+    readonly property bool toastsLeft: (GlobalConfig.utilities.toasts.side === PanelSide.Left) !== flipSides
+    readonly property bool notifsTop: Config.notifs.edge === PanelEdge.Top
+    readonly property bool toastsTop: GlobalConfig.utilities.toasts.edge === PanelEdge.Top
+    // Popups and toasts in the same corner form one column: popups against the screen edge they grow from (top:
+    // popups first, bottom: toasts nearest the corner), the toasts next to them
+    readonly property bool notifsToastsShared: notifsLeft === toastsLeft && notifsTop === toastsTop
+    readonly property bool notifsWithStack: notifsLeft === stackLeft
+    readonly property bool toastsWithStack: toastsLeft === stackLeft
+
+    // Panels on the same side sit beside each other; panels on different sides don't affect each other
+    readonly property bool osdWithSession: osdLeft === sessionLeft
+    readonly property bool osdWithStack: osdLeft === stackLeft
+    readonly property bool sessionWithStack: sessionLeft === stackLeft
 
     readonly property real sidebarDefaultTop: notifications.height > 0 ? notifications.y + notifications.height : 0
     readonly property real sidebarDefaultHeight: Math.max(0, root.height - root.sidebarDefaultTop - (utilities.offsetScale < 1 ? utilities.height : 0))
@@ -47,6 +73,19 @@ Item {
         return PanelLayout.y(panel, Config[panel].placement, root.height, height);
     }
 
+    function placedX(panel: string, baseX: real, width: real): real {
+        const placement = Config[panel].placement;
+        if (placement && placement.anchor !== "auto")
+            return PanelLayout.x(panel, placement, root.width, width);
+        return baseX + (placement?.offsetX ?? 0);
+    }
+
+    function placedY(panel: string, baseY: real, height: real): real {
+        const placement = Config[panel].placement;
+        if (placement && placement.anchor !== "auto")
+            return PanelLayout.y(panel, placement, root.height, height);
+        return baseY + (placement?.offsetY ?? 0);
+    }
     function panelEnd(panel: string): bool {
         return PanelLayout.isEnd(panel, Config[panel].placement);
     }
@@ -64,16 +103,23 @@ Item {
     }
 
     anchors.fill: parent
-    anchors.margins: borderThickness
-    anchors.leftMargin: bar.onStart ? bar.implicitWidth : borderThickness
-    anchors.rightMargin: bar.onEnd ? bar.implicitWidth : borderThickness
+    anchors.leftMargin: bar.insetLeft
+    anchors.rightMargin: bar.insetRight
+    anchors.topMargin: bar.insetTop
+    anchors.bottomMargin: bar.insetBottom
 
     Item {
         id: osdWrapper
 
-        x: root.panelX("osd", width) - (root.panelEnd("osd") ? sidebar.width * (1 - sidebar.offsetScale) + session.width * (1 - session.offsetScale) : 0)
-        y: root.panelY("osd", height)
-        clip: sidebar.visible || session.visible
+        // Opens from the left edge when this panel's side is Left (see the side flags above)
+        LayoutMirroring.enabled: root.osdLeft
+        LayoutMirroring.childrenInherit: true
+
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: Config.osd.placement.offsetY ?? 0
+        anchors.right: parent.right
+        anchors.rightMargin: (root.osdWithSession ? session.width * (1 - session.offsetScale) : 0) + (root.osdWithStack ? sidebar.width * (1 - sidebar.offsetScale) : 0) - (Config.osd.placement.offsetX ?? 0) * (root.osdLeft ? -1 : 1)
+        clip: (root.osdWithStack && sidebar.visible) || (root.osdWithSession && session.visible)
 
         implicitWidth: osd.implicitWidth * (1 - osd.offsetScale)
         implicitHeight: osd.implicitHeight
@@ -83,7 +129,7 @@ Item {
 
             screen: root.screen
             screenState: root.screenState
-            sidebarOrSessionVisible: sidebar.visible || session.visible
+            sidebarOrSessionVisible: (root.osdWithStack && sidebar.visible) || (root.osdWithSession && session.visible)
 
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
@@ -93,8 +139,8 @@ Item {
     Notifications.Wrapper {
         id: notifications
 
-        x: root.panelX("notifs", width)
-        y: root.panelY("notifs", height)
+        LayoutMirroring.enabled: root.notifsLeft
+        LayoutMirroring.childrenInherit: true
 
         screenState: root.screenState
         fullscreen: root.fullscreen
@@ -102,14 +148,32 @@ Item {
         osdPanel: osdWrapper
         sessionPanel: sessionWrapper
         utilitiesPanel: utilities
+        osdSame: root.osdLeft === root.notifsLeft
+        sessionSame: root.sessionLeft === root.notifsLeft
+        utilitiesSame: root.stackLeft === root.notifsLeft
+        stackSame: root.notifsWithStack
+        atLeft: root.notifsLeft
+        atBottom: !root.notifsTop
+
+        // Plain x/y bindings so it can change corner while running. In the top corners it starts just above the
+        // panel area (the -5 lets it blend into the frame); at the bottom it sits above whatever holds the corner:
+        // the toasts sharing it, or the utilities panel when it is in the sidebar stack.
+        readonly property real floorY: root.notifsToastsShared ? toasts.y - (toasts.height > 0 ? toasts.gap : 0) : (root.notifsWithStack ? utilities.y : parent.height)
+        x: root.placedX("notifs", root.notifsLeft ? 0 : parent.width - width, width)
+        y: root.placedY("notifs", root.notifsTop ? anchors.topMargin : floorY - height, height)
     }
 
     Item {
         id: sessionWrapper
 
-        x: root.panelX("session", width) - (root.panelEnd("session") ? sidebar.width * (1 - sidebar.offsetScale) : 0)
-        y: root.panelY("session", height)
-        clip: sidebar.visible
+        LayoutMirroring.enabled: root.sessionLeft
+        LayoutMirroring.childrenInherit: true
+
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: Config.session.placement.offsetY ?? 0
+        anchors.right: parent.right
+        anchors.rightMargin: (root.sessionWithStack ? sidebar.width * (1 - sidebar.offsetScale) : 0) - (Config.session.placement.offsetX ?? 0) * (root.sessionLeft ? -1 : 1)
+        clip: root.sessionWithStack && sidebar.visible
 
         implicitWidth: session.implicitWidth * (1 - session.offsetScale)
         implicitHeight: session.implicitHeight
@@ -118,18 +182,25 @@ Item {
             id: session
 
             screenState: root.screenState
-            sidebarVisible: sidebar.visible
+            sidebarVisible: root.sessionWithStack && sidebar.visible
 
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
         }
     }
 
+    // NOTE(fork): the dock, along the bottom edge under where the launcher opens (see modules/dock)
+    Dock.Wrapper {
+        id: dock
+
+        screen: root.screen
+        screenState: root.screenState
+        bar: root.bar
+        notch: notch
+    }
+
     Launcher.Wrapper {
         id: launcher
-
-        x: root.panelX("launcher", width)
-        y: root.panelY("launcher", height) + PanelLayout.hiddenY("launcher", Config.launcher.placement, implicitHeight) * offsetScale
 
         screen: root.screen
         screenState: root.screenState
@@ -139,9 +210,14 @@ Item {
     Dashboard.Wrapper {
         id: dashboard
 
-        x: root.panelX("dashboard", width)
-        y: root.panelY("dashboard", height) + PanelLayout.hiddenY("dashboard", Config.dashboard.placement, implicitHeight) * offsetScale
+        screen: root.screen
+        screenState: root.screenState
+    }
 
+    Notch.Wrapper {
+        id: notch
+
+        screen: root.screen
         screenState: root.screenState
     }
 
@@ -149,14 +225,18 @@ Item {
         id: popoutsWrapper
 
         screen: root.screen
-        borderThickness: root.borderThickness
+        alongInset: root.bar.vertical ? root.bar.insetTop : root.bar.insetLeft
+        barPosition: root.bar.position
     }
 
     Utilities.Wrapper {
         id: utilities
 
-        x: root.panelX("utilities", width)
-        y: root.panelY("utilities", height) + PanelLayout.hiddenY("utilities", Config.utilities.placement, implicitHeight) * offsetScale
+        LayoutMirroring.enabled: root.stackLeft
+        LayoutMirroring.childrenInherit: true
+
+        x: root.placedX("utilities", root.stackLeft ? 0 : parent.width - width, width)
+        y: root.placedY("utilities", parent.height - height, height) + PanelLayout.hiddenY("utilities", Config.utilities.placement, implicitHeight) * offsetScale
 
         screenState: root.screenState
         sidebar: sidebar
@@ -166,18 +246,31 @@ Item {
     Toasts.Toasts {
         id: toasts
 
-        anchors.bottom: sidebar.visible ? parent.bottom : utilities.top
-        anchors.right: sidebar.left
-        anchors.margins: Tokens.padding.medium
+        // Plain x/y bindings, so it can move to the other side (or leave the sidebar stack) while running.
+        // Next to the sidebar stack it sits beside the sidebar and above the utilities panel; on its own side
+        // it sits in the corner.
+        readonly property real gap: Tokens.padding.medium
+        // When it shares a top corner it goes below the popups; a bottom corner it holds itself
+
+        fromTop: root.toastsTop
+        x: root.toastsWithStack ? (root.stackLeft ? sidebar.x + sidebar.width + gap : sidebar.x - width - gap) : (root.toastsLeft ? gap : parent.width - width - gap)
+        y: root.toastsTop ? (root.notifsToastsShared ? notifications.y + notifications.height + (notifications.height > 0 ? gap : 0) : gap) : (root.toastsWithStack && !sidebar.visible ? utilities.y : parent.height) - Math.max(0, height) - gap
     }
 
     Sidebar.Wrapper {
         id: sidebar
 
-        x: root.panelX("sidebar", width) + PanelLayout.hiddenX("sidebar", Config.sidebar.placement, width) * offsetScale
-        y: root.sidebarY()
-        height: root.sidebarDefaultHeight
+        LayoutMirroring.enabled: root.stackLeft
+        LayoutMirroring.childrenInherit: true
 
         screenState: root.screenState
+
+        anchors.top: root.notifsWithStack && root.notifsTop ? notifications.bottom : parent.top
+        // With fullHeight the utilities panel never opens alongside it, so the sidebar runs to the bottom edge
+        anchors.bottom: Config.sidebar.fullHeight ? parent.bottom : utilities.top
+        anchors.right: parent.right
+        anchors.topMargin: (root.notifsWithStack && root.notifsTop ? -notifications.anchors.topMargin : 0) + (Config.sidebar.placement.offsetY ?? 0)
+        anchors.bottomMargin: -(Config.sidebar.placement.offsetY ?? 0)
+        anchors.rightMargin: -(Config.sidebar.placement.offsetX ?? 0) * (root.stackLeft ? -1 : 1)
     }
 }

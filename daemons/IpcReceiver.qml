@@ -4,6 +4,7 @@ import Caelestia.Ipc
 import qs.components.annotation
 import qs.components.filedialog
 import qs.modules.overlays
+import qs.services
 
 Scope {
     id: root
@@ -74,7 +75,14 @@ Scope {
     CaptureOverlay {
         id: capture
 
-        onSaved: path => root.scRequest?.respond(path)
+        onSaved: path => {
+            root.scRequest?.respond(path);
+            // NOTE(fork): a plain region capture also goes to the clipboard and gets the fork's
+            // preview, the same as one taken through the shell's own keybinds. An annotated one
+            // has already been saved or copied from the toolbar, as asked
+            if (!capture.annotate)
+                ShellState.screenshotTaken(path);
+        }
         onCopied: path => root.scRequest?.respondCopied(path)
         onFailed: root.scRequest?.reject(IpcError.Failed)
         onUnsupported: root.scRequest?.reject(IpcError.Failed)

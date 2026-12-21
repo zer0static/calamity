@@ -27,6 +27,10 @@ Item {
     property string shownImage
     property string shownIcon
 
+    // NOTE(fork): a theme icon name the icon theme does not have resolves to nothing and used to draw as Qt's
+    // missing-image chequer; treated as no icon at all, it falls back to the Material icon like a notification that
+    // came without one. A path is taken as given - it is not a theme name to look up.
+    readonly property bool hasIcon: icon.length > 0 && (icon.includes("/") || Quickshell.hasThemeIcon(icon))
     readonly property color fillColour: urgency === NotifData.Critical ? Colours.palette.primary : urgency === NotifData.Low ? lowFillColour : Colours.palette.secondaryContainer
     readonly property color iconColour: urgency === NotifData.Critical ? Colours.palette.onPrimary : urgency === NotifData.Low ? Colours.palette.onSurfaceVariant : Colours.palette.onSecondaryContainer
 
@@ -108,7 +112,7 @@ Item {
 
             anchors.centerIn: parent
             anchors.verticalCenterOffset: sourceComponent === materialIconComp ? 1 : 0
-            sourceComp: root.image ? imageComp : root.icon ? appIconComp : materialIconComp
+            sourceComp: root.image ? imageComp : root.hasIcon ? appIconComp : materialIconComp
         }
     }
 
@@ -117,7 +121,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         active: opacity > 0
-        opacity: root.icon && root.image ? 1 : 0
+        opacity: root.hasIcon && root.image ? 1 : 0
 
         sourceComponent: StyledRect {
             implicitWidth: Tokens.sizes.notifs.badge
@@ -134,7 +138,7 @@ Item {
 
         Behavior on opacity {
             Anim {
-                type: root.icon && root.image ? Anim.DefaultEffects : Anim.FastEffects
+                type: root.hasIcon && root.image ? Anim.DefaultEffects : Anim.FastEffects
             }
         }
     }

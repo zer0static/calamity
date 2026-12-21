@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
+import qs.modules.notifpopout as NotifPopout
 
 Item {
     id: root
@@ -23,9 +25,15 @@ Item {
             radius: Tokens.rounding.large
             color: Colours.tPalette.surfaceContainerLow
 
-            NotifDock {
+            // The tabs that are turned on (the notification dock always is), as tabs of one card
+            // (see services/SidebarTabs.qml, modules/notifpopout/Content.qml, shared with the
+            // swipe gesture)
+            NotifPopout.Content {
                 objectName: "sidebarNotifications"
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.large
 
+                shown: root.screenState.sidebar
                 props: root.props
                 screenState: root.screenState
             }

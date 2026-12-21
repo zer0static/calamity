@@ -7,6 +7,7 @@ import Calamity.Multimedia
 import Calamity.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 
 Item {
     id: root

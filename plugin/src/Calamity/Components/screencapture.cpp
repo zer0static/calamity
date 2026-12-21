@@ -47,6 +47,19 @@ AnnotationDocument* CaptureSession::document() const {
     return m_document;
 }
 
+qreal CaptureSession::cornerRadius() const {
+    return m_cornerRadius;
+}
+
+void CaptureSession::setCornerRadius(qreal radius) {
+    radius = std::max(radius, 0.0);
+    if (qFuzzyCompare(m_cornerRadius, radius))
+        return;
+
+    m_cornerRadius = radius;
+    emit cornerRadiusChanged();
+}
+
 QImage CaptureSession::compose(const QRect& region) const {
     qreal scale = 0.0;
     for (auto it = m_images.cbegin(); it != m_images.cend(); ++it) {
@@ -81,6 +94,25 @@ QImage CaptureSession::compose(const QRect& region) const {
     painter.scale(scale, scale);
     painter.translate(-region.topLeft());
     m_document->render(painter);
+
+    // NOTE(fork): keeps only what falls inside the rounded rect, so the corners come out
+    // transparent. Drawn as a mask rather than clipped, so the edge stays antialiased
+    if (m_cornerRadius > 0.0) {
+        QImage mask(result.size(), QImage::Format_ARGB32_Premultiplied);
+        mask.fill(Qt::transparent);
+
+        QPainter maskPainter(&mask);
+        maskPainter.setRenderHint(QPainter::Antialiasing);
+        maskPainter.setPen(Qt::NoPen);
+        maskPainter.setBrush(Qt::black);
+        const auto radius = m_cornerRadius * scale;
+        maskPainter.drawRoundedRect(QRectF(QPointF(), QSizeF(result.size())), radius, radius);
+        maskPainter.end();
+
+        painter.resetTransform();
+        painter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+        painter.drawImage(0, 0, mask);
+    }
 
     return result;
 }

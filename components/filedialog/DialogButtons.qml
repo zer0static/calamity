@@ -39,6 +39,9 @@ Item {
                 animate: true
                 text: {
                     const entry = root.dState.selectedPath;
+                    // NOTE(fork): in folder mode nothing highlighted means the folder being viewed
+                    if (!entry && root.dState.folderMode)
+                        return Tr.trCtx("\"%1\" | Folder", "selected folder label").arg(root.dState.cwd[root.dState.cwd.length - 1] || "/");
                     if (!entry)
                         return Tr.tr("No selected file");
 
@@ -64,7 +67,8 @@ Item {
             text: root.dState.confirmLabel
             onClicked: {
                 const d = root.dState;
-                d.accepted(d.save ? d.cwd.join("/") + "/" + d.search : d.selectedPath.path);
+                // NOTE(fork): folder mode accepts the highlighted folder or the one being viewed
+                d.accepted(d.save ? d.cwd.join("/") + "/" + d.search : d.folderMode ? d.folderPath : d.selectedPath.path);
             }
         }
 

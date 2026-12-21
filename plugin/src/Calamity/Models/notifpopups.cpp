@@ -79,6 +79,23 @@ void NotifPopups::dismiss(NotifData* notif) {
 
 void NotifPopups::offer(NotifData* notif) {
     const auto* const cfg = config::ConfigSingleton::instance()->notifs();
+
+    // NOTE(fork): offered again while still up (a chat app replaced its message): the popup moves to
+    // where the new message belongs and starts its time over
+    if (const auto it = m_popups.find(notif); it != m_popups.end()) {
+        refresh(notif);
+        if (!cfg->expire())
+            return;
+
+        const auto timeout =
+            m_fullscreen && !notif->hasCustomTimeout() ? cfg->fullscreenExpireTimeout() : notif->expireTimeout();
+        if (it->timer->isActive() || it->remaining < 0)
+            it->timer->start(timeout);
+        else
+            it->remaining = timeout; // Held while hovered: starts over once it is let go
+        return;
+    }
+
     if (m_fullscreen && cfg->fullscreen() == config::NotifsFullscreen::Off)
         return;
 
@@ -107,6 +124,10 @@ void NotifPopups::close(NotifData* notif) {
     popup.timer->deleteLater();
     if (m_groups.remove(notif))
         emit groupsChanged();
+
+    // NOTE(fork): a discarded notification lives only as long as its popups
+    if (m_store)
+        m_store->popupClosed(notif);
 }
 
 void NotifPopups::closeAll() {
@@ -119,6 +140,15 @@ void NotifPopups::closeAll() {
     }
     m_popups.clear();
     emit groupsChanged();
+}
+
+void NotifPopups::refresh(NotifData* notif) {
+    if (m_groups.refresh(notif))
+        emit groupsChanged();
+}
+
+bool NotifPopups::contains(NotifData* notif) const {
+    return m_popups.contains(notif);
 }
 
 void NotifPopups::regroup(NotifData* notif) {

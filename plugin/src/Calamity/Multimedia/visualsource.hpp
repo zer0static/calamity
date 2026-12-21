@@ -30,6 +30,7 @@ class VisualSource : public QObject {
     Q_PROPERTY(QUrl imagePath READ imagePath NOTIFY imagePathChanged)
     Q_PROPERTY(QString source READ source WRITE setSource NOTIFY sourceChanged)
     Q_PROPERTY(bool playing READ playing WRITE setPlaying NOTIFY playingChanged)
+    Q_PROPERTY(qreal playbackRate READ playbackRate WRITE setPlaybackRate NOTIFY playbackRateChanged)
     // How long a paused video stays loaded, in milliseconds
     Q_PROPERTY(int unloadDelay READ unloadDelay WRITE setUnloadDelay NOTIFY unloadDelayChanged)
     Q_PROPERTY(calamity::shell::multimedia::VisualSource::FillMode fillMode READ fillMode WRITE setFillMode NOTIFY
@@ -68,6 +69,9 @@ public:
     [[nodiscard]] bool playing() const;
     void setPlaying(bool playing);
 
+    [[nodiscard]] qreal playbackRate() const;
+    void setPlaybackRate(qreal playbackRate);
+
     [[nodiscard]] int unloadDelay() const;
     void setUnloadDelay(int unloadDelay);
 
@@ -90,6 +94,7 @@ signals:
     void imagePathChanged();
     void sourceChanged();
     void playingChanged();
+    void playbackRateChanged();
     void unloadDelayChanged();
     void fillModeChanged();
     void videoOutputChanged();
@@ -125,6 +130,9 @@ private:
     QString m_source;
     QString m_localPath;
     bool m_playing = false;
+    qreal m_playbackRate = 1.0;
+    // The ease factor the rate animation is currently at, multiplied by m_playbackRate when applied
+    qreal m_easeRate = 1.0;
     FillMode m_fillMode = FillMode::PreserveAspectCrop;
     QObject* m_videoOutput = nullptr;
     QQuickItem* m_sizeSource = nullptr;

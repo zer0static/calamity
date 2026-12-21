@@ -1,5 +1,7 @@
 #include "visualsource.hpp"
 
+#include <algorithm>
+
 #include <qcoreevent.h>
 #include <qmimedatabase.h>
 #include <qquickwindow.h>
@@ -23,11 +25,13 @@ constexpr qreal k_minRate = 0.1;
 VisualSource::VisualSource(QObject* parent)
     : QObject(parent) {
     m_player.setLoops(QMediaPlayer::Infinite);
+    m_player.setPlaybackRate(m_playbackRate);
     QObject::connect(&m_player, &QMediaPlayer::mediaStatusChanged, this, &VisualSource::onMediaStatusChanged);
 
     m_rateAnim.setDuration(k_easeDuration);
     QObject::connect(&m_rateAnim, &QVariantAnimation::valueChanged, this, [this](const QVariant& rate) {
-        m_player.setPlaybackRate(rate.toReal());
+        m_easeRate = rate.toReal();
+        m_player.setPlaybackRate(m_easeRate * m_playbackRate);
     });
     QObject::connect(&m_rateAnim, &QVariantAnimation::finished, this, &VisualSource::onEaseFinished);
 
@@ -133,6 +137,20 @@ void VisualSource::setPlaying(bool playing) {
     m_playing = playing;
     emit playingChanged();
     syncPlayer();
+}
+
+qreal VisualSource::playbackRate() const {
+    return m_playbackRate;
+}
+
+void VisualSource::setPlaybackRate(qreal playbackRate) {
+    const qreal clamped = std::clamp(playbackRate, 0.25, 2.0);
+    if (qFuzzyCompare(m_playbackRate, clamped))
+        return;
+
+    m_playbackRate = clamped;
+    m_player.setPlaybackRate(m_easeRate * m_playbackRate);
+    emit playbackRateChanged();
 }
 
 int VisualSource::unloadDelay() const {
@@ -390,7 +408,8 @@ void VisualSource::onMediaStatusChanged(QMediaPlayer::MediaStatus status) {
         m_player.setPosition(m_position);
 
     if (m_playing) {
-        m_player.setPlaybackRate(k_minRate);
+        m_easeRate = k_minRate;
+        m_player.setPlaybackRate(m_easeRate * m_playbackRate);
         m_player.play();
         easeTo(1);
     } else {

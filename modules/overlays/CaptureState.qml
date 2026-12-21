@@ -7,6 +7,9 @@ QtObject {
     property bool annotate
     property bool open
     property bool annotating
+    // NOTE(fork): whether a window picked by a click is captured with its border and rounded
+    // corners; off for the region tools (OCR and the like), which only want what is inside it
+    property bool windowFrame: true
 
     property color customColour: Colours.palette.outline
     property color customBackgroundColour: Colours.palette.outlineVariant

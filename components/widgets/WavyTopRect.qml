@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 Shape {
     id: root

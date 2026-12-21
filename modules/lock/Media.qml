@@ -8,6 +8,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.widgets
+import qs.modules.dashboard.media
 import qs.services
 
 ClipRect {
@@ -15,13 +16,24 @@ ClipRect {
 
     required property var lock
 
+    // NOTE(fork): the in-shell local player is not an MPRIS player, so it never showed up here.
+    // Whichever side is actually making sound right now wins outright; if neither is, both keep
+    // what was last playing for a while after it pauses, and the one that stopped most recently
+    // (Music.lastPlayedAt vs Players.rememberedAt) wins - the same rule the notch and the desktop
+    // widget use to pick what to show.
+    readonly property bool local: Music.playing || (Players.active?.isPlaying !== true && Music.recentlyPlaying && (!Players.recentPlayer || Music.lastPlayedAt >= Players.rememberedAt))
+    readonly property MediaSource source: MediaSource {
+        local: root.local
+        mpris: root.local ? null : Players.recentPlayer
+    }
+
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
     radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.surfaceContainer
 
     FadeImage {
         anchors.fill: parent
-        source: Players.getArtUrl(Players.active)
+        source: root.source.coverSource
 
         asynchronous: true
         fillMode: Image.PreserveAspectCrop
@@ -31,18 +43,14 @@ ClipRect {
         }
 
         layer.enabled: true
-        opacity: status === Image.Ready ? 1 : 0
 
+        // FadeImage fades itself in once loaded (and re-fades on a source change) - an opacity
+        // binding/Behavior here would fight that internal animation over the same property and
+        // could leave it stuck invisible, so the dimming overlay is all that's added on top
         StyledRect {
             anchors.fill: parent
             color: Colours.palette.surface
             opacity: 0.7
-        }
-
-        Behavior on opacity {
-            Anim {
-                type: Anim.StandardExtraLarge
-            }
         }
     }
 
@@ -52,13 +60,13 @@ ClipRect {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: Tokens.padding.extraLarge
+        anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.extraSmall
 
         StyledText {
             Layout.fillWidth: true
             animate: true
-            text: (Players.active?.trackTitle ?? Tr.tr("Nothing playing")) || Tr.tr("Unknown track")
+            text: root.source.title || Tr.tr("Nothing playing")
             color: Colours.palette.primary
             horizontalAlignment: Text.AlignHCenter
             font: Tokens.font.title.medium
@@ -68,7 +76,7 @@ ClipRect {
         StyledText {
             Layout.fillWidth: true
             animate: true
-            text: (Players.active?.trackArtist ?? Tr.tr("Try playing some music!")) || Tr.tr("Unknown artist")
+            text: root.source.artist || Tr.tr("Try playing some music!")
             color: Colours.palette.onSurfaceVariant
             horizontalAlignment: Text.AlignHCenter
             font: Tokens.font.body.small
@@ -86,17 +94,17 @@ ClipRect {
                 icon: "skip_previous"
                 isRound: true
                 shapeMorph: true
-                disabled: !Players.active?.canGoPrevious
-                onClicked: Players.active?.previous()
+                disabled: !root.source.canGoPrevious
+                onClicked: root.source.previous()
             }
 
             IconButton {
-                icon: Players.active?.isPlaying ? "pause" : "play_arrow"
+                icon: root.source.isPlaying ? "pause" : "play_arrow"
                 isRound: true
                 shapeMorph: true
-                checked: Players.active?.isPlaying ?? false
-                disabled: !Players.active?.canTogglePlaying
-                onClicked: Players.active?.togglePlaying()
+                checked: root.source.isPlaying
+                disabled: !root.source.canTogglePlaying
+                onClicked: root.source.togglePlaying()
                 implicitWidth: implicitHeight + Tokens.padding.largeIncreased * 2
             }
 
@@ -105,8 +113,8 @@ ClipRect {
                 icon: "skip_next"
                 isRound: true
                 shapeMorph: true
-                disabled: !Players.active?.canGoNext
-                onClicked: Players.active?.next()
+                disabled: !root.source.canGoNext
+                onClicked: root.source.next()
             }
         }
     }

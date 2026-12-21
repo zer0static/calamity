@@ -7,6 +7,7 @@ import Calamity.Config
 import Calamity.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 
 StyledRect {
     id: root
@@ -24,14 +25,29 @@ StyledRect {
     color: Colours.tPalette.surfaceContainer
     radius: Tokens.rounding.full
 
-    focus: true
+    // The dino game in the notifications dock takes the keys while it is up, so the field only
+    // holds on to them the rest of the time
+    focus: !root.lock.dinoPlaying
     onActiveFocusChanged: {
-        if (!activeFocus)
+        if (!activeFocus && !root.lock.dinoPlaying)
             forceActiveFocus();
     }
+    // NOTE(fork): taken outright rather than only won back once lost. The field sits several focus
+    // scopes down in the lock canvas, and a click was needed before typing reached it
+    Component.onCompleted: Qt.callLater(() => {
+        if (!root.lock.dinoPlaying)
+            root.forceActiveFocus();
+    })
 
     Keys.onPressed: event => {
         if (root.lock.unlocking)
+            return;
+
+        // NOTE(fork): counted before the key is handled, so starting on the password while the
+        // UI is hidden brings it back rather than leaving the field invisible under the typing
+        root.lock.noteActivity();
+
+        if (root.lock.dinoPlaying)
             return;
 
         if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return)
@@ -42,6 +58,17 @@ StyledRect {
 
     Behavior on implicitWidth {
         Anim {}
+    }
+
+    // Asked again on every lock and after the intro (LockSurface.qml), since the surface and this
+    // field outlive any one lock
+    Connections {
+        function onFocusPasswordRequested(): void {
+            if (!root.lock.dinoPlaying)
+                root.forceActiveFocus();
+        }
+
+        target: root.lock
     }
 
     StateLayer {

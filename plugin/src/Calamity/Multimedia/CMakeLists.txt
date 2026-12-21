@@ -7,6 +7,7 @@ qml_module(calamity-multimedia
         visualanalyser.cpp
         remotecache.cpp
         mediautils.cpp
+        iutils.cpp
     QML_FILES
         Visual.qml
     LIBRARIES

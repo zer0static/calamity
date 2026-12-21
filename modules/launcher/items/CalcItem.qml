@@ -6,6 +6,7 @@ import Calamity.Config
 import Calamity.I18n
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 Item {
     id: root

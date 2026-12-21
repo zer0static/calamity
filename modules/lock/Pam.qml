@@ -5,8 +5,10 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
+import Calamity
 import Calamity.Config
 import Calamity.Services
+import qs.utils
 
 Scope {
     id: root
@@ -39,6 +41,8 @@ Scope {
     property string passwordErrorMessage: ""
     property int state
     property string buffer
+    property string storedPasswordHash
+    property string submittedHash
 
     signal flashMsg
 
@@ -58,6 +62,7 @@ Scope {
             face.abort();
 
         if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
+            autoSubmitTimer.stop();
             lockMessage = "";
             passwd.start();
         } else if ((event.key === Qt.Key_Backspace || event.key === Qt.Key_U) && (event.modifiers & Qt.ControlModifier)) {
@@ -68,6 +73,25 @@ Scope {
             // Allow anything except control characters
             buffer += event.text;
         }
+    }
+
+    function updateAutoSubmit(): void {
+        if (!GlobalConfig.lock.autoSubmitPassword || root.storedPasswordHash === "" || root.buffer.length === 0 || passwd.active || root.state === Pam.MaxTries) {
+            autoSubmitTimer.stop();
+            return;
+        }
+        if (CUtils.sha256(root.buffer) !== root.storedPasswordHash) {
+            autoSubmitTimer.stop();
+            return;
+        }
+        autoSubmitTimer.restart();
+    }
+
+    function savePasswordHash(hash: string): void {
+        if (hash === root.storedPasswordHash)
+            return;
+        root.storedPasswordHash = hash;
+        hashStore.setText(hash);
     }
 
     function restartFprint(): void {
@@ -83,6 +107,8 @@ Scope {
             if (obj.state !== Pam.MaxTries)
                 obj.state = Pam.None;
     }
+
+    onBufferChanged: updateAutoSubmit()
 
     PamContext {
         id: passwd
@@ -100,13 +126,17 @@ Scope {
             if (!responseRequired)
                 return;
 
+            root.submittedHash = CUtils.sha256(root.buffer);
             respond(root.buffer);
             root.buffer = "";
         }
 
         onCompleted: res => {
-            if (res === PamResult.Success)
+            if (res === PamResult.Success) {
+                if (root.submittedHash !== "")
+                    root.savePasswordHash(root.submittedHash);
                 return SessionManager.unlockRequested();
+            }
 
             root.clearTransientState();
 
@@ -122,13 +152,45 @@ Scope {
         }
 
         onActiveChanged: {
-            if (active)
+            if (active) {
+                autoSubmitTimer.stop();
+                root.submittedHash = "";
                 root.passwordErrorMessage = "";
+            }
         }
 
         onError: error => {
             root.passwordErrorMessage = PamError.toString(error);
         }
+    }
+
+    Timer {
+        id: autoSubmitTimer
+
+        interval: 0
+        repeat: false
+        onTriggered: {
+            if (!GlobalConfig.lock.autoSubmitPassword || root.storedPasswordHash === "" || root.buffer.length === 0 || passwd.active || root.state === Pam.MaxTries)
+                return;
+            if (CUtils.sha256(root.buffer) !== root.storedPasswordHash)
+                return;
+
+            root.lockMessage = "";
+            passwd.start();
+        }
+    }
+
+    FileView {
+        id: hashStore
+
+        path: `${Paths.state}/lock-password-hash`
+        printErrors: false
+        onLoaded: root.storedPasswordHash = text().trim()
+        onLoadFailed: err => {
+            if (err !== FileViewError.FileNotFound)
+                console.warn(`Unable to read the lock password hash: ${err}`);
+        }
+        onSaveFailed: err => console.warn(`Unable to write the lock password hash: ${err}`)
     }
 
     Timer {
@@ -163,6 +225,9 @@ Scope {
 
     Connections {
         function onResumed(): void {
+            fprint.checkAvailable();
+            if (fprint.canAttempt && !fprint.active)
+                fprint.start();
             if (face.canAttempt && !face.active && GlobalConfig.lock.triggerFaceAuthOnWake)
                 face.start();
         }
@@ -178,6 +243,8 @@ Scope {
                 fprint.reset();
                 face.reset();
                 root.buffer = "";
+                autoSubmitTimer.stop();
+                root.submittedHash = "";
                 root.state = Pam.None;
                 root.lockMessage = "";
             }
@@ -187,6 +254,7 @@ Scope {
             fprint.abort();
             face.abort();
             passwd.abort();
+            autoSubmitTimer.stop();
         }
 
         target: root.lock
@@ -209,6 +277,10 @@ Scope {
                 face.abort();
             if (root.lock.secure)
                 face.checkAvailable();
+        }
+
+        function onAutoSubmitPasswordChanged(): void {
+            root.updateAutoSubmit();
         }
 
         target: GlobalConfig.lock
@@ -244,6 +316,7 @@ Scope {
         }
 
         function abort(): void {
+            errorRetry.stop();
             pam.abort();
         }
 
@@ -268,21 +341,22 @@ Scope {
                 root.clearTransientState();
 
                 if (res === PamResult.Error) {
+                    if (ctx.retryOnFail) {
+                        errorRetry.restart();
+                        return;
+                    }
                     ctx.state = Pam.Error;
                     ctx.errorTries++;
-                    if (ctx.errorTries < 5) {
-                        abort();
+                    if (ctx.errorTries < 5)
                         errorRetry.restart();
-                    }
                 } else if (res === PamResult.MaxTries || res === PamResult.Failed) {
                     ctx.tries++;
                     if (ctx.tries < ctx.maxTries) {
                         ctx.state = Pam.Failed;
                         if (ctx.retryOnFail)
-                            start();
+                            errorRetry.restart();
                     } else {
                         ctx.state = Pam.MaxTries;
-                        abort();
                     }
                 }
 
@@ -310,8 +384,11 @@ Scope {
         Timer {
             id: errorRetry
 
-            interval: 800
-            onTriggered: pam.start()
+            interval: 300
+            onTriggered: {
+                if (ctx.canAttempt && !pam.active)
+                    pam.start();
+            }
         }
 
         Timer {

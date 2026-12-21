@@ -25,7 +25,7 @@ Item {
         reloadableId: "utilities"
     }
     readonly property bool showUtils: screenState.utilities && Config.utilities.enabled && !(screenState.session && Config.session.enabled)
-    readonly property bool shouldBeActive: sidebar.shouldBeActive || showUtils
+    readonly property bool shouldBeActive: (sidebar.shouldBeActive && !Config.sidebar.fullHeight) || showUtils
     readonly property real totalPadding: content.anchors.margins + CUtils.clamp(content.anchors.margins - Config.border.thickness, 0, content.anchors.margins)
     readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + totalPadding
     property real offsetScale: shouldBeActive ? 0 : 1
@@ -41,6 +41,8 @@ Item {
         return a * t + b * (1 - t);
     }
     opacity: 1 - offsetScale
+    // The cards are laid out at a fixed width (below) and cut at the moving edge
+    clip: true
 
     states: State {
         name: "attachedToSidebar"
@@ -87,11 +89,18 @@ Item {
         anchors.left: parent.left
         anchors.margins: Tokens.padding.large
 
+        // Built once and kept alive: tearing it down on close meant every open re-instantiated
+        // the cards asynchronously, so they popped in one by one instead of being there instantly
         asynchronous: true
-        active: root.shouldBeActive || root.visible
+        active: true
 
         sourceComponent: Content {
-            implicitWidth: root.implicitWidth - root.totalPadding
+            // The content itself keeps its normal (unmirrored) layout
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            // Laid out at the panel's resting width, not the animated one: following the animation
+            // re-laid out every card on every frame and made the open/close judder
+            implicitWidth: (root.screenState.sidebar && !root.showUtils ? root.sidebar.implicitWidth : Tokens.sizes.utilities.width) - root.totalPadding
             props: root.props
             screenState: root.screenState
             popouts: root.popouts

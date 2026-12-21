@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 Item {
     id: root

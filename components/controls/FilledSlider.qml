@@ -4,6 +4,7 @@ import Calamity.Config
 import Calamity.Scheme
 import qs.components
 import qs.components.effects
+import qs.services
 
 Slider {
     id: root

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Calamity.Config
 import Calamity.Scheme
 import qs.components
+import qs.services
 
 ConnectedRect {
     id: root
@@ -21,6 +22,7 @@ ConnectedRect {
 
     signal clicked(event: MouseEvent)
 
+    searchLabel: root.text
     Layout.fillWidth: true
     implicitHeight: row.implicitHeight + Tokens.padding.medium * 2
 

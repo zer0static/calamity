@@ -6,6 +6,7 @@ import Calamity.Config
 import Calamity.Scheme
 import qs.components.effects
 import qs.utils
+import qs.services
 
 MouseArea {
     id: root

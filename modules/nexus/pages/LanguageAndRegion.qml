@@ -3,9 +3,9 @@ import QtQuick.Layouts
 import Quickshell
 import Calamity.Config
 import Calamity.I18n
-import Calamity.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
@@ -76,6 +76,7 @@ PageBase {
         SelectRow {
             first: true
             last: true
+            // SEARCH: locale translation localisation
             label: Tr.tr("UI language")
             subtext: Tr.tr("The language used in the shell UI")
             active: menuItems.find(i => i.modelData === Tr.language) ?? autoLang
@@ -99,10 +100,14 @@ PageBase {
                 MenuItem {
                     required property string modelData
 
-                    text: {
+                    // "default" is the catalog-less built-in text, so it gets a name of its own
+                    readonly property string nativeName: {
                         const locale = Qt.locale(modelData);
-                        return locale.name === "C" ? modelData : locale.nativeLanguageName || locale.name;
+                        const raw = locale.name === "C" ? modelData : locale.nativeLanguageName || locale.name;
+                        return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
                     }
+
+                    text: modelData === "default" ? Tr.tr("Default") : nativeName
                 }
             }
         }
@@ -112,43 +117,14 @@ PageBase {
             text: Tr.tr("Weather")
         }
 
-        // Placeholder until the map-based location picker lands
-        ConnectedRect {
-            Layout.fillWidth: true
+        NavRow {
             first: true
             last: true
-            implicitHeight: comingSoon.implicitHeight + Tokens.padding.extraLarge * 2
-
-            ColumnLayout {
-                id: comingSoon
-
-                anchors.centerIn: parent
-                width: parent.width - Tokens.padding.largeIncreased * 2
-                spacing: Tokens.padding.extraSmall
-
-                MaterialIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "map"
-                    color: Colours.palette.outlineVariant
-                    fontStyle: Tokens.font.icon.extraLarge
-                }
-
-                StyledText {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Tr.tr("Location picker coming soon")
-                    color: Colours.palette.outlineVariant
-                    font: Tokens.font.title.small
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: Tr.tr("Choose your weather location on a map in a future update")
-                    color: Colours.palette.outlineVariant
-                    font: Tokens.font.body.small
-                }
-            }
+            icon: "location_on"
+            // SEARCH: weather location city coordinates map where
+            text: Tr.tr("Weather location")
+            subtext: GlobalConfig.services.weatherLocation ? Tr.tr("Set to %1").arg(Weather.city || GlobalConfig.services.weatherLocation) : Tr.tr("From your connection: %1").arg(Weather.city || Tr.trCtx("unknown", "weather location not worked out yet"))
+            onClicked: root.nState.openSubPage(1)
         }
 
         // Units
@@ -175,6 +151,7 @@ PageBase {
 
         SelectRow {
             last: true
+            // SEARCH: bytes gigabytes gib binary decimal
             label: Tr.tr("Data sizes")
             subtext: Tr.tr("Units for data sizes and network speeds")
             menuItems: root.dataItems
@@ -190,6 +167,7 @@ PageBase {
         SelectRow {
             first: true
             last: true
+            // SEARCH: 12 hour 24 hour time am pm
             label: Tr.tr("Clock format")
             subtext: Tr.tr("How times are shown across the shell")
             menuOnTop: true

@@ -51,6 +51,15 @@ bool NotifGroupIndex::remove(NotifData* notif) {
     return true;
 }
 
+bool NotifGroupIndex::refresh(NotifData* notif) {
+    auto* const group = m_byNotif.value(notif);
+    if (!group)
+        return false;
+
+    group->reorder(notif);
+    return reposition(group, true);
+}
+
 bool NotifGroupIndex::reposition(NotifGroup* group, bool tiesFirst) {
     const auto from = m_list.indexOf(group);
     const auto newest = group->m_notifs.first()->createdAt();

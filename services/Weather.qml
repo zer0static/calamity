@@ -11,7 +11,9 @@ import qs.utils
 Singleton {
     id: root
 
-    property string city
+    // NOTE(fork): Demo's town stands in while it is on
+    readonly property string city: Demo.on ? Demo.city : actualCity
+    property string actualCity
     property string loc
     property var cc
     property list<var> forecast
@@ -77,7 +79,7 @@ Singleton {
                     return;
                 }
 
-                city = fixCityName(response.city ?? "");
+                actualCity = fixCityName(response.city ?? "");
                 timer.restart();
                 loc = `${lat},${lon}`;
             }, (error, metadata) => {
@@ -165,7 +167,7 @@ Singleton {
 
     function fetchCityFromCoords(coords: string): void {
         if (cachedCities.has(coords)) {
-            city = cachedCities.get(coords);
+            actualCity = cachedCities.get(coords);
             return;
         }
 
@@ -180,7 +182,7 @@ Singleton {
 
         const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=geocodejson&accept-language=${lang}`;
         const nominatimHeaders = {
-            "User-Agent": `calamity-shell/${CUtils.version} (+https://github.com/zer0static/caelestia-shell)`
+            "User-Agent": `calamity-shell/${CUtils.version} (+https://github.com/zer0static/calamity-shell)`
         };
 
         Requests.get(nominatimUrl, text => {
@@ -189,24 +191,24 @@ Singleton {
                 geo = JSON.parse(text).features?.[0]?.properties.geocoding;
             } catch (error) {
                 console.warn(lc, `Unable to parse response from nominatim: ${error}`);
-                city = Tr.trCtx("Unknown city", "weather location unavailable");
+                actualCity = Tr.trCtx("Unknown city", "weather location unavailable");
                 return;
             }
 
             if (geo) {
                 const geoCity = geo.type === "city" ? geo.name : geo.city;
                 if (geoCity) {
-                    city = fixCityName(geoCity);
-                    cacheCity(coords, city);
+                    actualCity = fixCityName(geoCity);
+                    cacheCity(coords, actualCity);
                     return;
                 }
             }
 
             console.warn(lc, "No locality in nominatim response");
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            actualCity = Tr.trCtx("Unknown city", "weather location unavailable");
         }, error => {
             console.warn(lc, `Nominatim request failed: ${error}`);
-            city = Tr.trCtx("Unknown city", "weather location unavailable");
+            actualCity = Tr.trCtx("Unknown city", "weather location unavailable");
         }, nominatimHeaders);
     }
 
@@ -219,7 +221,7 @@ Singleton {
             if (json.results && json.results.length > 0) {
                 const result = json.results[0];
                 loc = result.latitude + "," + result.longitude;
-                city = fixCityName(result.name);
+                actualCity = fixCityName(result.name);
             } else {
                 loc = "";
                 reload();

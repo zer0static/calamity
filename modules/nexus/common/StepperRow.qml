@@ -7,6 +7,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.modules.nexus.common
+import qs.services
 
 ConnectedRect {
     id: root
@@ -17,9 +18,11 @@ ConnectedRect {
     property real from: 0
     property real to: 99
     property real stepSize: 1
+    property int decimals: stepSize < 1 ? Math.max(1, Math.ceil(-Math.log10(stepSize))) : 0
 
     signal moved(value: real)
 
+    searchLabel: root.label
     Layout.fillWidth: true
     implicitHeight: rowLayout.implicitHeight + rowLayout.anchors.margins * 2
 
@@ -58,6 +61,7 @@ ConnectedRect {
             from: root.from
             to: root.to
             stepSize: root.stepSize
+            decimals: root.decimals
             value: root.value
             cLayer: 2
             onValueModified: root.moved(value)

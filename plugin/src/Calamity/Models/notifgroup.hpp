@@ -47,6 +47,7 @@ private:
 
     void add(NotifData* notif);
     void remove(NotifData* notif);
+    void reorder(NotifData* notif);
     void sync();
 
     friend class NotifGroupIndex;

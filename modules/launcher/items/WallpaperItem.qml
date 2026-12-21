@@ -6,12 +6,15 @@ import Calamity.Scheme
 import Calamity.State
 import qs.components
 import qs.components.effects
+import qs.services
 
 Item {
     id: root
 
     required property FileSystemEntry modelData
     required property ScreenState screenState
+
+    readonly property bool isVideo: MediaUtils.isVideo(modelData.path)
 
     scale: 0.5
     opacity: 0
@@ -30,7 +33,7 @@ Item {
 
         radius: Tokens.rounding.large
         onClicked: {
-            Wallpapers.setWallpaper(root.modelData.path);
+            WallpaperSelection.setWallpaper(root.modelData.path, root.screenState.modelData.name);
             root.screenState.launcher = false;
         }
     }
@@ -61,7 +64,7 @@ Item {
 
         MaterialIcon {
             anchors.centerIn: parent
-            text: "image"
+            text: root.isVideo ? "movie" : "image"
             color: Colours.tPalette.outline
             fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).weight(Font.DemiBold).build()
         }

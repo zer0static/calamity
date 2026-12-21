@@ -7,6 +7,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
+import qs.services
 import qs.modules.launcher.items
 import qs.modules.launcher.services
 
@@ -17,7 +18,12 @@ StyledListView {
     required property ScreenState screenState
 
     property string displayText
+    // Latch clip mode while closing so the list does not flip back to apps mid-animation
+    property bool closingClip
+    property int savedClipIndex: 0
+    property string lastState
 
+    readonly property int maxVisibleRows: Config.launcher.maxShown
     readonly property string requestedState: stateForText(search.text)
     readonly property string displayState: stateForText(displayText)
 
@@ -26,12 +32,38 @@ StyledListView {
             displayText = search.text;
     }
 
+    function isClipPrefixText(text: string): bool {
+        if (!GlobalConfig.launcher.enableClipboard)
+            return false;
+
+        const prefix = `${GlobalConfig.launcher.actionPrefix}clip`;
+        return text === prefix || text.startsWith(`${prefix} `);
+    }
+
     function stateForText(text: string): string {
+        if (screenState.launcherClipboardMode || root.closingClip || isClipPrefixText(text))
+            return "clip";
+
         const prefix = GlobalConfig.launcher.actionPrefix;
         if (text.startsWith(prefix)) {
-            for (const action of ["calc", "scheme"])
-                if (text.startsWith(`${prefix}${action} `))
-                    return action;
+            if (text.startsWith(`${prefix}calc `))
+                return "calc";
+
+            if (GlobalConfig.launcher.enableAiSearch && (text === `${prefix}ai` || text.startsWith(`${prefix}ai `)))
+                return "ai";
+
+            // GPU switching is an opt-in plugin, so ">gpu" stays an ordinary search until it is on
+            if (GlobalConfig.plugins.supergfxctl.enabled && (text === `${prefix}gpu` || text.startsWith(`${prefix}gpu `)))
+                return "gpu";
+
+            if (text === `${prefix}ssh` || text.startsWith(`${prefix}ssh `))
+                return "ssh";
+
+            if (text === `${prefix}b` || text.startsWith(`${prefix}b `))
+                return "browser";
+
+            if (text === `${prefix}emoji` || text.startsWith(`${prefix}emoji `))
+                return "emoji";
 
             return "actions";
         }
@@ -45,21 +77,44 @@ StyledListView {
             return Actions.query(text);
         case "calc":
             return [0];
-        case "scheme":
-            return Schemes.query(text);
+        case "ai":
+            return [0];
+        case "gpu":
+            return Supergfxctl.modeData;
+        case "ssh":
+            return SSH.search(text);
+        case "browser":
+            return [0];
+        case "emoji":
+            Emoji.query = text;
+            return [];
+        case "clip": {
+            if (screenState.launcherClipboardMode) {
+                Clipboard.search = text;
+            } else {
+                const prefix = `${GlobalConfig.launcher.actionPrefix}clip`;
+                Clipboard.search = text.startsWith(`${prefix} `) ? text.slice(prefix.length + 1) : "";
+            }
+            return [];
+        }
         default:
             return Apps.search(text);
         }
     }
 
     model: ScriptModel {
-        values: root.resultsForText(root.displayText)
+        values: {
+            SSH.hostRevision;
+            Supergfxctl.modeRevision;
+            Supergfxctl.modeData;
+            return root.resultsForText(root.displayText);
+        }
         onValuesChanged: root.currentIndex = 0
     }
 
     spacing: Tokens.spacing.small
     orientation: Qt.Vertical
-    implicitHeight: (Tokens.sizes.launcher.itemHeight + spacing) * Math.min(Config.launcher.maxShown, count) - spacing
+    implicitHeight: state === "ai" ? contentHeight : state === "clip" ? Math.min(contentHeight, (Tokens.sizes.launcher.itemHeight + spacing) * maxVisibleRows - spacing) : (Tokens.sizes.launcher.itemHeight + spacing) * Math.min(maxVisibleRows, count) - spacing
 
     preferredHighlightBegin: 0
     preferredHighlightEnd: height
@@ -81,6 +136,21 @@ StyledListView {
     }
 
     state: screenState.launcher ? requestedState : displayState
+
+    onStateChanged: {
+        // Typed out of the emoji picker: the shortcut opens it again rather than closing the launcher
+        if (lastState === "emoji" && state !== "emoji")
+            screenState.launcherEmojiMode = false;
+        lastState = state;
+        if (state === "gpu")
+            Supergfxctl.reload();
+        else if (state === "ssh")
+            SSH.reload();
+        else if (state === "emoji")
+            Emoji.reload();
+        else if (state === "clip")
+            root.currentIndex = 0;
+    }
 
     Component.onCompleted: displayText = search.text
 
@@ -107,10 +177,47 @@ StyledListView {
             }
         },
         State {
-            name: "scheme"
+            name: "ai"
 
             PropertyChanges {
-                root.delegate: schemeItem
+                root.delegate: aiItem
+            }
+        },
+        State {
+            name: "gpu"
+
+            PropertyChanges {
+                root.delegate: actionItem
+            }
+        },
+        State {
+            name: "ssh"
+
+            PropertyChanges {
+                root.delegate: sshItem
+            }
+        },
+        State {
+            name: "clip"
+
+            PropertyChanges {
+                root.model: Clipboard.model
+                root.delegate: clipItem
+            }
+        },
+        State {
+            name: "browser"
+
+            PropertyChanges {
+                root.delegate: browserItem
+            }
+        },
+        State {
+            name: "emoji"
+
+            PropertyChanges {
+                root.model: Emoji.results
+                root.delegate: emojiItem
             }
         }
     ]
@@ -141,7 +248,10 @@ StyledListView {
                 value: null
             }
             ScriptAction {
-                script: root.displayText = root.search.text
+                script: {
+                    root.displayText = root.search.text;
+                    root.closingClip = false;
+                }
             }
             PropertyAction {
                 target: root
@@ -258,11 +368,67 @@ StyledListView {
     }
 
     Component {
-        id: schemeItem
+        id: aiItem
 
-        SchemeItem {
+        AiItem {
             list: root
         }
+    }
+
+    Component {
+        id: sshItem
+
+        ActionItem {
+            list: root
+        }
+    }
+
+    Component {
+        id: clipItem
+
+        ClipItem {
+            list: root
+        }
+    }
+
+    Component {
+        id: browserItem
+
+        BrowserItem {
+            list: root
+        }
+    }
+
+    Component {
+        id: emojiItem
+
+        EmojiItem {
+            list: root
+        }
+    }
+
+    Connections {
+        function onModelAboutToBeReset() {
+            root.savedClipIndex = Math.max(0, root.currentIndex);
+        }
+
+        function onModelReset() {
+            if (root.count > 0)
+                root.currentIndex = Math.min(root.savedClipIndex, root.count - 1);
+        }
+
+        enabled: root.state === "clip"
+        target: Clipboard.model
+    }
+
+    // The emoji picker's own model is laid out afresh on each search: start back at the top
+    Connections {
+        function onResultsChanged() {
+            root.currentIndex = 0;
+        }
+
+        enabled: root.state === "emoji"
+        target: Emoji
     }
 
     Connections {
@@ -275,6 +441,8 @@ StyledListView {
 
     Connections {
         function onLauncherChanged() {
+            if (!root.screenState.launcher && root.state === "clip")
+                root.closingClip = true;
             root.syncDisplayText();
         }
 

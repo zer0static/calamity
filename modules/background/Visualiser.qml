@@ -16,7 +16,7 @@ Item {
     required property ShellScreen screen
     required property Item wallpaper
 
-    readonly property bool shouldBeActive: Config.background.visualiser.enabled && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
+    readonly property bool shouldBeActive: Config.background.visualiser.enabled && !PowerSaving.pauseVisualisers && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
     property real offset: shouldBeActive ? 0 : screen.height * 0.2
 
     opacity: shouldBeActive ? 1 : 0
@@ -24,7 +24,7 @@ Item {
     Loader {
         asynchronous: true
         anchors.fill: parent
-        active: root.opacity > 0 && Config.background.visualiser.blur
+        active: root.opacity > 0 && Config.background.visualiser.blur && PowerSaving.blur
 
         sourceComponent: MultiEffect {
             source: root.wallpaper
@@ -59,9 +59,14 @@ Item {
                 VisualiserBars {
                     id: bars
 
+                    readonly property var barRef: ShellState.componentsFor(root.screen)?.bar
+
                     anchors.fill: parent
                     anchors.margins: Config.border.thickness
-                    anchors.leftMargin: (ShellState.componentsFor(root.screen)?.bar?.exclusiveZone ?? 0) + Tokens.spacing.small * Config.background.visualiser.spacing
+                    anchors.leftMargin: (barRef?.onLeft ? barRef.exclusiveZone : Config.border.thickness) + Tokens.spacing.small * Config.background.visualiser.spacing
+                    anchors.rightMargin: barRef?.onRight ? barRef.exclusiveZone : Config.border.thickness
+                    anchors.topMargin: barRef?.onTop ? barRef.exclusiveZone : Config.border.thickness
+                    anchors.bottomMargin: barRef?.onBottom ? barRef.exclusiveZone : Config.border.thickness
 
                     values: Audio.cava.values
                     primaryColor: Qt.alpha(Colours.palette.primary, 0.7)

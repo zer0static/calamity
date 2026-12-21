@@ -41,6 +41,15 @@ class BarWorkspaces : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, perMonitor, true)
     CONFIG_PROPERTY(bool, showWindows, true)
     CONFIG_PROPERTY(bool, showWindowsOnSpecialWorkspaces, true)
+    // Opt-in interactions on the window icons the workspaces show: hover for a live preview, right
+    // click for minimise/close, left click to focus the window. Off by default, so the icons stay
+    // decorative unless someone expects clicking one to do something
+    CONFIG_PROPERTY(bool, windowActions, false)
+    // NOTE(fork): special workspaces can be switched off entirely, for anyone who doesn't use
+    // Hyprland's. Off means the bar renders and behaves as if there were none: no strip in place
+    // of the workspaces, no dimming of them, and no toggle on clicking the active one.
+    // Hyprland itself is untouched, so keybinds and dispatches keep working
+    CONFIG_PROPERTY(bool, specialWorkspaces, true)
     CONFIG_PROPERTY(int, maxWindowIcons, 5)
     CONFIG_PROPERTY(bool, activeTrail, true)
     CONFIG_ENUM_PROPERTY(BarWorkspaceDisplay, displayType, BarWorkspaceDisplay::Shapes)
@@ -108,7 +117,14 @@ class BarClock : public settings::ObjectNode {
 class BarConfig : public settings::ObjectNode {
     CONFIG_NODE(BarConfig, settings::ObjectNode)
 
+    CONFIG_ENUM_PROPERTY(BarPosition, position, BarPosition::Left)
     CONFIG_PROPERTY(bool, persistent, true)
+    // On an empty workspace, drop the stretch of the bar between its first and last spacer so the
+    // wallpaper shows through, leaving the two ends as capsules
+    CONFIG_PROPERTY(bool, hideMiddleOnDesktop, true)
+    // With the bar on the right, open the panels that normally sit on the right edge (OSD, sidebar,
+    // session menu, notification popout) on the left instead
+    CONFIG_PROPERTY(bool, mirrorPanels, false)
     CONFIG_PROPERTY(bool, showOnHover, true)
     CONFIG_PROPERTY(int, dragThreshold, 20)
     CONFIG_SUBOBJECT(BarScrollActions, scrollActions)
@@ -134,6 +150,11 @@ class BarConfig : public settings::ObjectNode {
             LIST_ENTRY(spacer, true),
             LIST_ENTRY(activeWindow, true),
             LIST_ENTRY(spacer, true),
+            // NOTE(fork): the recording dot, the countdown and the download ring sit together above
+            // the tray, out of the end of the bar the tray and clock already share
+            LIST_ENTRY(recording, true),
+            LIST_ENTRY(downloads, true),
+            LIST_ENTRY(timer, true),
             LIST_ENTRY(tray, true),
             LIST_ENTRY(clock, true),
             LIST_ENTRY(statusIcons, true),

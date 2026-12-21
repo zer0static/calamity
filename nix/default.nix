@@ -5,12 +5,15 @@
   makeWrapper,
   makeFontsConf,
   fish,
+  gettext,
   ddcutil,
   brightnessctl,
+  inotify-tools,
   networkmanager,
   lm_sensors,
-  swappy,
   wl-clipboard,
+  hyprpicker,
+  hyprsunset,
   libqalculate,
   bash,
   hyprland,
@@ -20,6 +23,7 @@
   qt6,
   quickshell,
   aubio,
+  taglib,
   libcava,
   fftw,
   pipewire,
@@ -43,10 +47,12 @@
       fish
       ddcutil
       brightnessctl
+      inotify-tools
       networkmanager
       lm_sensors
-      swappy
       wl-clipboard
+      hyprpicker
+      hyprsunset
       libqalculate
       bash
       hyprland
@@ -74,11 +80,12 @@
     name = "calamity-qml-plugin${lib.optionalString debug "-debug"}";
     src = lib.fileset.toSource {
       root = ./..;
-      fileset = lib.fileset.union ./../CMakeLists.txt ./../plugin;
+      fileset = lib.fileset.unions [./../CMakeLists.txt ./../plugin ./../scripts/trs.fish];
     };
 
-    nativeBuildInputs = [cmake ninja pkg-config];
-    buildInputs = [caelestia-lib qt6.qtbase qt6.qtdeclarative qt6.qtmultimedia qt6.qtshadertools libqalculate pipewire aubio libcava fftw lm_sensors];
+    nativeBuildInputs = [cmake ninja pkg-config fish gettext];
+    postPatch = "patchShebangs scripts/trs.fish";
+    buildInputs = [caelestia-lib qt6.qtbase qt6.qtdeclarative qt6.qtmultimedia qt6.qtshadertools libqalculate pipewire aubio taglib libcava fftw lm_sensors];
 
     dontWrapQtApps = true;
     cmakeFlags =
@@ -133,7 +140,7 @@ in
 
     meta = {
       description = "A fluid, morphing shell for your Linux desktop";
-      homepage = "https://github.com/zer0static/caelestia-shell";
+      homepage = "https://github.com/zer0static/calamity-shell";
       license = lib.licenses.gpl3Only;
       mainProgram = "calamity-shell";
     };

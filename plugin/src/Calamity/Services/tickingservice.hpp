@@ -11,6 +11,8 @@ class TickingService : public Service {
     Q_OBJECT
 
     Q_PROPERTY(int updateInterval READ updateInterval NOTIFY updateIntervalChanged)
+    // NOTE(fork): multiplies the polling period (1 = normal); the shell raises it on battery
+    Q_PROPERTY(int slowdown READ slowdown WRITE setSlowdown NOTIFY slowdownChanged)
 
 public:
     explicit TickingService(QObject* parent = nullptr);
@@ -18,9 +20,12 @@ public:
     explicit TickingService(QBindable<int> interval, QObject* parent = nullptr);
 
     [[nodiscard]] int updateInterval() const;
+    [[nodiscard]] int slowdown() const;
+    void setSlowdown(int factor);
 
 signals:
     void updateIntervalChanged();
+    void slowdownChanged();
 
 protected:
     virtual void tick() = 0;
@@ -33,6 +38,7 @@ private:
 
     QTimer* m_timer;
     int m_interval;
+    int m_slowdown = 1;
     bool m_running = false;
     QPropertyNotifier m_intervalNotifier;
 };

@@ -2,13 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.UPower
 import Calamity
 import Calamity.Config
 import Calamity.I18n
 import Calamity.Scheme
 import qs.components
 import qs.components.effects
+import qs.services
 import qs.utils
 
 StyledRect {
@@ -17,133 +17,128 @@ StyledRect {
     required property real rootHeight
     readonly property int cBoxSize: Tokens.font.body.medium.pointSize * 2
 
-    implicitHeight: layout.implicitHeight + layout.anchors.topMargin + layout.anchors.margins
-    radius: Tokens.rounding.medium
+    implicitHeight: layout.implicitHeight + content.anchors.margins * 2
+    radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.surfaceContainer
+    clip: true
 
-    ColumnLayout {
-        id: layout
+    Item {
+        id: content
+
+        // Everything (OS/WM/USER lines, the colour swatches) is always shown now - rather than
+        // dropping lines one by one as the share shrinks, the whole block is scaled down
+        // uniformly so it still fits, same idea as a browser's page zoom. Never scaled up past 1
+        // though - a generous share just means more empty margin, not an oversized card
+        readonly property real fitScale: Math.min(1, content.width / Math.max(1, layout.implicitWidth), content.height / Math.max(1, layout.implicitHeight))
 
         anchors.fill: parent
         anchors.margins: Tokens.padding.extraLarge
-        anchors.topMargin: Tokens.padding.extraLarge
-        anchors.bottomMargin: Tokens.padding.extraLarge
 
-        spacing: Tokens.spacing.small
+        ColumnLayout {
+            id: layout
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: false
+            width: layout.implicitWidth
+            height: layout.implicitHeight
+            scale: content.fitScale
+            // Scaled from the top-left, so the visual bounding box ends up implicitWidth*scale 
+            // wide - y is offset from that to centre it vertically, but x is pinned to the
+            // content item's left edge (content.anchors.margins in, the same margin as
+            // top/bottom) so the title row's left padding equals the vertical one
+            y: (content.height - layout.implicitHeight * content.fitScale) / 2
+            transformOrigin: Item.TopLeft
+
             spacing: Tokens.spacing.medium
 
-            StyledRect {
-                implicitWidth: prompt.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: prompt.implicitHeight + Tokens.padding.small * 2
-
-                color: Colours.palette.primary
-                radius: Tokens.rounding.medium
-
-                MonoText {
-                    id: prompt
-
-                    anchors.centerIn: parent
-                    text: ">"
-                    color: Colours.palette.onPrimary
-                }
-            }
-
-            MonoText {
+            RowLayout {
                 Layout.fillWidth: true
-                text: "calamityfetch.sh"
-                elide: Text.ElideRight
-            }
+                Layout.fillHeight: false
+                spacing: Tokens.spacing.large
 
-            WrappedLoader {
-                Layout.fillHeight: true
-                Layout.preferredWidth: height
-                Layout.preferredHeight: 0
-                active: !iconLoader.active
+                StyledRect {
+                    implicitWidth: prompt.implicitWidth + Tokens.padding.large * 2
+                    implicitHeight: prompt.implicitHeight + Tokens.padding.medium * 2
 
-                sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : distroIcon
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: Tokens.spacing.extraLarge
-
-            WrappedLoader {
-                id: iconLoader
-
-                Layout.fillHeight: true
-                active: root.width > Tokens.sizes.lock.largeLogoWidth
-
-                sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : distroIcon
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: Tokens.padding.medium
-                Layout.bottomMargin: iconLoader.active || colourRowLoader.active ? Tokens.padding.medium : 0
-                spacing: Tokens.spacing.medium
-
-                Repeater {
-                    model: {
-                        const items = [];
-                        const hasBatt = UPower.displayDevice.isLaptopBattery;
-                        const rHeight = root.rootHeight;
-
-                        if (!hasBatt && rHeight > Tokens.sizes.lock.fetch4LinesHeight)
-                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                            items.push(Tr.tr("OS  : %1").arg(SysInfo.osPrettyName || SysInfo.osName));
-
-                        if (rHeight > (hasBatt ? Tokens.sizes.lock.fetch4LinesHeight : Tokens.sizes.lock.fetch3LinesHeight))
-                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                            items.push(Tr.tr("WM  : %1").arg(SysInfo.wm));
-
-                        if (!hasBatt || rHeight > Tokens.sizes.lock.fetch3LinesHeight)
-                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                            items.push(Tr.tr("USER: %1").arg(SysInfo.user));
-
-                        // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
-                        items.push(Tr.tr("UP  : %1").arg(SysInfo.uptime));
-
-                        if (hasBatt) {
-                            const charging = [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state);
-                            const pct = Math.round(UPower.displayDevice.percentage * 100);
-                            // TRANSLATORS: keep the label padded to 4 chars, (+) marks charging
-                            items.push(charging ? Tr.tr("BATT: (+) %1%").arg(pct) : Tr.tr("BATT: %1%").arg(pct));
-                        }
-
-                        return items;
-                    }
+                    color: Colours.palette.primary
+                    radius: Tokens.rounding.medium
 
                     MonoText {
-                        required property string modelData
+                        id: prompt
 
-                        Layout.fillWidth: true
-                        text: modelData
-                        elide: Text.ElideRight
+                        anchors.centerIn: parent
+                        text: ">"
+                        color: Colours.palette.onPrimary
+                    }
+                }
+
+                MonoText {
+                    Layout.fillWidth: true
+                    text: "calamityfetch.sh"
+                    elide: Text.ElideRight
+                }
+
+                WrappedLoader {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: height
+                    Layout.preferredHeight: 0
+                    active: !iconLoader.active
+
+                    sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : distroIcon
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Tokens.spacing.extraLargeIncreased
+
+                WrappedLoader {
+                    id: iconLoader
+
+                    Layout.fillHeight: true
+                    active: root.width > Tokens.sizes.lock.largeLogoWidth
+
+                    sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : distroIcon
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.padding.large
+                    Layout.bottomMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.large
+
+                    Repeater {
+                        model: [
+                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
+                            Tr.tr("OS  : %1").arg(SysInfo.osPrettyName || SysInfo.osName),
+                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
+                            Tr.tr("WM  : %1").arg(SysInfo.wm),
+                            // TRANSLATORS: keep the label padded to 4 chars so the column stays aligned
+                            Tr.tr("USER: %1").arg(SysInfo.user),
+                        ]
+
+                        MonoText {
+                            required property string modelData
+
+                            Layout.fillWidth: true
+                            text: modelData
+                            elide: Text.ElideRight
+                        }
                     }
                 }
             }
-        }
 
-        WrappedLoader {
-            id: colourRowLoader
-
-            Layout.topMargin: iconLoader.active ? Tokens.spacing.small : 0
-            Layout.alignment: Qt.AlignHCenter
-            active: root.rootHeight > Tokens.sizes.lock.showColourBoxRowHeight
-
-            sourceComponent: RowLayout {
+            RowLayout {
                 id: coloursRow
 
-                spacing: Tokens.spacing.largeIncreased
+                Layout.alignment: Qt.AlignHCenter
+
+                spacing: Tokens.spacing.extraLarge
 
                 Repeater {
-                    model: CUtils.clamp(Math.floor((layout.width + coloursRow.spacing) / (root.cBoxSize + coloursRow.spacing)), 0, 8)
+                    // Based on the card's real (pre-scale) width, not layout.width - layout's
+                    // own width is derived from its children's implicit sizes, including this
+                    // row, so sizing it off layout.width here would be circular
+                    model: CUtils.clamp(Math.floor((content.width + coloursRow.spacing) / (root.cBoxSize + coloursRow.spacing)), 0, 8)
 
                     StyledRect {
                         required property int index

@@ -11,6 +11,7 @@ Item {
     property alias source: vis.source
     property alias fillMode: vis.fillMode
     property alias playing: vis.playing
+    property alias playbackRate: vis.playbackRate
     property alias unloadDelay: vis.unloadDelay
     readonly property alias type: vis.type
     property bool animate: true

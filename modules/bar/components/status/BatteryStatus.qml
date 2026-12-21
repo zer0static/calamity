@@ -3,6 +3,7 @@ import Quickshell.Services.UPower
 import Calamity.Scheme
 import qs.components
 import qs.utils
+import qs.services
 
 MaterialIcon {
     required property color colour

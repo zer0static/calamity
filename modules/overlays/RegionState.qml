@@ -7,6 +7,9 @@ QtObject {
     property bool showCrosshair
     property point start
     property point end
+    // NOTE(fork): the outer corner radius of the window picked by a click, 0 for a dragged box;
+    // a screenshot of a window is cut to it (see CaptureSurface.qml)
+    property real cornerRadius
 
     readonly property rect rect: Qt.rect(Math.min(start.x, end.x), Math.min(start.y, end.y), Math.abs(start.x - end.x), Math.abs(start.y - end.y))
 
@@ -15,5 +18,6 @@ QtObject {
     function clear(): void {
         selecting = false;
         empty = true;
+        cornerRadius = 0;
     }
 }

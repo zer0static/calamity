@@ -8,6 +8,7 @@ import Calamity.Config
 import Calamity.Models
 import Calamity.Scheme
 import qs.components.controls
+import qs.services
 
 ButtonRow {
     id: root
@@ -19,7 +20,8 @@ ButtonRow {
     readonly property color buttonTextColour: notif.urgency === NotifData.Critical ? Colours.palette.onSecondary : Colours.palette.onSurfaceVariant
 
     function invoke(action: var): void {
-        action.invoke();
+        // NOTE(fork): through Notifs so that the default action also brings up the window it came from
+        Notifs.invokeAction(root.notif, action);
         if (!notif.resident)
             notif.dismiss();
     }
@@ -75,7 +77,8 @@ ButtonRow {
             fillWidth: true
             inactiveColour: root.fillColour
             inactiveOnColour: root.buttonTextColour
-            text: modelData.text
+            // NOTE(fork): the default action reads "View" whatever the app called it
+            text: Notifs.actionLabel(modelData.identifier, modelData.text)
             onClicked: root.invoke(modelData)
 
             label.horizontalAlignment: Text.AlignHCenter

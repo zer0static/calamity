@@ -14,9 +14,18 @@ QtObject {
     property FileSystemEntry selectedPath
     property string search
 
+    // NOTE(fork): pick a folder instead of a file. Accepts the highlighted folder, or the folder being
+    // viewed when nothing is highlighted, so a folder can be picked from inside it as well as from its parent
+    property bool folderMode
+    readonly property string folderPath: selectedPath?.isDir ? selectedPath.path : cwd.join("/") || "/"
+
     readonly property bool selectionValid: {
         if (save)
             return search.length > 0;
+
+        // NOTE(fork): there is always a folder to accept, the one being viewed
+        if (folderMode)
+            return true;
 
         if (!selectedPath)
             return false;

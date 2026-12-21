@@ -28,13 +28,20 @@ Scope {
         if (!action)
             return;
 
-        if (action === "lock")
-            SessionManager.lockRequested();
-        else if (action === "unlock")
+        if (action === "lock") {
+            if (!IdleInhibitor.preventLock)
+                SessionManager.lockRequested();
+        } else if (action === "unlock")
             SessionManager.unlockRequested();
+        else if (action === "dpms off") {
+            // Return action ("dpms on") always runs; only the forward one is gated
+            if (!IdleInhibitor.preventSleep)
+                Hypr.dispatch(`hl.dsp.dpms({ action = "disable" })`);
+        } else if (action === "dpms on")
+            Hypr.dispatch(`hl.dsp.dpms({ action = "enable" })`);
         else if (typeof action === "string")
-            Hypr.dispatch(["dpms off", "dpms on"].includes(action) ? `hl.dsp.dpms({ action = "${action === "dpms off" ? "disable" : "enable"}" })` : action);
-        else if (!SessionManager.exec(action))
+            Hypr.dispatch(action);
+        else if (!IdleInhibitor.preventSleep && !SessionManager.exec(action))
             Quickshell.execDetached(action);
     }
 
@@ -48,7 +55,7 @@ Scope {
     }
 
     Variants {
-        model: GlobalConfig.general.idle.timeouts.values
+        model: GlobalConfig.general.idle.timeouts
 
         IdleMonitor {
             required property var modelData

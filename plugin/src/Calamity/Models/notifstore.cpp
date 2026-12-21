@@ -1,10 +1,12 @@
 #include "notifstore.hpp"
 
+#include <qdatetime.h>
 #include <qdir.h>
 #include <qjsonarray.h>
 #include <qjsondocument.h>
 #include <qjsonobject.h>
 #include <qloggingcategory.h>
+#include <qpointer.h>
 #include <qsqldatabase.h>
 #include <qsqlerror.h>
 #include <qsqlquery.h>
@@ -15,6 +17,7 @@
 #include <limits>
 #include <utility>
 
+#include "notiflegacyimport.hpp"
 #include "notifpopups.hpp"
 
 namespace {
@@ -51,6 +54,8 @@ constexpr QStringView k_createTable = uR"(
     )
 )";
 
+// NOTE(fork): time is updated too, since a chat app replacing its message moves the notification
+// to the top as if it had just arrived (see NotifStore::keepReplaced)
 constexpr QStringView k_upsert = uR"(
     INSERT INTO notifications (
         id, time, summary, body, app_icon, app_name, image,
@@ -70,7 +75,8 @@ constexpr QStringView k_upsert = uR"(
         resident         = excluded.resident,
         has_action_icons = excluded.has_action_icons,
         actions          = excluded.actions,
-        progress         = excluded.progress
+        progress         = excluded.progress,
+        time             = excluded.time
 )";
 
 constexpr QStringView k_selectAll = uR"(
@@ -136,6 +142,9 @@ NotifStore::NotifStore(QObject* parent)
     if (!query.exec(k_createTable.toString()))
         qCWarning(lcNotifStore) << "Failed to create table" << query.lastError().text();
 
+    // NOTE(fork): history from before the move to sqlite, once
+    importLegacyNotifs(db, dir);
+
     loadNotifs();
 }
 
@@ -159,13 +168,23 @@ QQmlListProperty<NotifGroup> NotifStore::groups() {
     return m_groups.qmlList();
 }
 
-NotifData* NotifStore::add(QObject* backer, bool popup) {
+NotifData* NotifStore::add(QObject* backer, bool popup, bool keep) {
     if (!backer) {
         qCWarning(lcNotifStore) << "Attempted to add null backer";
         return nullptr;
     }
 
     auto* const notif = new NotifData(backer, this);
+    notif->m_transient = !keep;
+    if (!keep) {
+        // NOTE(fork): a discarded notification is only ever a popup
+        m_transient.append(notif);
+        track(notif);
+        post(notif, popup);
+        popupClosed(notif); // Dropped straight away if nothing showed it
+        return notif;
+    }
+
     m_notifs.prepend(notif);
     track(notif);
     if (m_groups.add(notif))
@@ -173,13 +192,100 @@ NotifData* NotifStore::add(QObject* backer, bool popup) {
     markDirty(notif);
 
     emit notifsChanged();
-    if (popup) {
-        for (auto* const popups : std::as_const(m_popups))
-            popups->offer(notif);
-    }
+    // NOTE(fork): announced first, so a popup can be taken over before it is shown (see takePopup)
+    post(notif, popup);
 
     enforceLimits({ notif->m_appName });
     return notif;
+}
+
+void NotifStore::post(NotifData* notif, bool popup) {
+    const QPointer guard(notif);
+    m_announcing = notif;
+    m_popupTaken = false;
+    emit notified(notif, popup);
+    const auto taken = m_popupTaken;
+    m_announcing = nullptr;
+    m_popupTaken = false;
+
+    if (!popup || taken || !guard || notif->released())
+        return;
+
+    for (auto* const popups : std::as_const(m_popups))
+        popups->offer(notif);
+}
+
+void NotifStore::takePopup(NotifData* notif) {
+    if (!notif)
+        return;
+
+    if (notif == m_announcing)
+        m_popupTaken = true;
+    closePopup(notif);
+}
+
+void NotifStore::renotify(NotifData* notif, bool popup) {
+    if (!notif || notif->released() || (!m_notifs.contains(notif) && !m_transient.contains(notif)))
+        return;
+
+    post(notif, popup);
+}
+
+void NotifStore::popupClosed(NotifData* notif) {
+    if (!notif->m_transient || notif->released())
+        return;
+
+    for (const auto* const popups : std::as_const(m_popups)) {
+        if (popups->contains(notif))
+            return;
+    }
+
+    // Deferred, so whatever closed the popup (a timer, a swipe) is done with it first
+    QTimer::singleShot(0, notif, &NotifData::dismiss);
+}
+
+void NotifStore::keepReplaced(NotifData* live) {
+    if (!m_notifs.contains(live))
+        return;
+
+    const auto& prev = live->m_previous;
+    auto* const kept = new NotifData(this);
+    kept->m_createdAt = prev.createdAt;
+    kept->m_summary = prev.summary;
+    kept->m_body = prev.body;
+    kept->m_appIcon = prev.appIcon;
+    kept->m_originalAppIcon = prev.appIcon;
+    kept->m_appName = prev.appName;
+    kept->m_image = prev.image;
+    kept->m_originalImage = prev.image;
+    kept->m_expireTimeout = prev.expireTimeout;
+    kept->m_urgency = prev.urgency;
+
+    // The live notification holds the newest message now, so it goes to the top as if it had
+    // just arrived, with the kept message just below it
+    live->m_createdAt = QDateTime::currentMSecsSinceEpoch();
+    m_notifs.removeOne(live);
+    m_notifs.prepend(live);
+    m_notifs.insert(1, kept);
+    track(kept);
+    live->refreshTimeStr();
+    if (const auto interval = live->timeStrInterval();
+        !m_timeStrTimer.isActive() || m_timeStrTimer.remainingTime() > interval)
+        m_timeStrTimer.start(interval);
+
+    const auto keptChanged = m_groups.add(kept);
+    const auto liveChanged = m_groups.refresh(live);
+    if (keptChanged || liveChanged)
+        emit groupsChanged();
+    for (auto* const popups : std::as_const(m_popups))
+        popups->refresh(live);
+
+    markDirty(kept);
+    markDirty(live);
+    emit notifsChanged();
+
+    enforceLimits({ live->m_appName });
+    emit messageReplaced(live);
 }
 
 void NotifStore::clear() {
@@ -190,6 +296,10 @@ void NotifStore::clear() {
 
 void NotifStore::closePopups() {
     for (auto* const notif : std::as_const(m_notifs))
+        closePopup(notif);
+    // NOTE(fork): discarded notifications are only popups
+    const auto transient = m_transient;
+    for (auto* const notif : transient)
         closePopup(notif);
 }
 
@@ -239,6 +349,10 @@ void NotifStore::track(NotifData* notif) {
     QObject::connect(notif, &NotifData::appNameChanged, this, [this, notif] {
         regroup(notif);
     });
+    // NOTE(fork): chat history
+    QObject::connect(notif, &NotifData::messageReplaced, this, [this, notif] {
+        keepReplaced(notif);
+    });
 
     notif->refreshTimeStr();
     const auto interval = notif->timeStrInterval();
@@ -259,16 +373,23 @@ void NotifStore::refreshTimeStrs() {
 }
 
 void NotifStore::regroup(NotifData* notif) {
-    const auto removed = m_groups.remove(notif);
-    const auto added = m_groups.add(notif);
-    if (removed || added)
-        emit groupsChanged();
+    // NOTE(fork): a discarded notification is in no group of the store's
+    if (!notif->m_transient) {
+        const auto removed = m_groups.remove(notif);
+        const auto added = m_groups.add(notif);
+        if (removed || added)
+            emit groupsChanged();
+    }
 
     for (auto* const popups : std::as_const(m_popups))
         popups->regroup(notif);
 }
 
 void NotifStore::markDirty(NotifData* notif) {
+    // NOTE(fork): a discarded notification is never saved
+    if (notif->m_transient)
+        return;
+
     m_dirty.insert(notif);
     m_flushTimer.start();
 }
@@ -313,6 +434,12 @@ void NotifStore::save(const NotifData* notif) {
 
 void NotifStore::remove(NotifData* notif) {
     m_dirty.remove(notif);
+    // NOTE(fork): never saved, so nothing to delete
+    if (m_transient.removeOne(notif)) {
+        closePopup(notif);
+        return;
+    }
+
     QSqlQuery query(QSqlDatabase::database(m_connectionName));
     query.prepare(u"DELETE FROM notifications WHERE id = :id"_s);
     query.bindValue(u":id"_s, notif->m_id);

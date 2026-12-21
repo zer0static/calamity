@@ -10,6 +10,7 @@ import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects
+import qs.services
 
 Loader {
     id: root

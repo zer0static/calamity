@@ -21,6 +21,14 @@ Item {
     required property Item osdPanel
     required property Item sessionPanel
     required property Item utilitiesPanel
+    property bool osdSame: true
+    property bool sessionSame: true
+    property bool utilitiesSame: true
+    // Which corner it sits in: the thin margin (the one against the screen frame) goes on that side
+    property bool atLeft
+    property bool atBottom
+    // NOTE(fork): whether any popup is up on this screen, for the frame's unread dot (modules/drawers/ContentWindow.qml)
+    readonly property bool hasPopups: popups.groups.length > 0
     readonly property int padding: Tokens.padding.large
     readonly property int clampedPadding: CUtils.clamp(padding - Config.border.thickness, 0, padding)
     readonly property int nonAnimHeight: {
@@ -29,19 +37,19 @@ Item {
 
         let height = list.layoutHeight;
 
-        if (screenState.osd) {
+        if (screenState.osd && osdSame && !atBottom) {
             const h = osdPanel.y - clampedPadding;
             if (height > h)
                 height = h;
         }
 
-        if (screenState.session) {
+        if (screenState.session && sessionSame && !atBottom) {
             const h = sessionPanel.y - clampedPadding;
             if (height > h)
                 height = h;
         }
 
-        if (screenState.utilities) {
+        if (screenState.utilities && utilitiesSame && !atBottom) {
             const h = ((QsWindow.window as QsWindow)?.screen.height ?? 0) - (utilitiesPanel as Utilities.Wrapper).nonAnimHeight - Config.border.thickness * 2 - padding * 2 - Tokens.spacing.extraLarge;
             if (height > h)
                 height = h;
@@ -67,8 +75,10 @@ Item {
     ClippingWrapperRectangle {
         anchors.fill: parent
         anchors.margins: root.padding
-        anchors.topMargin: root.clampedPadding
-        anchors.rightMargin: root.clampedPadding
+        anchors.topMargin: root.atBottom ? root.padding : root.clampedPadding
+        anchors.bottomMargin: root.atBottom ? root.clampedPadding : root.padding
+        anchors.leftMargin: root.atLeft ? root.clampedPadding : root.padding
+        anchors.rightMargin: root.atLeft ? root.padding : root.clampedPadding
 
         color: "transparent"
         radius: Tokens.rounding.large
@@ -206,7 +216,7 @@ Item {
                 onDismissed: wrapper.forEachPopup(n => n.dismiss())
                 onClicked: event => {
                     if (GlobalConfig.notifs.actionOnClick && event.button === Qt.LeftButton && !dragged && card.single)
-                        card.notifs[0].invokeDefaultAction();
+                        Notifs.invokeDefaultAction(card.notifs[0]); // NOTE(fork): also focuses the source window
                 }
 
                 NotifGroupCard {

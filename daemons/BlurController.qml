@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Calamity.Config
+import Calamity.Scheme
 import qs.services
 
 Scope {
@@ -9,10 +10,13 @@ Scope {
     property bool cooldownPending
     property real lastBaseTransparency
 
+    // NOTE(fork): follows the effective transparency on Colours rather than the config. With blur off for power
+    // saving or game mode the panels are drawn solid, and in light mode the base opacity is raised, so the alpha
+    // Hyprland ignores has to match what is actually drawn
     function reloadHyprRules(): void {
         const rule = `eval hl.layer_rule({ match = { namespace = "calamity-drawers" }, %1 = %2 })`;
-        const blur = Tokens.transparency.enabled && Tokens.transparency.blurEnabled;
-        Hypr.extras.batchMessage([rule.arg("blur").arg(blur), rule.arg("ignore_alpha").arg(Math.max(0, Tokens.transparency.base - 0.03))]);
+        const blur = Colours.transparency.enabled && Tokens.transparency.blurEnabled;
+        Hypr.extras.batchMessage([rule.arg("blur").arg(blur), rule.arg("ignore_alpha").arg(Math.max(0, Colours.transparency.base - 0.03))]);
     }
 
     function requestReloadHyprRules(): void {
@@ -35,6 +39,14 @@ Scope {
     Component.onCompleted: {
         root.requestReloadHyprRules();
         root.applyBlurTuning();
+    }
+
+    // NOTE(fork): the shell's own blur goes with the power settings and game mode, and with it the panels'
+    // transparency (see ColourTransparency)
+    Binding {
+        target: Colours
+        property: "blurAvailable"
+        value: PowerSaving.blur
     }
 
     Connections {
@@ -60,22 +72,27 @@ Scope {
 
     Connections {
         function onEnabledChanged(): void {
-            if (enabled)
+            // NOTE(fork): `enabled` alone is the Connections' own property, which is always true
+            if (Colours.transparency.enabled)
                 root.requestReloadHyprRules();
             else
                 cAnimCompleteTimer.start();
-        }
-
-        function onBlurEnabledChanged(): void {
-            root.requestReloadHyprRules();
         }
 
         function onBaseChanged(): void {
-            if (root.lastBaseTransparency > Tokens.transparency.base)
+            if (root.lastBaseTransparency > Colours.transparency.base)
                 root.requestReloadHyprRules();
             else
                 cAnimCompleteTimer.start();
-            root.lastBaseTransparency = Tokens.transparency.base;
+            root.lastBaseTransparency = Colours.transparency.base;
+        }
+
+        target: Colours.transparency
+    }
+
+    Connections {
+        function onBlurEnabledChanged(): void {
+            root.requestReloadHyprRules();
         }
 
         target: Tokens.transparency

@@ -17,32 +17,22 @@ using util::i18n::mark;
 class GeneralApps : public settings::ObjectNode {
     CONFIG_NODE(GeneralApps, settings::ObjectNode)
 
-    CONFIG_PROPERTY(QStringList, terminal, { u"foot"_s })
-    CONFIG_PROPERTY(QStringList, audio, { u"pwvucontrol"_s })
-    CONFIG_PROPERTY(QStringList, playback, { u"mpv"_s })
-    CONFIG_PROPERTY(QStringList, explorer, { u"thunar"_s })
+    CONFIG_GLOBAL_PROPERTY(QStringList, terminal, { u"foot"_s })
+    CONFIG_GLOBAL_PROPERTY(QStringList, audio, { u"pwvucontrol"_s })
+    CONFIG_GLOBAL_PROPERTY(QStringList, playback, { u"mpv"_s })
+    CONFIG_GLOBAL_PROPERTY(QStringList, explorer, { u"thunar"_s })
+    // NOTE(fork): what the shell opens web links in (the launcher's >b and >lens, links in
+    // notifications). Empty leaves it to the desktop's default browser, through xdg-open
+    CONFIG_GLOBAL_PROPERTY(QStringList, browser, {})
 };
-
-class GeneralIdleTimeout : public settings::ObjectNode {
-    CONFIG_NODE(GeneralIdleTimeout, settings::ObjectNode)
-
-    CONFIG_PROPERTY(bool, enabled, true)
-    CONFIG_PROPERTY(int, timeout, 300)
-    CONFIG_PROPERTY(QVariant, idleAction, {}, .allowedTypes = settings::unionTypes<QString, QStringList>())
-    CONFIG_PROPERTY(QVariant, returnAction, {}, .allowedTypes = settings::unionTypes<QString, QStringList>())
-    CONFIG_PROPERTY(bool, inhibitWhenAudio, false)
-    CONFIG_PROPERTY(bool, inhibitWhenCharging, false)
-    CONFIG_PROPERTY(bool, respectInhibitors, true)
-};
-CONFIG_LIST_TYPE(GeneralIdleTimeout, GeneralIdleTimeoutList)
 
 class GeneralIdle : public settings::ObjectNode {
     CONFIG_NODE(GeneralIdle, settings::ObjectNode)
 
-    CONFIG_PROPERTY(bool, lockBeforeSleep, true)
-    CONFIG_PROPERTY(bool, inhibitWhenAudio, true)
-    CONFIG_PROPERTY(bool, inhibitWhenCharging, false)
-    CONFIG_LIST(GeneralIdleTimeoutList, timeouts,
+    CONFIG_GLOBAL_PROPERTY(bool, lockBeforeSleep, true)
+    CONFIG_GLOBAL_PROPERTY(bool, inhibitWhenAudio, true)
+    CONFIG_GLOBAL_PROPERTY(bool, inhibitWhenCharging, false)
+    CONFIG_GLOBAL_PROPERTY(QVariantList, timeouts,
         DEFAULT_ARG({
             vmap({
                 { u"timeout"_s, 180 },
@@ -60,21 +50,94 @@ class GeneralIdle : public settings::ObjectNode {
         }))
 };
 
-class GeneralBatteryWarnLevel : public settings::ObjectNode {
-    CONFIG_NODE(GeneralBatteryWarnLevel, settings::ObjectNode)
+// NOTE(fork): Battery power management (ported from feat/low-battery-optimization).
+// The behavior classes intentionally do NOT share a base class: the settings
+// schema only registers properties declared directly on each class, so
+// inherited properties would be unknown keys when written.
+class GeneralChargingBehavior : public settings::ObjectNode {
+    CONFIG_NODE(GeneralChargingBehavior, settings::ObjectNode)
 
-    CONFIG_PROPERTY(int, level, -1)
-    CONFIG_PROPERTY(QString, title, {})
-    CONFIG_PROPERTY(QString, message, {})
-    CONFIG_PROPERTY(QString, icon, {})
-    CONFIG_PROPERTY(bool, critical, false)
+    CONFIG_GLOBAL_PROPERTY(QString, setPowerProfile, u"restore"_s)
+    CONFIG_GLOBAL_PROPERTY(QString, setRefreshRate, u"restore"_s)
+    CONFIG_GLOBAL_PROPERTY(QString, disableAnimations, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableBlur, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableRounding, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableShadows, QString())
 };
-CONFIG_LIST_TYPE(GeneralBatteryWarnLevel, GeneralBatteryWarnList)
+
+class GeneralUnpluggedBehavior : public settings::ObjectNode {
+    CONFIG_NODE(GeneralUnpluggedBehavior, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(QString, setPowerProfile, u"restore"_s)
+    CONFIG_GLOBAL_PROPERTY(QString, setRefreshRate, u"restore"_s)
+    CONFIG_GLOBAL_PROPERTY(QString, disableAnimations, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableBlur, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableRounding, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableShadows, QString())
+    CONFIG_GLOBAL_PROPERTY(bool, evaluateThresholds, true)
+};
+
+class GeneralProfileBehavior : public settings::ObjectNode {
+    CONFIG_NODE(GeneralProfileBehavior, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(QString, setPowerProfile, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, setRefreshRate, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableAnimations, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableBlur, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableRounding, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, disableShadows, QString())
+};
+
+class GeneralProfileBehaviors : public settings::ObjectNode {
+    CONFIG_NODE(GeneralProfileBehaviors, settings::ObjectNode)
+
+    CONFIG_GLOBAL_SUBOBJECT(GeneralProfileBehavior, powerSaver)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralProfileBehavior, balanced)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralProfileBehavior, performance)
+};
+
+// NOTE(fork): at a critical battery level the shell warns, then unloads itself to save what is left
+class GeneralShellShutdown : public settings::ObjectNode {
+    CONFIG_NODE(GeneralShellShutdown, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(bool, enabled, true)
+    // Battery percentage at or below which the countdown starts (while unplugged)
+    CONFIG_GLOBAL_PROPERTY(int, level, 5)
+    // Seconds between the warning and the shell being unloaded
+    CONFIG_GLOBAL_PROPERTY(int, delay, 60)
+};
+
+class GeneralPowerManagement : public settings::ObjectNode {
+    CONFIG_NODE(GeneralPowerManagement, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(bool, enabled, false)
+    // Shell features paused while the Power Saver profile is active
+    CONFIG_GLOBAL_PROPERTY(bool, pauseGraphInPowerSaver, true)
+    CONFIG_GLOBAL_PROPERTY(bool, pauseVisualisersInPowerSaver, true)
+    // NOTE(fork): keep the notch's music visualiser moving on battery, rather than only for the
+    // moment after a track changes
+    CONFIG_GLOBAL_PROPERTY(bool, notchVisualiserOnBattery, false)
+    CONFIG_GLOBAL_PROPERTY(QVariantList, thresholds, {})
+    CONFIG_GLOBAL_SUBOBJECT(GeneralShellShutdown, shellShutdown)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralChargingBehavior, onCharging)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralUnpluggedBehavior, onUnplugged)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralProfileBehaviors, profileBehaviors)
+};
+
+// NOTE(fork): charge limit. Laptops that support it stop charging at a level written into a sysfs
+// file; the shell hides the setting where the firmware has no such file
+class GeneralChargeLimit : public settings::ObjectNode {
+    CONFIG_NODE(GeneralChargeLimit, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(bool, enabled, false)
+    // Percentage the battery stops charging at (100 is a full charge)
+    CONFIG_GLOBAL_PROPERTY(int, limit, 80)
+};
 
 class GeneralBattery : public settings::ObjectNode {
     CONFIG_NODE(GeneralBattery, settings::ObjectNode)
 
-    CONFIG_LIST(GeneralBatteryWarnList, warnLevels,
+    CONFIG_GLOBAL_PROPERTY(QVariantList, warnLevels,
         DEFAULT_ARG({
             vmap({
                 { u"level"_s, 20 },
@@ -96,7 +159,20 @@ class GeneralBattery : public settings::ObjectNode {
                 { u"critical"_s, true },
             }),
         }))
-    CONFIG_PROPERTY(int, criticalLevel, 3)
+    CONFIG_GLOBAL_PROPERTY(int, criticalLevel, 3)
+
+    CONFIG_GLOBAL_SUBOBJECT(GeneralChargeLimit, chargeLimit)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralPowerManagement, powerManagement)
+};
+
+// NOTE(fork): screen time (daemons/UsageTracker.qml): off, nothing is recorded at all
+class GeneralScreenTime : public settings::ObjectNode {
+    CONFIG_NODE(GeneralScreenTime, settings::ObjectNode)
+
+    // NOTE(fork): off unless the Screen time plugin is installed (Nexus -> Plugins), which is this
+    CONFIG_GLOBAL_PROPERTY(bool, enabled, false)
+    // Also record which websites a Firefox-family browser was on, by domain
+    CONFIG_GLOBAL_PROPERTY(bool, websites, true)
 };
 
 class GeneralGithub : public settings::ObjectNode {
@@ -109,15 +185,16 @@ class GeneralGithub : public settings::ObjectNode {
 class GeneralConfig : public settings::ObjectNode {
     CONFIG_NODE(GeneralConfig, settings::ObjectNode)
 
-    CONFIG_GLOBAL_PROPERTY(QString, logo, {})
-    CONFIG_GLOBAL_PROPERTY(QString, language, {})
+    CONFIG_GLOBAL_PROPERTY(QString, logo, QString())
+    CONFIG_GLOBAL_PROPERTY(QString, language, QString())
     CONFIG_GLOBAL_PROPERTY(QString, aurHelper, u"yay"_s)
     CONFIG_PROPERTY(bool, showOverFullscreen, false)
     CONFIG_PROPERTY(qreal, mediaGifSpeedAdjustment, 300)
     CONFIG_PROPERTY(qreal, sessionGifSpeed, 0.7)
-    CONFIG_GLOBAL_SUBOBJECT(GeneralApps, apps)
-    CONFIG_GLOBAL_SUBOBJECT(GeneralIdle, idle)
-    CONFIG_GLOBAL_SUBOBJECT(GeneralBattery, battery)
+    CONFIG_SUBOBJECT(GeneralApps, apps)
+    CONFIG_SUBOBJECT(GeneralIdle, idle)
+    CONFIG_SUBOBJECT(GeneralBattery, battery)
+    CONFIG_SUBOBJECT(GeneralScreenTime, screenTime)
     CONFIG_GLOBAL_SUBOBJECT(GeneralGithub, github)
 };
 
