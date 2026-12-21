@@ -3,7 +3,7 @@
 #include "appearanceconfig.hpp"
 
 #include <qmetaobject.h>
-#include <qtmath.h>
+#include <qmath.h>
 
 #include <algorithm>
 
