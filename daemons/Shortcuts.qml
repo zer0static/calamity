@@ -7,6 +7,7 @@ import Calamity.State
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
+import qs.modules.packagemanager
 import qs.utils
 
 Scope {
@@ -111,6 +112,14 @@ Scope {
             const screenState = ShellState.forActive();
             screenState.utilities = !screenState.utilities;
         }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "packages"
+        description: "Open package manager"
+        onPressed: PackageManagerLauncher.toggle()
     }
 
     // qmllint disable unresolved-type
@@ -311,6 +320,22 @@ Scope {
         }
 
         target: "panel"
+    }
+
+    InternalIpc.Handler {
+        function open(): void {
+            PackageManagerLauncher.open();
+        }
+
+        function close(): void {
+            PackageManagerLauncher.close();
+        }
+
+        function toggle(): void {
+            PackageManagerLauncher.toggle();
+        }
+
+        target: "packageManager"
     }
 
     LoggingCategory {

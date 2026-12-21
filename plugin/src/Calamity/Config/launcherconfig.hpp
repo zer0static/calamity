@@ -125,6 +125,12 @@ class LauncherConfig : public settings::ObjectNode {
                 { u"command"_s, QStringList{ u"suspendThenHibernate"_s } },
             }),
             vmap({
+                { u"name"_s, markCtx(u"Packages"_s, u"launcher action"_s) },
+                { u"icon"_s, u"inventory_2"_s },
+                { u"description"_s, mark(u"Manage pacman and AUR packages"_s) },
+                { u"command"_s, QStringList{ u"ipc"_s, u"packageManager"_s, u"open"_s } },
+            }),
+            vmap({
                 { u"name"_s, markCtx(u"Settings"_s, u"launcher action"_s) },
                 { u"icon"_s, u"settings"_s },
                 { u"description"_s, mark(u"Configure the shell"_s) },

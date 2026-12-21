@@ -77,6 +77,7 @@ Dependencies:
 - [`ddcutil`](https://github.com/rockowitz/ddcutil)
 - [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
 - [`libcava`](https://github.com/LukashonakV/cava)
+- `python-pyte` (integrated package manager console)
 - [`networkmanager`](https://gitlab.freedesktop.org/NetworkManager/NetworkManager)
 - [`lm_sensors`](https://github.com/lm-sensors/lm-sensors)
 - [`aubio`](https://github.com/aubio/aubio)
@@ -418,6 +419,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "general": {
         "logo": "",
+        "aurHelper": "yay",
         "showOverFullscreen": false,
         "github": {
             "username": "",

@@ -28,6 +28,17 @@ PageBase {
     ]
 
     // GPU types, ordered to match config::GpuType (Auto, Nvidia, Generic, None)
+    readonly property list<MenuItem> aurHelperItems: [
+        MenuItem {
+            text: "yay"
+            icon: "inventory_2"
+        },
+        MenuItem {
+            text: "paru"
+            icon: "inventory_2"
+        }
+    ]
+
     readonly property list<MenuItem> gpuItems: [
         MenuItem {
             text: Tr.trCtx("Auto", "gpu type")
@@ -243,6 +254,21 @@ PageBase {
             value: GlobalConfig.general.github.token
             placeholderText: "ghp_..."
             onEditingFinished: value => GlobalConfig.general.github.token = value.trim()
+        }
+
+        // Packages
+        SectionHeader {
+            text: Tr.tr("Packages")
+        }
+
+        SelectRow {
+            first: true
+            last: true
+            label: Tr.tr("AUR helper")
+            subtext: Tr.tr("Helper used by the package manager for AUR packages")
+            menuItems: root.aurHelperItems
+            active: root.aurHelperItems[Math.max(0, ["yay", "paru"].indexOf(GlobalConfig.general.aurHelper))] ?? null
+            onSelected: item => GlobalConfig.general.aurHelper = item.text.toLowerCase()
         }
 
     }
