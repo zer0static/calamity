@@ -1,8 +1,8 @@
-<h1 align=center>cykler-caelestia</h1>
+<h1 align=center>Calamity Shell</h1>
 
 <div align=center>
 
-A personal fork of [caelestia-dots/shell](https://github.com/caelestia-dots/shell) with the features we wanted on top of it.
+A feature-rich fork of [caelestia-dots/shell](https://github.com/caelestia-dots/shell) with a renamed Calamity identity, native shell scaling, movable panels, GitHub contributions, an AUR/pacman package manager and native blur tuning.
 
 https://github.com/user-attachments/assets/83bc3015-1b8b-4b44-988c-f8a59c1dafeb
 
@@ -182,75 +182,75 @@ its own settings.
 
 </details>
 
-<details>
+<details open>
 <summary><h2>Installation</h2></summary>
 
-> **Note:** This repo is the shell on its own. To install it together with the CLI, the Hyprland
-> config and the app themes, use [cykler-caelestia/dotfiles](https://github.com/cykler-caelestia/dotfiles):
->
-> ```sh
-> curl -fsSL https://raw.githubusercontent.com/cykler-caelestia/dotfiles/main/bootstrap.sh | bash
-> ```
+**Supported systems:** Arch Linux and derivatives, Fedora (for the shell itself), Hyprland on Wayland. Nix is supported via the flake below.
 
-**Supported systems:** Arch Linux and its derivatives (CachyOS, EndeavourOS and the rest of the Arch
-family) and Fedora 45 or newer, running Hyprland on Wayland, and the flake kept below for Nix is untested.
-
-### Building the shell alone
-
-The dotfiles installer's `install-deps.sh` installs everything the build needs, including
-[caelestia-lib](https://github.com/cykler-caelestia/lib), the C++ library the shell and the CLI are
-built on. Build and install that first if you are setting things up by hand. With those in place:
+### One-command installer (Arch Linux)
 
 ```sh
-git clone https://github.com/cykler-caelestia/shell.git cykler-caelestia
-cd cykler-caelestia
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
+curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/bootstrap.sh | bash
+```
+
+The installer clones/updates the repo in `~/.local/share/calamity-shell`, builds the C++ QML plugin, installs it, deploys the QML shell to `~/.config/quickshell/calamity`, and can install missing Arch dependencies automatically.
+
+Or clone and run it directly:
+
+```sh
+git clone https://github.com/zer0static/caelestia-shell.git
+cd caelestia-shell
+./install.sh -y
+```
+
+Useful installer flags: `--qml-only` (QML-only redeploy), `--skip-deps`, `--clean`, `--uninstall`, `--help`.
+
+### Manual installation
+
+Dependencies:
+
+- Build: `git cmake ninja pkgconf gcc`, Qt 6.10 (`qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-svg qt6-imageformats qt6-wayland`), [`quickshell-git`](https://git.outfoxxed.me/outfoxxed/quickshell), `caelestia-lib` ([source](https://github.com/caelestia-dots/lib) or AUR), [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes), `libqalculate`, `pipewire`, `aubio`, `taglib`, `libcava`, `lm_sensors`
+- Runtime: `fish bash python python-pyte wl-clipboard brightnessctl ddcutil networkmanager power-profiles-daemon hyprpicker hyprsunset wl-clipboard`, plus the fonts `ttf-material-symbols-variable`, `ttf-rubik-vf`, `ttf-cascadia-code-nerd`
+- Optional: `tesseract`, `zbar`, `gh`, `hyprland`, `skwd-paper-v2` (Wallpaper Engine support), `evolution-data-server`, `kdeconnect`, `sshfs`, `adb`, `scrcpy`
+
+```sh
+git clone https://github.com/zer0static/caelestia-shell.git
+cd caelestia-shell
+./install.sh --skip-deps
+```
+
+Or build manually with CMake, installing the plugin system-wide and deploying the QML shell to your user config:
+
+```sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_QMLDIR=/usr/lib/qt6/qml -DENABLE_MODULES=plugin
 cmake --build build
 sudo cmake --install build
+
+mkdir -p ~/.config/quickshell/calamity
+cp -a assets components daemons modules services utils scripts sddm shell.qml LICENSE ~/.config/quickshell/calamity/
 ```
 
-Then start it with `calamity shell start -d`. After that, `./scripts/rebuild.sh` rebuilds this checkout
-and installs it over the running shell.
-
-> **Important:** If you previously installed `calamity-shell` or `calamity-shell-git` from the AUR,
-> remove it first - this fork installs the same files and they conflict.
-
-Optional dependencies:
-
--   [`evolution-data-server`](https://gitlab.gnome.org/GNOME/evolution-data-server) and `python-gobject` -
-    for the calendar events, which are read from the store GNOME Calendar keeps, so the dashboard and the
-    event cards show the same calendars and events the app does
--   [`kdeconnect`](https://invent.kde.org/network/kdeconnect-kde) - for the phone share card, which needs a
-    systemd user session because the shell runs `kdeconnectd` as its own `calamity-kdeconnect` unit
--   [`sshfs`](https://github.com/libfuse/sshfs) - for browsing and downloading files from a phone in the
-    phone share card. This is KDE Connect's own optional dependency, since its SFTP plugin mounts the phone
--   [`adb`](https://developer.android.com/tools/adb) - for screen mirroring in the phone share card
--   [`scrcpy`](https://github.com/Genymobile/scrcpy) 4.0 or newer - for screen mirroring in the phone share card
--   [`qrencode`](https://fukuchi.org/works/qrencode/) - for the QR code shown when pairing a phone for
-    wireless mirroring. Without it the pairing code is shown as text instead
--   [`gh`](https://cli.github.com/) (`github-cli` on Arch) - for the build watcher, which follows a GitHub
-    repository's deploys in the notch and on the builds card. Sign in once with `gh auth login`. Without
-    it the card and *Nexus → Services* say it is missing instead of waiting on builds that never come
--   [`zbar`](https://github.com/mchehab/zbar) - for the QR & barcode scanner plugin, which reads codes
-    with `zbarimg`. Without it the plugin's actions say what is missing instead of doing nothing
--   [`hyprsunset`](https://github.com/hyprwm/hyprsunset) - for the night light toggle and its temperature
-    slider, which warm the screen through Hyprland's colour transform matrix rather than a shader, so the
-    tint stays out of screenshots and recordings. It needs Hyprland 0.45 or newer. Without it the toggle
-    says what is missing instead of doing nothing
-
-Nix users can try the upstream flake that this fork keeps (although we haven't tested it ourselves):
+Start the shell with:
 
 ```sh
-nix run github:cykler-caelestia/shell#with-cli
+qs -c calamity -d
 ```
 
-### Keeping up to date
+To reload: `qs -c calamity kill && qs -c calamity -d`.
 
-Updates are done from inside the session: *Settings → Updates* checks the repo, shows what is
-incoming, and can pull, rebuild, install and restart the shell for you. Uncommitted changes are
-stashed while it builds and put back afterwards (or left in the stash if they would clash with the
-update), and you can pick which branch to track there. The same page also updates your system
-packages and manages restore points.
+Configure in `~/.config/calamity/shell.json` (`~/.config/calamity/shell-tokens.json` for tokens).
+
+### Nix
+
+```sh
+nix run github:zer0static/caelestia-shell#with-cli
+```
+
+Home Manager module: `programs.calamity.enable = true;`.
+
+### Updating
+
+Pull the repo and re-run `./install.sh` (or `./bootstrap.sh`). With Nix, update the flake input and rebuild.
 
 </details>
 
