@@ -173,6 +173,7 @@ The installer:
 - removes old user configs (`~/.config/quickshell/caelestia`, fork configs and old system configs)
 - removes old `Caelestia` shell QML modules while preserving `Caelestia/Ipc` from `caelestia-lib`
 - migrates old `~/.config/caelestia/shell.json`, `shell-tokens.json` and `monitors/` to `~/.config/calamity/`
+- builds/installs `caelestia-lib` automatically if CMake cannot find it
 - builds/installs the Calamity QML plugin and deploys QML to `~/.config/quickshell/calamity`
 - makes Calamity the default shell: symlinks old config names (`caelestia`, other forks) to `calamity`, installs `/usr/local/bin/calamity-shell`, and configures Hyprland autostart (`qs -c calamity -d`)
 

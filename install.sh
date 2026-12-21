@@ -184,12 +184,66 @@ remove_conflicts() {
     done
 }
 
+# Prevent a partial failure from leaving a broken build; see ensure_caelestia_lib below.
+caelestia_lib_present() {
+    local p
+    for p in /usr/lib/cmake/caelestia/caelestiaConfig.cmake \
+             /usr/lib64/cmake/caelestia/caelestiaConfig.cmake \
+             /usr/local/lib/cmake/caelestia/caelestiaConfig.cmake \
+             /usr/share/cmake/caelestia/caelestiaConfig.cmake; do
+        [ -f "$p" ] && return 0
+    done
+    return 1
+}
+
+ensure_caelestia_lib() {
+    caelestia_lib_present && return 0
+    command -v git >/dev/null 2>&1 || die "git is required to build caelestia-lib."
+    command -v cmake >/dev/null 2>&1 || die "cmake is required to build caelestia-lib."
+    command -v ninja >/dev/null 2>&1 || die "ninja is required to build caelestia-lib."
+    local lib_url="${CALAMITY_LIB_URL:-https://github.com/cykler-caelestia/lib.git}"
+    local lib_rev="${CALAMITY_LIB_REV:-4b30efa6a40e8e3268d3980a992ffa9aae1a880e}"
+    local lib_src="$CACHE_HOME/calamity/caelestia-lib-src"
+    local lib_build="$CACHE_HOME/calamity/caelestia-lib-build"
+    info "caelestia-lib not found; building it from source..."
+    if [ -d "$lib_src/.git" ]; then
+        git -C "$lib_src" fetch --tags origin >/dev/null 2>&1 || true
+    else
+        mkdir -p "$(dirname "$lib_src")"
+        git clone "$lib_url" "$lib_src"
+    fi
+    if [ -n "$lib_rev" ]; then
+        if ! git -C "$lib_src" checkout --detach "$lib_rev" >/dev/null 2>&1; then
+            git -C "$lib_src" fetch origin "$lib_rev" >/dev/null 2>&1 || true
+            git -C "$lib_src" checkout --detach "$lib_rev" >/dev/null 2>&1 || \
+                warn "Could not check out caelestia-lib revision $lib_rev; using current checkout."
+        fi
+    fi
+    local rev
+    rev="$(git -C "$lib_src" rev-parse HEAD 2>/dev/null || printf unknown)"
+    rm -rf "$lib_build"
+    if ! cmake -S "$lib_src" -B "$lib_build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DINSTALL_QMLDIR="$QML_ROOT" \
+        -DVERSION=0.1.0 \
+        -DGIT_REVISION="$rev" \
+        -DDISTRIBUTOR="calamity-installer"; then
+        die "Failed to configure caelestia-lib. Install its build dependencies (qt6-base qt6-declarative qt6-wayland ffmpeg wayland-protocols wayland tomlplusplus) and retry."
+    fi
+    cmake --build "$lib_build" -j "$(nproc)"
+    "$SUDO" cmake --install "$lib_build"
+    info "Installed caelestia-lib to /usr."
+}
+
 if command -v pacman >/dev/null 2>&1 && [ "$SKIP_DEPS" -eq 0 ] && [ "$QML_ONLY" -eq 0 ]; then
-    PAC_DEPS=(git cmake ninja pkgconf gcc qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats qt6-wayland qt6-5compat libqalculate pipewire aubio taglib lm_sensors fish bash python python-pyte wl-clipboard hyprland brightnessctl ddcutil networkmanager power-profiles-daemon)
+    PAC_DEPS=(git cmake ninja pkgconf gcc base-devel qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats qt6-wayland qt6-5compat libqalculate pipewire libpipewire ffmpeg wayland wayland-protocols tomlplusplus aubio taglib lm_sensors fish bash python python-pyte wl-clipboard hyprland brightnessctl ddcutil networkmanager power-profiles-daemon)
     AUR_DEPS=(quickshell-git qt6-m3shapes-git libcava caelestia-lib)
     missing_pac=()
     for pkg in "${PAC_DEPS[@]}"; do
-        pacman -Qq "$pkg" >/dev/null 2>&1 || missing_pac+=("$pkg")
+        if ! pacman -Qq "$pkg" >/dev/null 2>&1 && ! pacman -Qgq "$pkg" >/dev/null 2>&1; then
+            missing_pac+=("$pkg")
+        fi
     done
     if [ ${#missing_pac[@]} -gt 0 ]; then
         if [ "$ASSUME_YES" -eq 1 ]; then
@@ -200,9 +254,21 @@ if command -v pacman >/dev/null 2>&1 && [ "$SKIP_DEPS" -eq 0 ] && [ "$QML_ONLY" 
             warn "Install them, or re-run with --yes to install automatically."
         fi
     fi
-    helper=""
-    for h in paru yay; do command -v "$h" >/dev/null 2>&1 && helper="$h" && break; done
     if [ "$ASSUME_YES" -eq 1 ]; then
+        helper=""
+        for h in paru yay; do command -v "$h" >/dev/null 2>&1 && helper="$h" && break; done
+        if [ -z "$helper" ]; then
+            info "No AUR helper found; bootstrapping yay-bin..."
+            command -v makepkg >/dev/null 2>&1 || "$SUDO" pacman -S --needed --noconfirm base-devel
+            yay_tmp="$(mktemp -d)"
+            if git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$yay_tmp/yay-bin" && \
+                (cd "$yay_tmp/yay-bin" && makepkg -si --noconfirm); then
+                helper="$(command -v yay || true)"
+            else
+                warn "Could not bootstrap yay-bin."
+            fi
+            rm -rf "$yay_tmp"
+        fi
         if [ -n "$helper" ]; then
             for pkg in "${AUR_DEPS[@]}"; do
                 "$helper" -S --needed --noconfirm "$pkg" || warn "Could not install AUR package '$pkg' — install it manually if needed."
@@ -219,6 +285,8 @@ if [ "$QML_ONLY" -eq 0 ]; then
     for cmd in cmake ninja pkg-config; do
         command -v "$cmd" >/dev/null 2>&1 || die "Missing build tool '$cmd'. Install dependencies (see README)."
     done
+
+    ensure_caelestia_lib
 
     if [ "$CLEAN_BUILD" -eq 1 ]; then rm -rf "$BUILD_DIR"; fi
     mkdir -p "$BUILD_DIR"
