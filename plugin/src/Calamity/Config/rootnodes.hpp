@@ -3,6 +3,10 @@
 #include "settings/rootnode.hpp"
 #include "settings/singleton.hpp"
 #include "appearanceconfig.hpp"
+#include "shimejiconfig.hpp"
+#include "focusconfig.hpp"
+#include "audioconfig.hpp"
+#include "aiconfig.hpp"
 #include "backgroundconfig.hpp"
 #include "barconfig.hpp"
 #include "borderconfig.hpp"
@@ -36,6 +40,10 @@ class ConfigRoot : public settings::RootNode {
 
     CONFIG_PROPERTY(bool, enabled, true)
     CONFIG_SUBOBJECT(AppearanceConfig, appearance)
+    CONFIG_SUBOBJECT(ShimejiConfig, shimeji)
+    CONFIG_SUBOBJECT(FocusConfig, focus)
+    CONFIG_SUBOBJECT(AudioConfig, audio)
+    CONFIG_SUBOBJECT(AiConfig, ai)
     CONFIG_SUBOBJECT(GeneralConfig, general)
     CONFIG_SUBOBJECT(BackgroundConfig, background)
     CONFIG_SUBOBJECT(BarConfig, bar)

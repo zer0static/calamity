@@ -66,6 +66,10 @@ void Config::attachedParentChange(
     }
 
 CONFIG_ATTACHED_GETTER(AppearanceConfig, appearance)
+CONFIG_ATTACHED_GETTER(ShimejiConfig, shimeji)
+CONFIG_ATTACHED_GETTER(FocusConfig, focus)
+CONFIG_ATTACHED_GETTER(AudioConfig, audio)
+CONFIG_ATTACHED_GETTER(AiConfig, ai)
 CONFIG_ATTACHED_GETTER(GeneralConfig, general)
 CONFIG_ATTACHED_GETTER(BackgroundConfig, background)
 CONFIG_ATTACHED_GETTER(BarConfig, bar)

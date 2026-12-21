@@ -15,6 +15,10 @@ class Config : public QQuickAttachedPropertyPropagator, public QQmlParserStatus 
 
     Q_PROPERTY(QString screen READ screen WRITE inheritScreen NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::AppearanceConfig* appearance READ appearance NOTIFY sourceChanged)
+    Q_PROPERTY(const calamity::shell::config::ShimejiConfig* shimeji READ shimeji NOTIFY sourceChanged)
+    Q_PROPERTY(const calamity::shell::config::FocusConfig* focus READ focus NOTIFY sourceChanged)
+    Q_PROPERTY(const calamity::shell::config::AudioConfig* audio READ audio NOTIFY sourceChanged)
+    Q_PROPERTY(const calamity::shell::config::AiConfig* ai READ ai NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::GeneralConfig* general READ general NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::BackgroundConfig* background READ background NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::BarConfig* bar READ bar NOTIFY sourceChanged)
@@ -42,6 +46,10 @@ public:
     void inheritScreen(const QString& screen);
 
     [[nodiscard]] const AppearanceConfig* appearance() const;
+    [[nodiscard]] const ShimejiConfig* shimeji() const;
+    [[nodiscard]] const FocusConfig* focus() const;
+    [[nodiscard]] const AudioConfig* audio() const;
+    [[nodiscard]] const AiConfig* ai() const;
     [[nodiscard]] const GeneralConfig* general() const;
     [[nodiscard]] const BackgroundConfig* background() const;
     [[nodiscard]] const BarConfig* bar() const;

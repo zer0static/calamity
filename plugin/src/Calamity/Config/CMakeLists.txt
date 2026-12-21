@@ -6,6 +6,10 @@ qml_module(calamity-config
         rootnodes.cpp
         configattached.cpp
         appearanceconfig.cpp
+        shimejiconfig.hpp
+        focusconfig.hpp
+        audioconfig.hpp
+        aiconfig.hpp
         borderconfig.cpp
         font.cpp
         fontbuilder.cpp
