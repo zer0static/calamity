@@ -82,7 +82,7 @@ constexpr qreal k_indexFudge = 0.1;
 
 [[nodiscard]] const QHash<QByteArray, QByteArray>& lrclibHeaders() {
     static const QHash<QByteArray, QByteArray> k_h = {
-        { "User-Agent"_ba, "calamity-shell (https://github.com/zer0static/calamity-shell)"_ba },
+        { "User-Agent"_ba, "calamity-shell (https://github.com/zer0static/calamity)"_ba },
     };
     return k_h;
 }

@@ -2,10 +2,10 @@
 # Calamity Shell installer — builds the C++ QML plugin, installs it, deploys the QML shell
 # to ~/.config/quickshell/calamity and replaces upstream Caelestia / other forks.
 # Works from a clone or piped via curl:
-#   curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/install.sh | bash
 set -Eeuo pipefail
 
-REPO_URL="${CALAMITY_REPO_URL:-https://github.com/zer0static/caelestia-shell.git}"
+REPO_URL="${CALAMITY_REPO_URL:-https://github.com/zer0static/calamity.git}"
 SRC_DIR="${CALAMITY_SRC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/calamity-shell}"
 _src="${BASH_SOURCE[0]:-}"
 SCRIPT_DIR=""

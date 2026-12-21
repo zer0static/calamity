@@ -190,18 +190,18 @@ its own settings.
 ### One-command installer (Arch Linux)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/install.sh | bash
 ```
 
-(or `curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/bootstrap.sh | bash`)
+(or `curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/bootstrap.sh | bash`)
 
 The installer fetches/updates the repo in `~/.local/share/calamity-shell`, builds the C++ QML plugin, installs it, deploys the QML shell to `~/.config/quickshell/calamity`, and installs missing Arch dependencies automatically when run via curl. It also replaces any existing Caelestia / fork installation: stops running shell instances, removes conflicting AUR packages, old `~/.config/quickshell/caelestia` / fork configs, old `Caelestia` shell QML modules (keeping `Caelestia/Ipc` from `caelestia-lib`), and migrates old `shell.json` / `shell-tokens.json` to `~/.config/calamity`.
 
 Or clone and run it directly:
 
 ```sh
-git clone https://github.com/zer0static/caelestia-shell.git
-cd caelestia-shell
+git clone https://github.com/zer0static/calamity.git
+cd calamity
 ./install.sh -y
 ```
 
@@ -216,8 +216,8 @@ Dependencies:
 - Optional: `tesseract`, `zbar`, `gh`, `hyprland`, `skwd-paper-v2` (Wallpaper Engine support), `evolution-data-server`, `kdeconnect`, `sshfs`, `adb`, `scrcpy`
 
 ```sh
-git clone https://github.com/zer0static/caelestia-shell.git
-cd caelestia-shell
+git clone https://github.com/zer0static/calamity.git
+cd calamity
 ./install.sh --skip-deps
 ```
 
@@ -245,7 +245,7 @@ Configure in `~/.config/calamity/shell.json` (`~/.config/calamity/shell-tokens.j
 ### Nix
 
 ```sh
-nix run github:zer0static/caelestia-shell#with-cli
+nix run github:zer0static/calamity#with-cli
 ```
 
 Home Manager module: `programs.calamity.enable = true;`.

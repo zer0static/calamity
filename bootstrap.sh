@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Clone/update Calamity Shell and run its installer.
-#   curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/bootstrap.sh | bash
 set -euo pipefail
 
-REPO_URL="${CALAMITY_REPO_URL:-https://github.com/zer0static/caelestia-shell.git}"
+REPO_URL="${CALAMITY_REPO_URL:-https://github.com/zer0static/calamity.git}"
 SRC_DIR="${CALAMITY_SRC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/calamity-shell}"
 
 if ! command -v git >/dev/null 2>&1; then

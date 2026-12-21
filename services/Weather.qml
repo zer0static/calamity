@@ -182,7 +182,7 @@ Singleton {
 
         const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=geocodejson&accept-language=${lang}`;
         const nominatimHeaders = {
-            "User-Agent": `calamity-shell/${CUtils.version} (+https://github.com/zer0static/calamity-shell)`
+            "User-Agent": `calamity-shell/${CUtils.version} (+https://github.com/zer0static/calamity)`
         };
 
         Requests.get(nominatimUrl, text => {

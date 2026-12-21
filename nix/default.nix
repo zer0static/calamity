@@ -140,7 +140,7 @@ in
 
     meta = {
       description = "A fluid, morphing shell for your Linux desktop";
-      homepage = "https://github.com/zer0static/calamity-shell";
+      homepage = "https://github.com/zer0static/calamity";
       license = lib.licenses.gpl3Only;
       mainProgram = "calamity-shell";
     };
