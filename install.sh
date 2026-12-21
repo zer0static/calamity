@@ -290,12 +290,16 @@ if [ "$QML_ONLY" -eq 0 ]; then
 
     if [ "$CLEAN_BUILD" -eq 1 ]; then rm -rf "$BUILD_DIR"; fi
     mkdir -p "$BUILD_DIR"
+    shell_rev="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || printf unknown)"
     info "Configuring Calamity shell plugin..."
     cmake -S "$SCRIPT_DIR" -B "$BUILD_DIR" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DINSTALL_QMLDIR="$QML_ROOT" \
-        -DENABLE_MODULES=plugin
+        -DENABLE_MODULES=plugin \
+        -DVERSION="${CALAMITY_VERSION:-1.0.0}" \
+        -DGIT_REVISION="$shell_rev" \
+        -DDISTRIBUTOR="calamity-installer"
     info "Building..."
     cmake --build "$BUILD_DIR" -j "$(nproc)"
     info "Installing QML plugin to $QML_ROOT (requires privileges)..."
