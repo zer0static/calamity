@@ -2,6 +2,8 @@
 
 #include "appearanceconfig.hpp"
 
+#include <algorithm>
+
 namespace calamity::shell::config {
 
 namespace {
@@ -242,6 +244,8 @@ void FontTokens::bindFont(AppearanceFont* font) {
         connect(font, &AppearanceFont::clockChanged, this, &FontTokens::rebuildClock);
         connect(font, &AppearanceFont::scaleChanged, this, &FontTokens::rebuildScale);
         connect(font, &AppearanceFont::workspacesChanged, this, &FontTokens::workspacesChanged);
+        if (const auto* appearance = qobject_cast<const AppearanceConfig*>(font->parent()))
+            connect(appearance, &AppearanceConfig::scaleChanged, this, &FontTokens::rebuildScale, Qt::UniqueConnection);
     } else {
         rebuildScale();
         m_headline->bind(nullptr);
@@ -257,7 +261,11 @@ void FontTokens::bindFont(AppearanceFont* font) {
 }
 
 void FontTokens::rebuildScale() {
-    const qreal s = m_font ? m_font->scale() : 1;
+    qreal s = m_font ? m_font->scale() : 1;
+    if (m_font) {
+        if (const auto* appearance = qobject_cast<const AppearanceConfig*>(m_font->parent()))
+            s *= std::clamp(appearance->scale(), 0.5, 2.0);
+    }
     m_headline->setScale(s);
     m_title->setScale(s);
     m_body->setScale(s);

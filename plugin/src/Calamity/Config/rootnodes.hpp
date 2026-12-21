@@ -19,6 +19,7 @@
 #include "sessionconfig.hpp"
 #include "sidebarconfig.hpp"
 #include "tokens.hpp"
+#include "scaledtokens.hpp"
 #include "userpaths.hpp"
 #include "utilitiesconfig.hpp"
 
@@ -67,6 +68,11 @@ class TokensRoot : public settings::RootNode {
 
 public:
     explicit TokensRoot(const QString& path, TokensRoot* fallback = nullptr, QObject* parent = nullptr);
+
+    [[nodiscard]] ScaledSizeTokens* scaledSizes();
+
+private:
+    ScaledSizeTokens* m_scaledSizes = nullptr;
 };
 
 namespace detail {

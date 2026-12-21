@@ -111,8 +111,18 @@ PageBase {
             }
         }
 
-        ToggleRow {
+        StepperRow {
             first: true
+            label: Tr.tr("Shell size")
+            subtext: Tr.tr("Scale panels, icons and text up or down (%)")
+            value: Math.round(Config.appearance.scale * 100)
+            from: 50
+            to: 200
+            stepSize: 5
+            onMoved: v => GlobalConfig.appearance.scale = v / 100
+        }
+
+        ToggleRow {
             text: Tr.tr("Display wallpaper")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked

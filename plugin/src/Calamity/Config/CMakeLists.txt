@@ -28,6 +28,8 @@ qml_module(calamity-config
         userpaths.hpp
         utilitiesconfig.hpp
         tokens.hpp
+        scaledtokens.cpp
+        scaledtokens.hpp
     LIBRARIES
         Qt::Quick
         Qt::QuickControls2

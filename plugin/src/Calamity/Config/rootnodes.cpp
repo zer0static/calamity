@@ -78,6 +78,12 @@ void ConfigRoot::bindTokens() {
 TokensRoot::TokensRoot(const QString& path, TokensRoot* fallback, QObject* parent)
     : RootNode(true, path, fallback, parent) {}
 
+ScaledSizeTokens* TokensRoot::scaledSizes() {
+    if (!m_scaledSizes)
+        m_scaledSizes = new ScaledSizeTokens(sizes(), ConfigSingleton::instance()->appearance(), this);
+    return m_scaledSizes;
+}
+
 SETTINGS_SINGLETON_IMPL(ConfigSingleton, ConfigRoot, configDir(), monitorConfigDir(), u"shell.json"_s,
     detail::Handler<detail::ConfigKind::Shell>)
 SETTINGS_SINGLETON_IMPL(TokensSingleton, TokensRoot, configDir(), monitorConfigDir(), u"shell-tokens.json"_s,

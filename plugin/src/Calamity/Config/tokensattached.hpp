@@ -6,6 +6,7 @@
 
 #include "anim.hpp"
 #include "rootnodes.hpp"
+#include "scaledtokens.hpp"
 
 namespace calamity::shell::config {
 
@@ -22,7 +23,7 @@ class Tokens : public QQuickAttachedPropertyPropagator, public QQmlParserStatus 
     Q_PROPERTY(const calamity::shell::config::AppearancePadding* padding READ padding NOTIFY sourceChanged)
     Q_PROPERTY(
         const calamity::shell::config::AppearanceTransparency* transparency READ transparency NOTIFY sourceChanged)
-    Q_PROPERTY(const calamity::shell::config::SizeTokens* sizes READ sizes NOTIFY sourceChanged)
+    Q_PROPERTY(const calamity::shell::config::ScaledSizeTokens* sizes READ sizes NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::FontTokens* font READ font NOTIFY sourceChanged)
     Q_PROPERTY(const calamity::shell::config::AnimTokens* anim READ anim CONSTANT)
 
@@ -37,7 +38,7 @@ public:
     [[nodiscard]] const AppearancePadding* padding() const;
     [[nodiscard]] static const AppearanceTransparency* transparency();
 
-    [[nodiscard]] const SizeTokens* sizes() const;
+    [[nodiscard]] const ScaledSizeTokens* sizes() const;
     [[nodiscard]] const FontTokens* font() const;
     [[nodiscard]] static const AnimTokens* anim();
 

@@ -112,6 +112,30 @@ Scope {
         }
     }
 
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleUp"
+        description: "Increase shell size"
+        onPressed: InternalIpc.call("appearance", "increase", [])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleDown"
+        description: "Decrease shell size"
+        onPressed: InternalIpc.call("appearance", "decrease", [])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "scaleReset"
+        description: "Reset shell size"
+        onPressed: InternalIpc.call("appearance", "reset", [])
+    }
+
     InternalIpc.Handler {
         function toggle(drawer: string): void {
             if (list().split("\n").includes(drawer)) {
@@ -189,6 +213,45 @@ Scope {
         }
 
         target: "wallpaper"
+    }
+
+    InternalIpc.Handler {
+        readonly property real minScale: 0.5
+        readonly property real maxScale: 2.0
+        readonly property real scaleStep: 0.05
+
+        function applyScale(value: real): void {
+            GlobalConfig.appearance.scale = Math.round(CUtils.clamp(value, minScale, maxScale) * 100) / 100;
+        }
+
+        function scale(): string {
+            return String(GlobalConfig.appearance.scale);
+        }
+
+        function setScale(value: string): string {
+            const parsed = parseFloat(value);
+            if (isNaN(parsed))
+                return "Invalid scale";
+            applyScale(parsed);
+            return scale();
+        }
+
+        function increase(): string {
+            applyScale(GlobalConfig.appearance.scale + scaleStep);
+            return scale();
+        }
+
+        function decrease(): string {
+            applyScale(GlobalConfig.appearance.scale - scaleStep);
+            return scale();
+        }
+
+        function reset(): string {
+            applyScale(1);
+            return scale();
+        }
+
+        target: "appearance"
     }
 
     LoggingCategory {

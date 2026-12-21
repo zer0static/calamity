@@ -274,6 +274,7 @@ class AppearanceTransparency : public settings::ObjectNode {
 class AppearanceConfig : public settings::ObjectNode {
     CONFIG_NODE(AppearanceConfig, settings::ObjectNode)
 
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
     CONFIG_PROPERTY(qreal, deformScale, 1)
     CONFIG_SUBOBJECT(AppearanceRounding, rounding)
     CONFIG_SUBOBJECT(AppearanceSpacing, spacing)

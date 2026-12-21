@@ -257,6 +257,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 {
     "enabled": true,
     "appearance": {
+        "scale": 1,
         "deformScale": 1,
         "rounding": {
             "scale": 1
