@@ -1,34 +1,25 @@
-<h1 align=center>Calamity Shell</h1>
+<h1 align="center">Calamity Shell</h1>
 
-<div align=center>
+<p align="center">
+  A feature-rich, morphing Quickshell desktop shell for Hyprland on Linux.<br>
+  Built on <a href="https://github.com/caelestia-dots/shell">Caelestia</a> with a Calamity identity,
+  shell scaling, movable panels, GitHub contributions, an AUR/pacman GUI and blur tuning.
+</p>
 
-A feature-rich fork of [caelestia-dots/shell](https://github.com/caelestia-dots/shell) with a renamed Calamity identity, native shell scaling, movable panels, GitHub contributions, an AUR/pacman package manager and native blur tuning.
+<p align="center">
+  <a href="https://github.com/zer0static/calamity/commits/main"><img src="https://img.shields.io/github/last-commit/zer0static/calamity?style=flat-square&labelColor=101418&color=9ccbfb" alt="Last commit"></a>
+  <a href="https://github.com/zer0static/calamity/stargazers"><img src="https://img.shields.io/github/stars/zer0static/calamity?style=flat-square&labelColor=101418&color=b9c8da" alt="Stars"></a>
+  <a href="https://github.com/zer0static/calamity/blob/main/LICENSE"><img src="https://img.shields.io/github/license/zer0static/calamity?style=flat-square&labelColor=101418&color=d3bfe6" alt="License"></a>
+</p>
 
-https://github.com/user-attachments/assets/83bc3015-1b8b-4b44-988c-f8a59c1dafeb
+---
 
-**[▶ Watch the full showcase](https://cykler.dev/projects/calamity)**
-
-![GitHub last commit](https://img.shields.io/github/last-commit/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
-![GitHub release](https://img.shields.io/github/v/release/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
-![GitHub issues](https://img.shields.io/github/issues/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
-![GitHub repo size](https://img.shields.io/github/repo-size/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
-![GitHub license](https://img.shields.io/github/license/cykler-caelestia/shell?style=flat-square&labelColor=101418&color=9ccbfb)
-[![Discord](https://img.shields.io/discord/1226845772159651880?style=flat-square&labelColor=101418&color=9ccbfb&logo=discord&logoColor=white&label=discord)](https://discord.gg/vYSmgeASsm)
-
-</div>
-
-> [!WARNING]
-> **Optimised for our systems first.** The fork is built and tested around our own setups, but
-> it should work on most other systems. If you run into an error, please open an
-> [issue](https://github.com/cykler-caelestia/shell/issues).
-
-<details open>
-<summary><h2>Showcase</h2></summary>
+## Showcase
 
 <table>
   <tr>
     <td width="25%"><a href="docs/screenshots/desktop-widgets.webp"><img src="docs/screenshots/desktop-widgets.webp" alt="Desktop widgets"></a></td>
-    <td width="25%"><a href="docs/screenshots/media-equalizer.webp"><img src="docs/screenshots/media-equalizer.webp" alt="Music and equalizer"></a></td>
+    <td width="25%"><a href="docs/screenshots/media-equalizer.webp"><img src="docs/screenshots/media-equalizer.webp" alt="Media and equalizer"></a></td>
     <td width="25%"><a href="docs/screenshots/overview.webp"><img src="docs/screenshots/overview.webp" alt="Window overview"></a></td>
     <td width="25%"><a href="docs/screenshots/launcher-ai.webp"><img src="docs/screenshots/launcher-ai.webp" alt="Launcher AI"></a></td>
   </tr>
@@ -40,152 +31,126 @@ https://github.com/user-attachments/assets/83bc3015-1b8b-4b44-988c-f8a59c1dafeb
   </tr>
 </table>
 
-</details>
+---
 
-<details>
-<summary><h2>Features added in this fork</h2></summary>
+## Features
 
-Our own work on top of upstream, plus upstream work we've pulled in and built on. The main features
-are grouped by area below.
+### Calamity additions
 
-### Lock screen & login
+- **Whole-shell scaling** — scale every panel, icon, font, padding and radius together with `appearance.scale`. Adjust it in *Nexus → Wallpaper & style → Shell size*, with `scaleUp` / `scaleDown` / `scaleReset` shortcuts and the `appearance` IPC target.
+- **Free panel placement** — every panel (bar, dashboard, launcher, notifications, OSD, session, sidebar, utilities) supports an anchor and X/Y offsets through its `placement` config and the *Position* controls in each panel's Nexus page. The `panel` IPC target supports `setAnchor`, `move`, `setOffset` and `reset`.
+- **Layout editor** — drag bar, launcher, dashboard, notch, popups and widgets into place from *Nexus → Layout*.
+- **GitHub dashboard tab** — profile summary and contribution heatmap on the dashboard. Set `general.github.username` and an optional token in *Nexus → Services → GitHub*.
+- **AUR/pacman package manager GUI** — search, inspect, install, remove and update official and AUR packages with an integrated console. Open it with the `packages` shortcut, the launcher's *Packages* action, or `packageManager` IPC. Select `yay` or `paru` as the AUR helper in *Nexus → Services → Packages*.
+- **Native blur tuning** — tune Hyprland's native `decoration:blur:size` (strength) and `decoration:blur:passes` from *Nexus → Wallpaper & style → Blur tuning*, or through the `blur` IPC target.
+- **Calamity identity** — renamed binaries, QML modules (`Calamity.*`), config paths and state directories, with an installer that replaces upstream Caelestia and other forks.
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Lock screen editor** | Build your own lock screen: drag, resize and restyle any element, or start from 37 presets | *Nexus → Lock screen* | [▶](https://cykler.dev/calamity/demos/lock-screen) |
-| **SDDM login theme** | A login screen in the shell's colours, with Wi-Fi, battery and a power menu | [plugins](https://github.com/cykler-caelestia/plugins) | [▶](https://cykler.dev/calamity/demos/login-screen) |
-| **Polkit agent** | Password prompts for privileged actions in the shell instead of the GNOME dialog | *Whole session* | [▶](https://cykler.dev/calamity/demos/polkit) |
+### Desktop, widgets & wallpapers
 
-### Desktop & widgets
+- **Desk editor** — zoomed-out desktop editing: drag widgets in, resize from any corner, and open each panel's settings from its page.
+- **Desktop widgets** — 30+ draggable cards in multiple surface styles, including clocks, calendar, weather, media, resources, notes, to-do, countdowns and system metrics.
+- **Desktop lyrics & visualiser** — synced word-by-word lyrics and a spectrum visualiser with styles, colours and response curves.
+- **Dynamic island notch** — clock, media, timers, notifications, dropped files, mic/camera indicators and password prompts in a morphing top pill.
+- **Drop shelf** — drag files in from any window and drop them out anywhere.
+- **Wallpapers** — live/video wallpapers, per-screen wallpapers, slideshow rotation, random/filter controls, custom login frame, and optional Wallpaper Engine (`skwd-paper-v2`) support.
+- **Splash text, snow, festive lights, photos and mini-games** including the dino game in an empty notification dock.
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Desk editor** | Zoomed-out editing of the desktop: drag widgets in, resize them from any corner, and open a panel's settings from its page | Right-click the desktop, or hold a widget | [▶](https://cykler.dev/calamity/demos/desk-editor) |
-| **Desktop widgets** | Over 30 widget cards in four surface styles, arranged by dragging, plus app shortcuts | *Nexus → Panels → Desktop* | [▶](https://cykler.dev/calamity/demos/desktop) |
-| **Desktop lyrics** | Synced lyrics on the wallpaper, the sung word lit and each line scrolling as it plays | *Nexus → Panels → Wallpaper* | [▶](https://cykler.dev/calamity/demos/desktop-lyrics) |
-| **Drop shelf** | A shelf for files: drag them in from any window and back out where you want them | Notch / desktop widgets | [▶](https://cykler.dev/calamity/demos/drop-shelf) |
-| **Live wallpapers** | Video wallpapers with play, pause and speed, a matching login frame, and a pause while nothing can see them | *Nexus → Wallpaper & style* | - |
-| **Per-screen wallpapers** | Give each monitor its own wallpaper, picked from the launcher or the wallpaper page | *Nexus → Wallpaper & style* | - |
-| **Website builds** | A repository's current build and the step it is on, in the notch and as a desktop widget | *Nexus → Services → Website builds* | [▶](https://cykler.dev/calamity/demos/website-builds) |
-| **Calendar events** | Your GNOME Calendar events on the dashboard, desktop widgets and lock screen | *Nexus → Panels → Dashboard* | [▶](https://cykler.dev/calamity/demos/calendar-events) |
-| **Notch** | A dynamic island for the clock, music, timers, notifications, dropped files and password prompts, and for mic or camera use | *Nexus → Panels → Notch* | [▶](https://cykler.dev/calamity/demos/notch) |
-| **Download progress** | Browser and Steam downloads as a filling ring in the bar or notch | Bar / notch | [▶](https://cykler.dev/calamity/demos/download-progress) |
+### Panels, layout & navigation
 
-### Layout & panels
+- **Movable, configurable panels** — bar (left/right/top/bottom with hide-on-desktop middle), launcher, dashboard, OSD, session menu, sidebar, notifications, utilities and popups with per-panel edge/side/position settings.
+- **Window overview** — all workspaces and windows in one grid, with drag-to-rearrange, Super+drag, 4-finger swipe and left-edge reveal.
+- **Workspace window previews** — live hover previews of windows in the taskbar.
+- **Customisable control centre** — choose, order and resize utilities cards; drag hidden quick toggles out of the tray.
+- **Dashboard grid** — editable home page grid of resizable cards, quick toggles, sliders and widgets.
+- **Hot corners** — assign overview, sidebar, screenshot, OCR, Google Lens, colour picker or QR scanner to each screen corner.
+- **Session menu** — choose and reorder lock, logout, shutdown, sleep and reboot actions, plus a fullscreen power hub.
+- **Window switcher & rescue** — Alt+Tab through windows with live previews; bring back windows trapped off-screen.
+- **Floating mode** — toggle per workspace or globally.
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Layout editor** | Drag every part of the shell (bar, launcher, dashboard, notch, popups) into place | *Nexus → Layout* | [▶](https://cykler.dev/calamity/demos/layout) |
-| **Window overview** | Every workspace and window in one grid to jump to, rearrange and drag between; 4-finger swipes open and close it, and it slides in from the left edge | 4-finger swipe / hot corner | [▶](https://cykler.dev/calamity/demos/overview) |
-| **Workspace window previews** | Hover a window's icon in the taskbar for a live preview | Taskbar | [▶](https://cykler.dev/calamity/demos/window-previews) |
-| **Customisable control centre** | Choose, order and resize the utilities cards in a live preview, and drag hidden toggles back out of the tray | *Nexus → Panels → Utilities* | [▶](https://cykler.dev/calamity/demos/control-centre) |
-| **Dashboard grid** | Lay out the dashboard's home page as a grid of resizable cards, quick toggles, sliders and widgets, edited in place, with tiles that reshape to their content | Hold a tile on the dashboard | [▶](https://cykler.dev/calamity/demos/dashboard-layout) |
-| **Hot corners** | Give each screen corner its own action | *Nexus → Panels → Hot corners* | [▶](https://cykler.dev/calamity/demos/hot-corners) |
+### Lock screen, login & security
 
-### Screenshots
+- **Lock screen editor** — drag, resize and restyle lock screen elements, with ready-made presets.
+- **SDDM login theme** — wallpaper/palette-matched login screen with Wi-Fi, battery and power controls.
+- **Polkit agent** — authentication prompts rendered by the shell.
+- **PAM authentication** — face unlock (`howdy` / `fprint` / `visage`) and password support.
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Image editor** | Replaces `swappy`: draw, add text, shapes and arrows, blur, crop, and paste and cut out images | After a screenshot | [▶](https://cykler.dev/calamity/demos/image-editor) |
-| **Screenshot preview** | Captures go to the clipboard with a thumbnail you can click to edit or save | After a screenshot | [▶](https://cykler.dev/calamity/demos/screenshot) |
-| **OCR & Google Lens** | Copy the text from a screen region, or look it up in Google Lens | Launcher `>ocr` / `>lens` | [▶](https://cykler.dev/calamity/demos/launcher-ocr-lens) |
-| **QR & barcode scanner** | Copy or open the QR code or barcode in a screen region | Launcher `>qrscan`, right-click menu, hot corner, `Super + Shift + Q` (a plugin) | - |
-| **Webcam mirror** | A live picture from the camera in a small floating window | Launcher `>webcam`, right-click menu, utilities button (a plugin) | - |
+### Screenshots & capture
+
+- **Native image editor** — replaces `swappy`: draw, text, shapes, arrows, blur, crop, copy/paste and cut-outs.
+- **Screenshot preview** — captures go to the clipboard with an editable thumbnail.
+- **OCR & Google Lens** — copy text from a screen region or search it with Lens.
+- **QR & barcode scanner** — read codes and copy/open their result.
+- **Screen recording** — multiple clip sizes, recording indicator and recording list/shelf.
+- **Webcam mirror** — floating camera preview.
 
 ### Audio & media
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Music player & library** | Play your local music in the shell, with a queue and library browser | *Notif popout → Library* | [▶](https://cykler.dev/calamity/demos/media-player) |
-| **Per-app volume** | Set each app's volume on its own | *Dashboard → Media*, *Nexus → Audio* | [▶](https://cykler.dev/calamity/demos/per-app-volume) |
-| **Play on several devices** | Play through several outputs at once, like speakers and a headset | *Nexus → Audio*, bar audio popout | [▶](https://cykler.dev/calamity/demos/multiple-outputs) |
-| **System-wide equalizer** | A ten-band equalizer with presets for everything you hear | *Nexus → Plugins* | [▶](https://cykler.dev/calamity/demos/equalizer) |
-| **Desktop visualiser** | A spectrum along the bottom or top of the screen, with styles, colours and response curves | *Nexus → Panels → Wallpaper* | [▶](https://cykler.dev/calamity/demos/floor-visualiser) |
-
-### Notifications
-
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Notification silencing** | Allow, silence or discard each app's notifications, plus do-not-disturb | *Nexus → Services → Notifications* | [▶](https://cykler.dev/calamity/demos/notification-silencing) |
-| **Notification dock improvements** | Chat apps keep every message, each with its own picture | *Sidebar* | [▶](https://cykler.dev/calamity/demos/notifications) |
+- **Music player & library** — local music queue/library plus MPRIS controls.
+- **Per-app volume** — individual application stream volumes.
+- **Multi-device output** — play on several output devices simultaneously.
+- **10-band system equalizer** — presets and system-wide EQ.
+- **Media visualiser** — live audio bars in the bar, dashboard and lock screen.
 
 ### Productivity
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **To-do list** | Several lists with deadlines, reminders, notes and subtasks, renamed and reordered as you like | *Notif popout → To-do* | [▶](https://cykler.dev/calamity/demos/launcher-todo) |
-| **Notepad** | Plain-text notes in a folder of your choice, saved as you type | *Notif popout → Notepad* | [▶](https://cykler.dev/calamity/demos/notepad) |
-| **AI search & chat** | Ask from the launcher or chat in the sidebar, with Gemini, OpenAI, Anthropic, Ollama and more | *Nexus → Plugins*, then launcher `>ai` and *Sidebar* | [▶](https://cykler.dev/calamity/demos/launcher-ai) |
-| **Timers, stopwatch & alarms** | A countdown, a stopwatch with laps and alarms that ring with the panel shut | *Utilities → Timer* | [▶](https://cykler.dev/calamity/demos/timer) |
-| **SSH hosts** | Connect to a host from your `~/.ssh/config` | Launcher `>ssh` | [▶](https://cykler.dev/calamity/demos/launcher-ssh) |
-| **Clipboard history** | Search recent copies and paste one into the window you came from | Launcher `>clip` (off by default) | [▶](https://cykler.dev/calamity/demos/clipboard-history) |
+- **To-do lists** — multiple lists with deadlines, reminders, notes, subtasks, reordering and completion history.
+- **Notepad & notes** — plain-text and Markdown notes with a configurable folder.
+- **AI search & chat** — launcher `>ai` and sidebar chat with Ollama, Gemini, OpenAI, Anthropic, OpenRouter and compatible providers.
+- **Timers, stopwatch & alarms** — countdowns, laps and alarms that ring with the panel closed; focus/pomodoro timer with study ledger.
+- **SSH hosts** — connect from `~/.ssh/config` with `>ssh`.
+- **Clipboard history** — search, preview image thumbnails and paste back into the previous window with `>clip`.
+- **Emoji picker** — launcher emoji search and picker.
+- **Calculator, wallpaper, scheme and power actions** built into the launcher.
 
-### Devices & connectivity
+### Connectivity, devices & system
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Wi-Fi & Bluetooth device map** | Nearby networks and devices as a solar system; click one to connect or pair | *Nexus → Network / Connected devices* | [▶](https://cykler.dev/calamity/demos/nearby-map) |
-| **Phone integration** | Send files, browse storage and mirror the screen of an Android phone over KDE Connect | *Nexus → Plugins*, then *Utilities card* | [▶](https://cykler.dev/calamity/demos/phone-integration) |
-| **Displays page** | Arrange monitors and set resolution, refresh rate and scale, with automatic revert | *Nexus → Displays* | [▶](https://cykler.dev/calamity/demos/displays) |
-| **Battery & power management** | Automatic power saving per plug state and power profile, with battery thresholds, a charge history, idle timeouts on a timeline and a charge limit where the laptop's firmware allows one | *Nexus → Power & battery* | [▶](https://cykler.dev/calamity/demos/battery) |
-| **Input settings** | Mouse and touchpad speed, scrolling and acceleration | *Nexus → Input* | [▶](https://cykler.dev/calamity/demos/input) |
-
-### Settings & system
-
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **Updates page** | Update the shell and your system packages on pacman or dnf, with Snapper restore points | *Nexus → Updates* | [▶](https://cykler.dev/calamity/demos/updates) |
-| **Screen time** | App and site usage by hour, day and week, and what each app costs the battery, on a page of its own | *Nexus → Screen time* (a plugin) | - |
-| **Graphical installer** | Install the shell, its add-ons, the login theme and a few everyday apps from a window | `./install.sh --gui` in [dotfiles](https://github.com/cykler-caelestia/dotfiles) | [▶](https://cykler.dev/calamity/demos/installer) |
-| **Keybinds page** | Every keybind, grouped and searchable, and editable in place | *Nexus → Keybinds* | [▶](https://cykler.dev/calamity/demos/keybinds) |
-| **Shell assets page** | Change the logo, gifs, placeholder images and profile picture | *Nexus → Shell assets* | [▶](https://cykler.dev/calamity/demos/shell-assets) |
-| **Dashboard performance** | One combined resource graph, plus a sortable process list | *Dashboard → Performance* | [▶](https://cykler.dev/calamity/demos/dashboard) [▶](https://cykler.dev/calamity/demos/process-list) |
+- **Wi-Fi & Bluetooth device map** — nearby networks/devices as an interactive map; connect or pair directly.
+- **Phone integration** — send files, browse storage and mirror Android screens over KDE Connect.
+- **Displays page** — arrange monitors and change resolution, refresh rate and scale with automatic revert.
+- **Battery & power management** — power-saving profiles per plug state, charge thresholds/history, lid and idle settings, and firmware charge limits where supported.
+- **Input settings** — pointer/touchpad speed, scrolling and acceleration.
+- **Screen time** — app and site usage by hour/day/week plus per-app battery cost.
+- **Updates page** — update the shell and system packages on pacman or dnf with Snapper restore points.
+- **Keybinds page & shell assets** — browse/edit keybinds and change logo, GIFs, placeholders and profile picture.
+- **Settings search** — search individual options across Nexus.
+- **Performance dashboard** — combined resource graph and sortable process list.
+- **Notification silencing & history** — allow/silence/discard per-app rules, chat history grouping and do-not-disturb.
 
 ### Plugins
 
-Every plugin ships with the shell and is switched on and off in *Nexus → Plugins*, where each one also has
-its own settings.
+Plugins ship with the shell and are toggled in *Nexus → Plugins*, each with its own settings:
 
-| Feature | What it does | Where | Demo |
-|---|---|---|---|
-| **GPU mode switching** | Integrated, hybrid and dedicated graphics through `supergfxctl` | Launcher `>gpu` | [▶](https://cykler.dev/calamity/demos/launcher-gpu) |
-| **Shell priority fix** | A scheduling rule that stops ananicy treating the shell as a background daemon | Whole session | [▶](https://cykler.dev/calamity/demos/shell-priority-fix) |
-| **Let it snow** | Snowfall over the wallpaper that settles on the widgets and piles up along the bottom, with wind, speed and amount to pick from | Desktop | - |
-| **Christmas lights** | A string of lights along the top of the screen and around the settings window, twinkling, chasing or steady | Screen and *Nexus* | [▶](https://cykler.dev/calamity/demos/christmas-lights) |
-| **Drag select** | A selection box you can draw across the bare wallpaper, for fun | Desktop | [▶](https://cykler.dev/calamity/demos/drag-select) |
-| **QR & barcode scanner** | Reads a QR code or barcode out of a screen region, copying it or opening it, from the launcher, the right-click menu, a hot corner or `Super + Shift + Q` | Launcher, desktop menu, hot corners and keybind | - |
+- GPU mode switching (`supergfxctl`)
+- Shell scheduling/priority rules
+- Snowfall and Christmas lights
+- Drag-select overlay
+- QR/barcode scanner
+- Webcam mirror
+- Screen time
+- Desktop portals via Wormhole (`xdg-desktop-portal` Material 3 dialogs)
+- TV/streaming, weather map, night light (`hyprsunset`), game mode and more
 
-### Smaller additions
+### Smaller niceties
 
-- **Splash text**: rotating lines along the bottom of the screen, with your own list and timing (*Nexus → Shell assets*)
-- **Keep awake**: off, prevent sleep, or also prevent lock, from the utilities card ([▶](https://cykler.dev/calamity/demos/idle))
-- **Popups and toasts in any corner** (*Nexus → Layout*, [▶](https://cykler.dev/calamity/demos/toast-corners))
-- **Toggleable sidebar tabs** (*Nexus → Sidebar*, [▶](https://cykler.dev/calamity/demos/sidebar-tabs))
-- **Colours**: schemes, colours taken from the playing album art, a light or dark mode pinned to each wallpaper, and wallpaper rotation (*Nexus → Wallpaper & style*, [▶](https://cykler.dev/calamity/demos/settings-app), [▶](https://cykler.dev/calamity/demos/wallpaper-cycling))
-- **Weather location picker**: search for a place or drop a pin ([▶](https://cykler.dev/calamity/demos/weather-location))
-- **Special workspaces switch**: closes them and moves their windows over ([▶](https://cykler.dev/calamity/demos/special-workspaces))
-- **Session menu customisation**: pick and order the actions (*Nexus → Panels → Session menu*, [▶](https://cykler.dev/calamity/demos/session-menu))
-- **Settings search**: finds individual options, not just pages
-- **Window rounding, window opacity and animation speed** (*Nexus → Wallpaper & style*)
-- **Game mode**: one toggle that turns off animations, blur, gaps and mouse acceleration, and pauses the shell's effects, visualisers, live wallpaper and frequent polling
-- **Bluetooth battery** in the bar's popout and as a widget
-- **Desktop portals (Wormhole)**: Material 3 portal dialogs for files, screen sharing, app choice and permissions, enabled from *Nexus → Plugins* (needs git, CMake, Qt 6, PipeWire and Wayland development packages)
-- **Sidebar options**: full height, reveal on hover, swipe back through tabs and close when the pointer leaves
-- **Screen recording** in three clip sizes, and a **VPN toggle** in the utilities card
-- **Dark mode and night light** toggles in the utilities card
-- **Window switcher**: Alt+Tab through every window with a live picture of each, outlined where the pick will go
-- **Window rescue**: windows that end up entirely off-screen are brought back
-- **Floating mode**: per workspace or for all of them at once
-- **Photos widget**: rotate a photo or pin one as the card
-- **Dino game** in the empty notification dock
-- `>b` opens a new browser tab; sound effects are available but off by default
+- Keep-awake modes (off / prevent sleep / also prevent lock)
+- Popups and toasts in any corner
+- Toggleable sidebar tabs, full-height sidebar, swipe-back and close-on-leave
+- Weather location search and map picker
+- Special-workspace switcher and window rules
+- Scheme generation from wallpaper or album art, per-wallpaper light/dark modes
+- Window rounding, opacity and animation speed controls
+- Game mode: disables animations, blur, gaps, shadows and mouse acceleration; pauses visualisers/live wallpapers/polling
+- Bluetooth battery in bar popout and widgets
+- Dark mode and night-light quick toggles
+- VPN quick toggle
+- Sound effects (off by default)
+- `>b <query>` opens a browser search
 
-</details>
+---
 
-<details open>
-<summary><h2>Installation</h2></summary>
+## Installation
 
-**Supported systems:** Arch Linux and derivatives, Fedora (for the shell itself), Hyprland on Wayland. Nix is supported via the flake below.
+**Supported systems:** Arch Linux and derivatives, Fedora (shell), Hyprland on Wayland. Nix is supported via the flake.
 
 ### One-command installer (Arch Linux)
 
@@ -193,9 +158,22 @@ its own settings.
 curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/install.sh | bash
 ```
 
-(or `curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/bootstrap.sh | bash`)
+Or via the bootstrap wrapper:
 
-The installer fetches/updates the repo in `~/.local/share/calamity-shell`, builds the C++ QML plugin, installs it, deploys the QML shell to `~/.config/quickshell/calamity`, and installs missing Arch dependencies automatically when run via curl. It also replaces any existing Caelestia / fork installation: stops running shell instances, removes conflicting AUR packages, old `~/.config/quickshell/caelestia` / fork configs, old `Caelestia` shell QML modules (keeping `Caelestia/Ipc` from `caelestia-lib`), and migrates old `shell.json` / `shell-tokens.json` to `~/.config/calamity`.
+```sh
+curl -fsSL https://raw.githubusercontent.com/zer0static/calamity/main/bootstrap.sh | bash
+```
+
+The installer:
+
+- fetches/updates the repo in `~/.local/share/calamity-shell`
+- installs missing Arch dependencies and AUR packages automatically when run via curl
+- stops running Caelestia/fork shell instances
+- removes conflicting shell packages (`caelestia-shell`, `calamity-shell`, and fork variants)
+- removes old user configs (`~/.config/quickshell/caelestia`, fork configs and old system configs)
+- removes old `Caelestia` shell QML modules while preserving `Caelestia/Ipc` from `caelestia-lib`
+- migrates old `~/.config/caelestia/shell.json`, `shell-tokens.json` and `monitors/` to `~/.config/calamity/`
+- builds/installs the Calamity QML plugin and deploys QML to `~/.config/quickshell/calamity`
 
 Or clone and run it directly:
 
@@ -205,42 +183,42 @@ cd calamity
 ./install.sh -y
 ```
 
-Useful installer flags: `--qml-only` (QML-only redeploy), `--skip-deps`, `--clean`, `--uninstall`, `--help`.
+Installer flags: `--qml-only`, `--skip-deps`, `--clean`, `--uninstall`, `--help`.
 
 ### Manual installation
 
 Dependencies:
 
-- Build: `git cmake ninja pkgconf gcc`, Qt 6.10 (`qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-svg qt6-imageformats qt6-wayland`), [`quickshell-git`](https://git.outfoxxed.me/outfoxxed/quickshell), `caelestia-lib` ([source](https://github.com/caelestia-dots/lib) or AUR), [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes), `libqalculate`, `pipewire`, `aubio`, `taglib`, `libcava`, `lm_sensors`
-- Runtime: `fish bash python python-pyte wl-clipboard brightnessctl ddcutil networkmanager power-profiles-daemon hyprpicker hyprsunset wl-clipboard`, plus the fonts `ttf-material-symbols-variable`, `ttf-rubik-vf`, `ttf-cascadia-code-nerd`
-- Optional: `tesseract`, `zbar`, `gh`, `hyprland`, `skwd-paper-v2` (Wallpaper Engine support), `evolution-data-server`, `kdeconnect`, `sshfs`, `adb`, `scrcpy`
+- **Build:** `git cmake ninja pkgconf gcc`, Qt 6.10 (`qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-svg qt6-imageformats qt6-wayland`), [`quickshell-git`](https://git.outfoxxed.me/outfoxxed/quickshell), `caelestia-lib` ([source](https://github.com/caelestia-dots/lib) or AUR), [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes), `libqalculate`, `pipewire`, `aubio`, `taglib`, `libcava`, `lm_sensors`
+- **Runtime:** `fish bash python python-pyte wl-clipboard brightnessctl ddcutil networkmanager power-profiles-daemon hyprpicker hyprsunset`, plus fonts `ttf-material-symbols-variable`, `ttf-rubik-vf`, `ttf-cascadia-code-nerd`
+- **Optional:** `yay` or `paru` (AUR packages), `polkit`, `tesseract`, `zbar`, `gh`, `hyprland`, `skwd-paper-v2` (Wallpaper Engine), `evolution-data-server`, `kdeconnect`, `sshfs`, `adb`, `scrcpy`, `hyprshutdown`
+
+Build the plugin and deploy QML manually:
 
 ```sh
-git clone https://github.com/zer0static/calamity.git
-cd calamity
-./install.sh --skip-deps
-```
-
-Or build manually with CMake, installing the plugin system-wide and deploying the QML shell to your user config:
-
-```sh
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_QMLDIR=/usr/lib/qt6/qml -DENABLE_MODULES=plugin
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=/usr \
+  -DINSTALL_QMLDIR=/usr/lib/qt6/qml \
+  -DENABLE_MODULES=plugin
 cmake --build build
 sudo cmake --install build
 
 mkdir -p ~/.config/quickshell/calamity
-cp -a assets components daemons modules services utils scripts sddm shell.qml LICENSE ~/.config/quickshell/calamity/
+cp -a assets components daemons modules services utils scripts sddm shell.qml LICENSE \
+  ~/.config/quickshell/calamity/
 ```
 
-Start the shell with:
+Start the shell:
 
 ```sh
 qs -c calamity -d
 ```
 
-To reload: `qs -c calamity kill && qs -c calamity -d`.
+Reload:
 
-Configure in `~/.config/calamity/shell.json` (`~/.config/calamity/shell-tokens.json` for tokens).
+```sh
+qs -c calamity kill && qs -c calamity -d
+```
 
 ### Nix
 
@@ -248,40 +226,125 @@ Configure in `~/.config/calamity/shell.json` (`~/.config/calamity/shell-tokens.j
 nix run github:zer0static/calamity#with-cli
 ```
 
-Home Manager module: `programs.calamity.enable = true;`.
+Home Manager module:
+
+```nix
+programs.calamity.enable = true;
+```
 
 ### Updating
 
-Pull the repo and re-run `./install.sh` (or `./bootstrap.sh`). With Nix, update the flake input and rebuild.
+Re-run the installer (`curl ... | bash`, `./install.sh`, or `./bootstrap.sh`). With Nix, update the flake input and rebuild.
 
-</details>
+---
+
+## Usage
+
+### Autostart and global shortcuts
+
+Add autostart and global shortcuts to your Hyprland Lua config:
+
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -c calamity -d")
+end)
+
+hl.bind("SUPER + Space", hl.dsp.global("calamity:launcher"))
+hl.bind("SUPER + D", hl.dsp.global("calamity:dashboard"))
+hl.bind("SUPER + S", hl.dsp.global("calamity:nexus"))
+hl.bind("SUPER + N", hl.dsp.global("calamity:sidebar"))
+hl.bind("SUPER + M", hl.dsp.global("calamity:utilities"))
+hl.bind("SUPER + L", hl.dsp.global("calamity:lock"))
+hl.bind("SUPER + V", hl.dsp.global("calamity:clipboard"))
+hl.bind("SUPER + E", hl.dsp.global("calamity:emoji"))
+hl.bind("SUPER + A", hl.dsp.global("calamity:packages"))
+hl.bind("SUPER + P", hl.dsp.global("calamity:scaleUp"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.global("calamity:scaleDown"))
+hl.bind("SUPER + F", hl.dsp.global("calamity:overview"))
+```
+
+Custom shortcut names exposed by the shell include:
+
+`packages`, `scaleUp`, `scaleDown`, `scaleReset`, `nexus`, `dashboard`, `session`, `launcher`, `sidebar`, `utilities`, `overview`, `overviewOpen`, `overviewClose`, `clipboard`, `emoji`, `ocr`, `qrscan`, `todoPopout`, `notepadPopout`, `notifPopoutOpen`, `notifPopoutClose`, `gameMode`, `idleInhibitor`, `brightnessUp`, `brightnessDown`, `volumeUp`, `volumeDown`, `mute`, `mediaToggle`, `mediaNext`, `mediaPrev`, `wallpaper`, and more.
+
+### Configuration
+
+Global shell config lives in `~/.config/calamity/shell.json` and token overrides in `~/.config/calamity/shell-tokens.json`. Per-monitor overrides live in `~/.config/calamity/monitors/<monitor>/shell.json` and `shell-tokens.json`.
+
+Useful keys for Calamity features:
+
+```json
+{
+    "appearance": {
+        "scale": 1.0,
+        "blur": {
+            "strength": 8,
+            "passes": 1
+        }
+    },
+    "dashboard": {
+        "showGithub": true,
+        "placement": {
+            "anchor": "auto",
+            "offsetX": 0,
+            "offsetY": 0
+        }
+    },
+    "general": {
+        "aurHelper": "yay",
+        "github": {
+            "username": "",
+            "token": ""
+        }
+    }
+}
+```
+
+Panel `placement` objects (`bar`, `dashboard`, `launcher`, `notifs`, `osd`, `session`, `sidebar`, `utilities`) accept:
+
+- `anchor`: `auto`, `top-start`, `top-center`, `top-end`, `middle-start`, `middle-center`, `middle-end`, `bottom-start`, `bottom-center`, `bottom-end`
+- `offsetX` / `offsetY`: integer pixel offsets
+
+### IPC
+
+The shell exposes IPC targets for scripting:
+
+```sh
+qs -c calamity ipc call appearance increase
+qs -c calamity ipc call appearance setScale 1.1
+qs -c calamity ipc call appearance reset
+
+qs -c calamity ipc call blur strength
+qs -c calamity ipc call blur setStrength 12
+qs -c calamity ipc call blur setPasses 2
+
+qs -c calamity ipc call panel move dashboard 20 10
+qs -c calamity ipc call panel setAnchor sidebar middle-end
+qs -c calamity ipc call panel reset osd
+
+qs -c calamity ipc call packageManager open
+qs -c calamity ipc call packageManager toggle
+qs -c calamity ipc call drawers toggle launcher
+```
+
+### Wallpapers and profile picture
+
+- Profile picture for the dashboard is read from `~/.face` (set it by clicking the avatar or symlinking an image).
+- Wallpapers are read from `~/Pictures/Wallpapers` by default; change `paths.wallpapersDir` in `~/.config/caelestia/config.json` (the Caelestia library config path) if needed.
+- Set wallpapers from the launcher with `>wallpaper` or from *Nexus → Wallpaper & style*.
+
+---
 
 ## Credits
 
-This fork is only worth anything because of the people below.
-
-- **[Calamity](https://github.com/caelestia-dots/shell)** - the shell itself, by
-  [@soramanew](https://github.com/soramanew) and the upstream contributors. Everything here is their
-  work with our additions on top.
-- **[imnuclr](https://github.com/imnuclr)** - being the co-developer of this project and helping lots especially with the visuals and UI.
-- **Battery power management** - based on [PR #1](https://github.com/cykler-caelestia/shell/pull/1) by [@PixelKhaos](https://github.com/PixelKhaos).
-- **Displays page** - based on [PR #1629](https://github.com/caelestia-dots/shell/pull/1629) by
-  [@devalentineomonya](https://github.com/devalentineomonya).
-- **KDE-Connect card** - based on [PR #4](https://github.com/cykler-caelestia/shell/pull/4) by
-  [@Mestane](https://github.com/Mestane).
-- **Clipboard history** - from [PR #55](https://github.com/cykler-caelestia/shell/pull/55) by
-  [@obedjoshua](https://github.com/obedjoshua).
-- **workspace preview** and **proccess list** - based on [calamity](https://github.com/luca-saggese/calamity) by [@luca-saggese](https://github.com/luca-saggese)
-- **Widgets Inspiration** - based on [lucid](https://github.com/Sn3akyy1/lucid) by [@Sn3akyy1](https://github.com/Sn3akyy1)
-- **[Wormhole](https://github.com/AstraSuite/Wormhole)** - Material 3 `xdg-desktop-portal` backend by
-  [@dim-ghub](https://github.com/dim-ghub) and the AstraSuite contributors.
-
-And special thanks again to [@Sn3akyy1](https://github.com/Sn3akyy1) for helping out with visual elements and offering feedback on the project.
+- **[Caelestia](https://github.com/caelestia-dots/shell)** by [@soramanew](https://github.com/soramanew) and contributors — the original shell foundation.
+- **[Quickshell](https://quickshell.outfoxxed.me)** by [@outfoxxed](https://github.com/outfoxxed) — the QML shell toolkit.
+- **[caelestia-dots/lib](https://github.com/caelestia-dots/lib)** and **[caelestia-dots/cli](https://github.com/caelestia-dots/cli)** — shared C++ library and CLI.
+- **[M3Shapes](https://github.com/soramanew/m3shapes)** — Material 3 shape rendering.
+- **Material Symbols**, **Rubik**, **Google Sans Flex**, **Cascadia Code Nerd Font** — fonts and icons.
+- **[Hyprland](https://hypr.land)** — Wayland compositor.
+- **Tabler Icons** (MIT) and **Simple Icons** (CC0) for additional icons.
 
 ## License
 
-GPL-3.0, inherited from [upstream](https://github.com/caelestia-dots/shell).
-
-## Star history
-
-[![Star History Chart](https://api.star-history.com/svg?repos=cykler-caelestia/shell&type=Date)](https://star-history.com/#cykler-caelestia/shell&Date)
+GPL-3.0, inherited from [Caelestia](https://github.com/caelestia-dots/shell).
