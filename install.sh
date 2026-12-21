@@ -234,6 +234,90 @@ if [ "$QML_ONLY" -eq 0 ]; then
     "$SUDO" cmake --install "$BUILD_DIR"
 fi
 
+configure_default_and_autostart() {
+    local qsdir="$CONFIG_HOME/quickshell"
+    local hypr_dir="$CONFIG_HOME/hypr"
+    local lua="$hypr_dir/hyprland.lua"
+    local conf="$hypr_dir/hyprland.conf"
+
+    # Make old config names resolve to Calamity so existing CLIs and autostart entries
+    # targeting upstream Caelestia or other forks launch Calamity by default.
+    if [ -d "$qsdir" ]; then
+        for name in caelestia cykler-caelestia vacuited midnight-shell vacuited-shell; do
+            if [ "$qsdir/$name" != "$QS_DEST" ]; then
+                rm -rf "$qsdir/$name"
+                ln -s calamity "$qsdir/$name" 2>/dev/null || true
+            fi
+        done
+    fi
+
+    # Provide a system-wide launcher for the default Calamity shell.
+    if [ -d /usr/local/bin ] || "$SUDO" mkdir -p /usr/local/bin 2>/dev/null; then
+        printf '#!/bin/sh\nexec qs -c calamity "$@"\n' | "$SUDO" tee /usr/local/bin/calamity-shell >/dev/null
+        "$SUDO" chmod 755 /usr/local/bin/calamity-shell
+    fi
+
+    mkdir -p "$hypr_dir"
+
+    patch_hypr_file() {
+        python3 - "$1" "$2" <<'PYPATCH'
+import re, sys
+path, kind = sys.argv[1], sys.argv[2]
+try:
+    s = open(path).read()
+except OSError:
+    s = ""
+
+if kind == "lua":
+    s = re.sub(r'\n?-- >>> calamity shell autostart >>>.*?-- <<< calamity shell autostart <<<\n?', '\n', s, flags=re.S)
+    s = re.sub(r'caelestia\s+shell\s+(?:start\s+)?-d', 'qs -c calamity -d', s)
+    s = re.sub(r'calamity\s+shell\s+(?:start\s+)?-d', 'qs -c calamity -d', s)
+    for old in ("qs -c caelestia", "qs -c cykler-caelestia", "qs -c vacuited", "qs -c midnight-shell", "qs -c vacuited-shell"):
+        s = s.replace(old, "qs -c calamity")
+    if "qs -c calamity -d" not in s:
+        block = ('\n-- >>> calamity shell autostart >>>\n'
+                 'hl.on("hyprland.start", function()\n'
+                 '    hl.exec_cmd("qs -c calamity -d")\n'
+                 'end)\n'
+                 '-- <<< calamity shell autostart <<<\n')
+        s = s.rstrip() + block
+else:
+    s = re.sub(r'\n?# >>> calamity shell autostart >>>.*?# <<< calamity shell autostart <<<\n?', '\n', s, flags=re.S)
+    s = re.sub(r'caelestia\s+shell\s+(?:start\s+)?-d', 'qs -c calamity -d', s)
+    s = re.sub(r'calamity\s+shell\s+(?:start\s+)?-d', 'qs -c calamity -d', s)
+    for old in ("qs -c caelestia", "qs -c cykler-caelestia", "qs -c vacuited", "qs -c midnight-shell", "qs -c vacuited-shell"):
+        s = s.replace(old, "qs -c calamity")
+    if "qs -c calamity -d" not in s:
+        block = ('\n# >>> calamity shell autostart >>>\n'
+                 'exec-once = qs -c calamity -d\n'
+                 '# <<< calamity shell autostart <<<\n')
+        s = s.rstrip() + block
+open(path, "w").write(s)
+PYPATCH
+    }
+
+    if [ -f "$lua" ]; then
+        patch_hypr_file "$lua" lua
+    elif [ -f "$conf" ]; then
+        patch_hypr_file "$conf" conf
+    else
+        patch_hypr_file "$conf" conf
+    fi
+
+    # Also update old autostart lines in split Hyprland configs if present.
+    while IFS= read -r -d '' f; do
+        if [ "$f" = "$lua" ] || [ "$f" = "$conf" ]; then continue; fi
+        if grep -qE 'caelestia[[:space:]]+shell|qs[[:space:]]+-c[[:space:]]+(caelestia|cykler-caelestia|vacuited|midnight-shell)' "$f" 2>/dev/null; then
+            case "$f" in
+                *.lua) patch_hypr_file "$f" lua ;;
+                *) patch_hypr_file "$f" conf ;;
+            esac
+        fi
+    done < <(find "$hypr_dir" -type f \( -name '*.lua' -o -name '*.conf' \) -print0 2>/dev/null)
+
+    info "Configured Hyprland autostart: qs -c calamity -d"
+}
+
 if [ -e "$QS_DEST" ] && [ "$(readlink -f "$QS_DEST" 2>/dev/null || true)" = "$SCRIPT_DIR" ]; then
     info "$QS_DEST already points at this checkout; skipping copy."
 else
@@ -253,6 +337,8 @@ else
     [ -n "$backup" ] && info "Previous shell config backed up to $backup"
 fi
 
+configure_default_and_autostart
+
 log "Calamity Shell installed."
 cat <<EOF
 
@@ -262,7 +348,8 @@ Start the shell:
 Reload it:
     qs -c calamity kill && qs -c calamity -d
 
-Add autostart to your Hyprland Lua config:
+Calamity is now the default Quickshell config and Hyprland autostart entry.
+If your Hyprland config is generated elsewhere, make sure it includes:
     hl.on("hyprland.start", function()
         hl.exec_cmd("qs -c calamity -d")
     end)
