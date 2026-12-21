@@ -130,8 +130,8 @@ in
         --set CALAMITY_XKB_RULES_PATH ${xkeyboard-config}/share/xkeyboard-config-2/rules/base.lst \
         --add-flags "-p $out/share/calamity-shell"
 
-      mkdir -p $out/share/calamity
-      ln -s ${plugin}/share/calamity/components $out/share/calamity/components
+      mkdir -p $out/share/caelestia
+      ln -s ${plugin}/share/caelestia/components $out/share/caelestia/components
     '';
 
     passthru = {
