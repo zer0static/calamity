@@ -7,7 +7,7 @@
 namespace calamity::shell::multimedia {
 
 bool MediaUtils::isSupported(const QString& path) {
-    return media::isSupported(path);
+    return caelestia::media::isSupported(path);
 }
 
 bool MediaUtils::isImage(const QString& path) {

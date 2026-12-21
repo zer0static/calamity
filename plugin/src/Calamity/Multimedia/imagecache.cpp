@@ -70,7 +70,7 @@ QFuture<bool> ImageCache::store(
 QFuture<bool> ImageCache::storeVideo(
     const QString& key, const QString& path, const QSize& bucket, Qt::AspectRatioMode mode) {
     return FileCache::store(key, [path, bucket, mode] {
-        return encode(ktx::fitted(media::videoFrame(path, bucket, mode), bucket, mode));
+        return encode(ktx::fitted(caelestia::media::videoFrame(path, bucket, mode), bucket, mode));
     });
 }
 

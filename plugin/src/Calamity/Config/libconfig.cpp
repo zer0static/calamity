@@ -18,7 +18,7 @@ template <typename T> bool assign(T& member, const T& value) {
 
 LibConfig::LibConfig(QObject* parent)
     : QObject(parent) {
-    connect(&caelestia::config::Config::instance().watch(), &utils::FileWatcher::changed, this, &LibConfig::update);
+    connect(&caelestia::config::Config::instance().watch(), &caelestia::utils::FileWatcher::changed, this, &LibConfig::update);
     update();
 }
 

@@ -39,13 +39,13 @@ signals:
 
 private:
     QString m_source;
-    media::Analysis m_analysis;
+    caelestia::media::Analysis m_analysis;
     bool m_complete = false;
 
     void resolve();
     void analyse(const QString& path);
     void analyseProvider(const QUrl& url);
-    void apply(QFuture<media::Analysis> future);
+    void apply(QFuture<caelestia::media::Analysis> future);
 };
 
 } // namespace calamity::shell::multimedia

@@ -19,7 +19,7 @@ QString wallpaperDir() {
 
 Wallpapers::Wallpapers(QObject* parent)
     : QObject(parent)
-    , m_watcher(wallpaper::statePath())
+    , m_watcher(caelestia::wallpaper::statePath())
     , m_model(new models::FileSystemModel(this)) {
     m_model->setRecursive(true);
     m_model->setFilter(models::FileSystemModel::Filter::Images | models::FileSystemModel::Filter::Videos);
@@ -28,7 +28,7 @@ Wallpapers::Wallpapers(QObject* parent)
         m_model->setPath(wallpaperDir());
     });
 
-    connect(&m_watcher, &utils::FileWatcher::changed, this, &Wallpapers::loadState);
+    connect(&m_watcher, &caelestia::utils::FileWatcher::changed, this, &Wallpapers::loadState);
 
     loadState();
 }
@@ -62,7 +62,7 @@ QList<QColor> Wallpapers::colours() const {
     return m_analysis.colours;
 }
 
-const media::Analysis& Wallpapers::analysis() const {
+const caelestia::media::Analysis& Wallpapers::analysis() const {
     return m_analysis;
 }
 
@@ -102,7 +102,7 @@ void Wallpapers::commit() {
     if (pinnedMode(m_current))
         smart.mode = false;
 
-    wallpaper::set(m_current, smart).then(this, [this] {
+    caelestia::wallpaper::set(m_current, smart).then(this, [this] {
         applyState(m_current, true);
     });
 }
@@ -131,7 +131,7 @@ void Wallpapers::setWallpaper(const QString& path, bool commit) {
 }
 
 QString Wallpapers::defaultWallpaper() {
-    return wallpaper::defaultWallpaper();
+    return caelestia::wallpaper::defaultWallpaper();
 }
 
 QString Wallpapers::categoryFor(const models::FileSystemEntry* entry) {
@@ -143,8 +143,8 @@ QString Wallpapers::categoryFor(const models::FileSystemEntry* entry) {
 
 void Wallpapers::loadState() {
     bool ok = false;
-    const auto path = wallpaper::currentWallpaper(&ok);
-    applyState(ok ? path : wallpaper::defaultWallpaper(), true);
+    const auto path = caelestia::wallpaper::currentWallpaper(&ok);
+    applyState(ok ? path : caelestia::wallpaper::defaultWallpaper(), true);
 }
 
 void Wallpapers::applyState(const QString& path, bool committed) {
@@ -152,7 +152,7 @@ void Wallpapers::applyState(const QString& path, bool committed) {
         m_current = path;
         emit currentChanged();
 
-        media::analyseForPath(path).then(this, [this, path, committed](const media::Analysis& analysis) {
+        caelestia::media::analyseForPath(path).then(this, [this, path, committed](const caelestia::media::Analysis& analysis) {
             if (path != m_current)
                 return;
 

@@ -48,7 +48,7 @@ private:
     void refresh();
     void trackProc(QProcess& proc, bool& active, void (Recorder::*changed)());
 
-    utils::FileWatcher m_watcher;
+    caelestia::utils::FileWatcher m_watcher;
     QProcess m_startProc;
     QProcess m_stopProc;
     bool m_running = false;

@@ -18,7 +18,7 @@ Q_LOGGING_CATEGORY(lcRecorder, "calamity.services.recorder", QtInfoMsg)
 constexpr int k_tickMs = 1000;
 
 void runCli(const QStringList& args) {
-    if (!utils::execDetached(u"calamity"_s, QStringList{ u"record"_s } + args))
+    if (!caelestia::utils::execDetached(u"calamity"_s, QStringList{ u"record"_s } + args))
         qCWarning(lcRecorder, "Unable to run `calamity record %s`", qUtf8Printable(args.join(u' ')));
 }
 
@@ -26,8 +26,8 @@ void runCli(const QStringList& args) {
 
 Recorder::Recorder(QObject* parent)
     : TickingService(k_tickMs, parent)
-    , m_watcher(record::statePath()) {
-    QObject::connect(&m_watcher, &utils::FileWatcher::changed, this, &Recorder::refresh);
+    , m_watcher(caelestia::record::statePath()) {
+    QObject::connect(&m_watcher, &caelestia::utils::FileWatcher::changed, this, &Recorder::refresh);
 
     trackProc(m_startProc, m_starting, &Recorder::startingChanged);
     trackProc(m_stopProc, m_stopping, &Recorder::stoppingChanged);
@@ -87,7 +87,7 @@ void Recorder::tick() {
 }
 
 void Recorder::refresh() {
-    const auto state = record::state();
+    const auto state = caelestia::record::state();
     const auto elapsed = state.elapsedMs / k_tickMs;
 
     // Tick just after each second boundary
@@ -108,7 +108,7 @@ void Recorder::refresh() {
 }
 
 void Recorder::trackProc(QProcess& proc, bool& active, void (Recorder::*changed)()) {
-    utils::isolateProcess(proc);
+    caelestia::utils::isolateProcess(proc);
 
     QObject::connect(&proc, &QProcess::stateChanged, this, [this, &active, changed](QProcess::ProcessState state) {
         const bool nowActive = state != QProcess::NotRunning;

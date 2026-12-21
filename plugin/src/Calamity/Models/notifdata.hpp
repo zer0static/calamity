@@ -181,7 +181,7 @@ private:
 
     void cacheIcon();
     void cacheImage();
-    void storeImage(QString& target, const QString& key, utils::Cache::Producer producer);
+    void storeImage(QString& target, const QString& key, caelestia::utils::Cache::Producer producer);
 
     friend class NotifStore;
 };

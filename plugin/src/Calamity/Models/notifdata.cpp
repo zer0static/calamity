@@ -46,8 +46,8 @@ QString normaliseAppIcon(const QString& icon) {
     return url.isLocalFile() ? url.toLocalFile() : icon;
 }
 
-utils::FileCache& imageCache() {
-    static utils::FileCache s_cache(u"notifs/images"_s, 512ll * 1024 * 1024, {}, k_cacheVersion);
+caelestia::utils::FileCache& imageCache() {
+    static caelestia::utils::FileCache s_cache(u"notifs/images"_s, 512ll * 1024 * 1024, {}, k_cacheVersion);
     return s_cache;
 }
 
@@ -101,7 +101,7 @@ void NotifAction::invoke() {
         if (argv.isEmpty())
             argv = hints.value(u"x-calamity-action-"_s + m_identifier).toStringList();
         if (!argv.isEmpty()) {
-            utils::execDetached(argv.first(), argv.mid(1));
+            caelestia::utils::execDetached(argv.first(), argv.mid(1));
             return;
         }
     }
@@ -433,7 +433,7 @@ void NotifData::cacheIcon() {
     if (!path.startsWith(u'/'))
         return;
 
-    storeImage(m_appIcon, utils::Cache::keyForPath(path), [path] {
+    storeImage(m_appIcon, caelestia::utils::Cache::keyForPath(path), [path] {
         return readFile(path);
     });
 }
@@ -445,7 +445,7 @@ void NotifData::cacheImage() {
     const QUrl url(m_image);
     if (url.scheme() != u"image") {
         const auto path = url.isLocalFile() ? url.toLocalFile() : m_image;
-        storeImage(m_image, utils::Cache::keyForPath(path), [path] {
+        storeImage(m_image, caelestia::utils::Cache::keyForPath(path), [path] {
             return readFile(path);
         });
         return;
@@ -496,7 +496,7 @@ void NotifData::cacheImage() {
         });
 }
 
-void NotifData::storeImage(QString& target, const QString& key, utils::Cache::Producer producer) {
+void NotifData::storeImage(QString& target, const QString& key, caelestia::utils::Cache::Producer producer) {
     if (key.isEmpty())
         return;
 

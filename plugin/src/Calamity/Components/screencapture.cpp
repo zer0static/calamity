@@ -21,7 +21,7 @@ CaptureSession::CaptureSession(QObject* parent)
 }
 
 QFuture<QImage> CaptureSession::capture(const QScreen* screen) {
-    if (!screenshot::isSupported()) {
+    if (!caelestia::screenshot::isSupported()) {
         if (!m_unsupportedEmitted) {
             m_unsupportedEmitted = true;
             emit unsupported();
@@ -29,7 +29,7 @@ QFuture<QImage> CaptureSession::capture(const QScreen* screen) {
         return {};
     }
 
-    return screenshot::capture(screen).then(this, [this, screen](QImage image) {
+    return caelestia::screenshot::capture(screen).then(this, [this, screen](QImage image) {
         m_images.insert(screen, image);
         return image;
     });

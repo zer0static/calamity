@@ -52,8 +52,8 @@ private:
     [[nodiscard]] QFuture<QUrl> onReply(const QUrl& url, Meta meta, QNetworkReply* reply);
     [[nodiscard]] QUrl fileFor(const Meta& meta) const;
 
-    utils::FileCache m_files;
-    utils::BlobCache m_meta;
+    caelestia::utils::FileCache m_files;
+    caelestia::utils::BlobCache m_meta;
     QNetworkAccessManager m_manager;
     std::map<QUrl, std::vector<QPromise<QUrl>>> m_pending;
     QSet<QUrl> m_revalidating;

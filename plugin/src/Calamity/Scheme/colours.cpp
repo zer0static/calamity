@@ -193,7 +193,7 @@ Colours::Colours(QObject* parent)
     , m_tPalette(new ColourPalette(this))
     , m_watcher(lib::statePath())
     , m_transparency(new ColourTransparency(this)) {
-    connect(&m_watcher, &utils::FileWatcher::changed, this, &Colours::loadState);
+    connect(&m_watcher, &caelestia::utils::FileWatcher::changed, this, &Colours::loadState);
 
     const auto* transparency = config::ConfigSingleton::instance()->appearance()->transparency();
     connect(transparency, &config::AppearanceTransparency::enabledChanged, this, &Colours::updateLayer);
@@ -357,7 +357,7 @@ void Colours::commit() {
     if (m_committed)
         return;
 
-    theme::Theme(m_state).apply().onFailed(this, [](const std::exception& e) {
+    caelestia::theme::Theme(m_state).apply().onFailed(this, [](const std::exception& e) {
         qCWarning(lcColours) << "Failed to apply theme:" << e.what();
     });
 
@@ -494,7 +494,7 @@ void Colours::updateLayer() {
 
 void Colours::loadState() {
     bool ok;
-    wallpaper::currentScheme(&ok).then(this, [this, ok](const lib::SchemeData& data) {
+    caelestia::wallpaper::currentScheme(&ok).then(this, [this, ok](const lib::SchemeData& data) {
         applyState(data, true);
 
         if (!ok)

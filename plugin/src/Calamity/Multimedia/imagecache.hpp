@@ -10,7 +10,7 @@
 
 namespace calamity::shell::multimedia {
 
-class ImageCache : public utils::FileCache {
+class ImageCache : public caelestia::utils::FileCache {
 public:
     static ImageCache* instance();
 

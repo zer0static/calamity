@@ -46,7 +46,7 @@ public:
     [[nodiscard]] QString currentCommitted() const;
 
     [[nodiscard]] QList<QColor> colours() const;
-    [[nodiscard]] const media::Analysis& analysis() const;
+    [[nodiscard]] const caelestia::media::Analysis& analysis() const;
 
     [[nodiscard]] models::FileSystemModel* model() const;
 
@@ -78,8 +78,8 @@ private:
     QString m_current;
     QString m_currentCommitted;
 
-    media::Analysis m_analysis;
-    utils::FileWatcher m_watcher;
+    caelestia::media::Analysis m_analysis;
+    caelestia::utils::FileWatcher m_watcher;
     models::FileSystemModel* const m_model;
     QVariantMap m_modePins;
 

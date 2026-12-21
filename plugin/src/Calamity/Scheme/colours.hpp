@@ -265,7 +265,7 @@ private:
 
     lib::SchemeData m_state;
     QList<SchemeHandle> m_schemes;
-    utils::FileWatcher m_watcher;
+    caelestia::utils::FileWatcher m_watcher;
 
     ColourTransparency* const m_transparency;
     bool m_blurAvailable = true;

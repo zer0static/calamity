@@ -18,7 +18,7 @@ void ImageExporter::save(const QImage& image) {
         return;
     }
 
-    screenshot::cache(image).then(this, [this](const QString& path) {
+    caelestia::screenshot::cache(image).then(this, [this](const QString& path) {
         if (path.isEmpty())
             emit saveFailed();
         else
@@ -61,7 +61,7 @@ void ImageExporter::pipeToClipboard(const QImage& image, const QByteArray& png) 
     });
     QObject::connect(proc, &QProcess::finished, this, [this, proc, image](int code, QProcess::ExitStatus status) {
         if (status == QProcess::NormalExit && code == 0) {
-            screenshot::cache(image).then(this, [this](const QString& path) {
+            caelestia::screenshot::cache(image).then(this, [this](const QString& path) {
                 if (path.isEmpty())
                     emit copyFailed();
                 else

@@ -60,7 +60,7 @@ void VisualAnalyser::resolve() {
 }
 
 void VisualAnalyser::analyse(const QString& path) {
-    apply(media::analyseForPath(path));
+    apply(caelestia::media::analyseForPath(path));
 }
 
 void VisualAnalyser::analyseProvider(const QUrl& url) {
@@ -79,20 +79,20 @@ void VisualAnalyser::analyseProvider(const QUrl& url) {
         auto* const provider = static_cast<QQuickImageProvider*>(base);
         apply(QtConcurrent::run([provider, id] {
             QSize size;
-            return media::analyseImage(provider->requestImage(id, &size, k_providerSize));
+            return caelestia::media::analyseImage(provider->requestImage(id, &size, k_providerSize));
         }));
     } else if (base->imageType() == QQmlImageProviderBase::Pixmap) {
         auto* const provider = static_cast<QQuickImageProvider*>(base);
         QSize size;
         auto image = provider->requestPixmap(id, &size, k_providerSize).toImage();
         apply(QtConcurrent::run([image = std::move(image)] {
-            return media::analyseImage(image);
+            return caelestia::media::analyseImage(image);
         }));
     }
 }
 
-void VisualAnalyser::apply(QFuture<media::Analysis> future) {
-    future.then(this, [this, source = m_source](media::Analysis analysis) {
+void VisualAnalyser::apply(QFuture<caelestia::media::Analysis> future) {
+    future.then(this, [this, source = m_source](caelestia::media::Analysis analysis) {
         if (source != m_source)
             return;
 

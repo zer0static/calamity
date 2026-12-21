@@ -34,7 +34,7 @@ signals:
 
 private:
     QString m_path;
-    utils::FileWatcher* m_watcher; // Null when not watching
+    caelestia::utils::FileWatcher* m_watcher; // Null when not watching
     QTimer* m_saveDebounce;
     QTimer* m_loadDebounce; // Null when not watching
     int m_loadRetries;

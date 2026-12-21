@@ -34,7 +34,7 @@ constexpr int k_maxLoadRetries = 3;
 SettingsFile::SettingsFile(bool watch, QString path, QObject* parent)
     : QObject(parent)
     , m_path(std::move(path))
-    , m_watcher(watch ? new utils::FileWatcher(m_path, false, this) : nullptr)
+    , m_watcher(watch ? new caelestia::utils::FileWatcher(m_path, false, this) : nullptr)
     , m_saveDebounce(new QTimer(this))
     , m_loadDebounce(watch ? new QTimer(this) : nullptr)
     , m_loadRetries(0) {
@@ -48,7 +48,7 @@ SettingsFile::SettingsFile(bool watch, QString path, QObject* parent)
     m_loadDebounce->setInterval(50); // Coalesce watcher events within 50ms
     QObject::connect(m_loadDebounce, &QTimer::timeout, this, &SettingsFile::onLoadDebounced);
 
-    QObject::connect(m_watcher, &utils::FileWatcher::changed, this, &SettingsFile::scheduleLoad);
+    QObject::connect(m_watcher, &caelestia::utils::FileWatcher::changed, this, &SettingsFile::scheduleLoad);
 }
 
 SettingsFile::~SettingsFile() {
