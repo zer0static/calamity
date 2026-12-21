@@ -115,7 +115,7 @@ PageBase {
             first: true
             label: Tr.tr("Shell size")
             subtext: Tr.tr("Scale panels, icons and text up or down (%)")
-            value: Math.round(Config.appearance.scale * 100)
+            value: Math.round(GlobalConfig.appearance.scale * 100)
             from: 50
             to: 200
             stepSize: 5
@@ -166,7 +166,7 @@ PageBase {
             first: true
             label: Tr.tr("Blur strength")
             subtext: Tr.tr("Native Hyprland blur size (higher is stronger)")
-            value: Config.appearance.blur.strength
+            value: GlobalConfig.appearance.blur.strength
             from: 1
             to: 30
             stepSize: 1
@@ -177,7 +177,7 @@ PageBase {
             last: true
             label: Tr.tr("Blur passes")
             subtext: Tr.tr("Number of native blur passes")
-            value: Config.appearance.blur.passes
+            value: GlobalConfig.appearance.blur.passes
             from: 1
             to: 6
             stepSize: 1
