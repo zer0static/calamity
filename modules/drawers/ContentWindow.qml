@@ -13,6 +13,7 @@ import qs.components
 import qs.components.containers
 import qs.components.effects
 import qs.services
+import qs.utils
 import qs.modules.bar
 
 StyledWindow {
@@ -83,14 +84,14 @@ StyledWindow {
     Region {
         id: emptyRegion
 
-        x: panels.notifications.x + bar.implicitWidth
-        y: panels.notifications.y + root.borderThickness
+        x: panels.x + panels.notifications.x
+        y: panels.y + panels.notifications.y
         width: panels.notifications.width
         height: panels.notifications.height
 
         Region {
             x: root.width - width
-            y: panels.osdWrapper.y + root.borderThickness
+            y: panels.y + panels.osdWrapper.y
             width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.borderThickness
             height: panels.osd.height
         }
@@ -218,8 +219,9 @@ StyledWindow {
         BarWrapper {
             id: bar
 
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            x: PanelLayout.x("bar", Config.bar.placement, parent.width, width)
+            y: PanelLayout.y("bar", Config.bar.placement, parent.height, height)
+            height: parent.height
 
             screen: root.screen
             screenState: root.screenState

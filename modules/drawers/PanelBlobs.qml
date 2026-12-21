@@ -39,8 +39,8 @@ Item {
         anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
         group: blobGroup
         radius: root.borderRounding
-        borderLeft: root.bar.implicitWidth - anchors.margins - root.sdfBorderOffset
-        borderRight: root.borderThickness - anchors.margins - root.sdfBorderOffset
+        borderLeft: root.panels.x - anchors.margins - root.sdfBorderOffset
+        borderRight: root.width - (root.panels.x + root.panels.width) - anchors.margins - root.sdfBorderOffset
         borderTop: root.borderThickness - anchors.margins - root.sdfBorderOffset
         borderBottom: root.borderThickness - anchors.margins - root.sdfBorderOffset
     }
@@ -64,7 +64,7 @@ Item {
 
         panel: root.panels.sessionWrapper
         deformAmount: 0.2
-        x: root.panels.sessionWrapper.x + root.panels.session.x + root.bar.implicitWidth
+        x: root.panels.x + root.panels.sessionWrapper.x + root.panels.session.x
         implicitWidth: root.panels.session.width
     }
 
@@ -83,7 +83,7 @@ Item {
 
         panel: root.panels.osdWrapper
         deformAmount: 0.25
-        x: root.panels.osdWrapper.x + root.panels.osd.x + root.bar.implicitWidth
+        x: root.panels.x + root.panels.osdWrapper.x + root.panels.osd.x
         implicitWidth: root.panels.osd.width
     }
 
@@ -110,7 +110,7 @@ Item {
 
         panel: root.panels.popoutsWrapper
         deformAmount: root.panels.popouts.isDetached ? 0.05 : root.panels.popouts.hasCurrent ? 0.15 : 0.1
-        x: root.panels.popoutsWrapper.x + root.panels.popouts.x + root.bar.implicitWidth - root.panels.popouts.width * extraWidth
+        x: root.panels.x + root.panels.popoutsWrapper.x + root.panels.popouts.x - root.panels.popouts.width * extraWidth
         implicitWidth: root.panels.popouts.width * (1 + extraWidth)
 
         Behavior on extraWidth {
@@ -123,8 +123,8 @@ Item {
         property real deformAmount: 0.15
 
         group: blobGroup
-        x: panel.x + root.bar.implicitWidth
-        y: panel.y + root.borderThickness
+        x: root.panels.x + panel.x
+        y: root.panels.y + panel.y
         implicitWidth: panel.width
         implicitHeight: panel.height
         radius: Tokens.rounding.extraLarge

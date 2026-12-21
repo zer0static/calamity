@@ -8,6 +8,8 @@
 #include "util/i18n.hpp"
 #include "common.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 using Qt::StringLiterals::operator""_s;
@@ -129,6 +131,7 @@ class LauncherConfig : public settings::ObjectNode {
                 { u"command"_s, QStringList{ u"ipc"_s, u"nexus"_s, u"open"_s } },
             }),
         }))
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

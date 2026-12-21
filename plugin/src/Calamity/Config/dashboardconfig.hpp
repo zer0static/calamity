@@ -3,6 +3,8 @@
 #include "settings/objectnode.hpp"
 #include "common.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 class DashboardPerformance : public settings::ObjectNode {
@@ -30,6 +32,7 @@ class DashboardConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_PROPERTY(int, resourceUpdateInterval, 1000)
     CONFIG_PROPERTY(int, dragThreshold, 50)
     CONFIG_SUBOBJECT(DashboardPerformance, performance)
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

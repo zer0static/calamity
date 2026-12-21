@@ -118,5 +118,16 @@ PageBase {
             checked: Config.bar.scrollActions.brightness
             onToggled: GlobalConfig.bar.scrollActions.brightness = checked
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "bar"
+            first: true
+            last: true
+        }
+
     }
 }

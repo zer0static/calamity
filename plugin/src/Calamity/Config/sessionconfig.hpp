@@ -6,6 +6,8 @@
 #include "settings/objectnode.hpp"
 #include "common.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 using Qt::StringLiterals::operator""_s;
@@ -36,6 +38,7 @@ class SessionConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, vimKeybinds, false)
     CONFIG_SUBOBJECT(SessionIcons, icons)
     CONFIG_SUBOBJECT(SessionCommands, commands)
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

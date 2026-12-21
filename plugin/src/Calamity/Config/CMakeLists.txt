@@ -22,6 +22,7 @@ qml_module(calamity-config
         nexusconfig.hpp
         notifsconfig.hpp
         osdconfig.hpp
+        panelplacement.hpp
         serviceconfig.hpp
         sessionconfig.hpp
         sidebarconfig.hpp

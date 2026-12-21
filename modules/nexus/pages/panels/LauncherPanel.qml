@@ -146,5 +146,16 @@ PageBase {
             checked: GlobalConfig.launcher.useFuzzy.wallpapers
             onToggled: GlobalConfig.launcher.useFuzzy.wallpapers = checked
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "launcher"
+            first: true
+            last: true
+        }
+
     }
 }

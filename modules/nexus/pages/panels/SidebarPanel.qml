@@ -47,5 +47,16 @@ PageBase {
             stepSize: 5
             onMoved: v => GlobalConfig.sidebar.dragThreshold = v
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "sidebar"
+            first: true
+            last: true
+        }
+
     }
 }

@@ -14,7 +14,7 @@ Scope {
 
     ExclusionZone {
         anchors.left: true
-        exclusiveZone: root.bar.exclusiveZone
+        exclusiveZone: root.bar.onStart ? root.bar.exclusiveZone : contentItem.Config.border.thickness
     }
 
     ExclusionZone {
@@ -23,6 +23,7 @@ Scope {
 
     ExclusionZone {
         anchors.right: true
+        exclusiveZone: root.bar.onEnd ? root.bar.exclusiveZone : contentItem.Config.border.thickness
     }
 
     ExclusionZone {

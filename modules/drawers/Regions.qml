@@ -15,21 +15,19 @@ Region {
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
 
-    x: bar.clampedWidth + win.dragMaskPadding
-    y: clampedThickness + win.dragMaskPadding
-    width: win.width - bar.clampedWidth - clampedThickness - win.dragMaskPadding * 2
-    height: win.height - clampedThickness * 2 - win.dragMaskPadding * 2
+    x: root.panels.x + win.dragMaskPadding
+    y: root.panels.y + win.dragMaskPadding
+    width: root.panels.width - win.dragMaskPadding * 2
+    height: root.panels.height - win.dragMaskPadding * 2
     intersection: Intersection.Xor
 
     R {
         panel: root.panels.dashboard
-        y: 0
         height: panel.height * (1 - root.panels.dashboard.offsetScale) + root.borderThickness
     }
 
     R {
         panel: root.panels.launcher
-        y: root.win.height - height
         height: panel.height * (1 - root.panels.launcher.offsetScale) + root.borderThickness
     }
 
@@ -37,7 +35,6 @@ Region {
         id: sessionRegion
 
         panel: root.panels.sessionWrapper
-        x: root.win.width - width
         width: panel.width * (1 - root.panels.session.offsetScale) + root.borderThickness + sidebarRegion.width
     }
 
@@ -45,25 +42,21 @@ Region {
         id: sidebarRegion
 
         panel: root.panels.sidebar
-        x: root.win.width - width
         width: panel.width * (1 - root.panels.sidebar.offsetScale) + root.borderThickness
     }
 
     R {
         panel: root.panels.osdWrapper
-        x: root.win.width - width
         width: panel.width * (1 - root.panels.osd.offsetScale) + root.borderThickness + sessionRegion.width
     }
 
     R {
         panel: root.panels.notifications
-        y: 0
         height: panel.height + root.borderThickness
     }
 
     R {
         panel: root.panels.utilities
-        y: root.win.height - height
         height: panel.height * (1 - root.panels.utilities.offsetScale) + root.borderThickness
     }
 
@@ -75,8 +68,8 @@ Region {
     component R: Region {
         required property Item panel
 
-        x: panel.x + root.bar.implicitWidth
-        y: panel.y + root.borderThickness
+        x: root.panels.x + panel.x
+        y: root.panels.y + panel.y
         width: panel.width
         height: panel.height
         intersection: Intersection.Subtract

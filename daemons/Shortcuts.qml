@@ -7,6 +7,7 @@ import Calamity.State
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
+import qs.utils
 
 Scope {
     id: root
@@ -252,6 +253,64 @@ Scope {
         }
 
         target: "appearance"
+    }
+
+    InternalIpc.Handler {
+        readonly property var movablePanels: ["bar", "dashboard", "launcher", "notifs", "osd", "session", "sidebar", "utilities"]
+
+        function placementFor(panel: string): var {
+            if (!movablePanels.includes(panel))
+                return null;
+            return GlobalConfig[panel].placement;
+        }
+
+        function setAnchor(panel: string, anchor: string): string {
+            const placement = placementFor(panel);
+            if (!placement)
+                return "Unknown panel";
+            if (!PanelLayout.anchorValues.includes(anchor))
+                return "Invalid anchor";
+            placement.anchor = anchor;
+            return PanelLayout.resolveAnchor(panel, placement);
+        }
+
+        function move(panel: string, dx: string, dy: string): string {
+            const placement = placementFor(panel);
+            if (!placement)
+                return "Unknown panel";
+            const x = parseFloat(dx);
+            const y = parseFloat(dy);
+            if (isNaN(x) || isNaN(y))
+                return "Invalid offset";
+            placement.offsetX = Math.round(placement.offsetX + x);
+            placement.offsetY = Math.round(placement.offsetY + y);
+            return `${placement.offsetX},${placement.offsetY}`;
+        }
+
+        function setOffset(panel: string, x: string, y: string): string {
+            const placement = placementFor(panel);
+            if (!placement)
+                return "Unknown panel";
+            const px = parseFloat(x);
+            const py = parseFloat(y);
+            if (isNaN(px) || isNaN(py))
+                return "Invalid offset";
+            placement.offsetX = Math.round(px);
+            placement.offsetY = Math.round(py);
+            return `${placement.offsetX},${placement.offsetY}`;
+        }
+
+        function reset(panel: string): string {
+            const placement = placementFor(panel);
+            if (!placement)
+                return "Unknown panel";
+            placement.anchor = "auto";
+            placement.offsetX = 0;
+            placement.offsetY = 0;
+            return "ok";
+        }
+
+        target: "panel"
     }
 
     LoggingCategory {

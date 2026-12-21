@@ -188,5 +188,16 @@ PageBase {
             checked: GlobalConfig.utilities.toasts.nowPlaying
             onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "notifs"
+            first: true
+            last: true
+        }
+
     }
 }

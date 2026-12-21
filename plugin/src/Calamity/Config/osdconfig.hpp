@@ -3,6 +3,8 @@
 #include "settings/objectnode.hpp"
 #include "common.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 class OsdConfig : public settings::ObjectNode {
@@ -13,6 +15,7 @@ class OsdConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, enableBrightness, true)
     CONFIG_PROPERTY(bool, enableMicrophone, false)
     CONFIG_PROPERTY(bool, showOnHover, true)
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

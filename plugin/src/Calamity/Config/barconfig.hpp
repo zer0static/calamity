@@ -8,6 +8,8 @@
 #include "common.hpp"
 #include "enums.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 using Qt::StringLiterals::operator""_s;
@@ -138,6 +140,7 @@ class BarConfig : public settings::ObjectNode {
             LIST_ENTRY(power, true),
         }))
     CONFIG_PROPERTY(QStringList, excludedScreens, {})
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

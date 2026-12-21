@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Calamity.Config
 import qs.components
+import qs.utils
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
 import qs.modules.launcher as Launcher
@@ -35,16 +36,43 @@ Item {
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
 
+    readonly property real sidebarDefaultTop: notifications.height > 0 ? notifications.y + notifications.height : 0
+    readonly property real sidebarDefaultHeight: Math.max(0, root.height - root.sidebarDefaultTop - (utilities.offsetScale < 1 ? utilities.height : 0))
+
+    function panelX(panel: string, width: real): real {
+        return PanelLayout.x(panel, Config[panel].placement, root.width, width);
+    }
+
+    function panelY(panel: string, height: real): real {
+        return PanelLayout.y(panel, Config[panel].placement, root.height, height);
+    }
+
+    function panelEnd(panel: string): bool {
+        return PanelLayout.isEnd(panel, Config[panel].placement);
+    }
+
+    function sidebarY(): real {
+        const placement = Config.sidebar.placement;
+        const height = root.sidebarDefaultHeight;
+        const offset = placement.offsetY;
+        const align = PanelLayout.verticalAlign("sidebar", placement);
+        if (align === "top")
+            return root.sidebarDefaultTop + offset;
+        if (align === "bottom")
+            return root.height - height + offset;
+        return (root.height - height) / 2 + offset;
+    }
+
     anchors.fill: parent
     anchors.margins: borderThickness
-    anchors.leftMargin: bar.implicitWidth
+    anchors.leftMargin: bar.onStart ? bar.implicitWidth : borderThickness
+    anchors.rightMargin: bar.onEnd ? bar.implicitWidth : borderThickness
 
     Item {
         id: osdWrapper
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: sessionWrapper.anchors.rightMargin + session.width * (1 - session.offsetScale)
+        x: root.panelX("osd", width) - (root.panelEnd("osd") ? sidebar.width * (1 - sidebar.offsetScale) + session.width * (1 - session.offsetScale) : 0)
+        y: root.panelY("osd", height)
         clip: sidebar.visible || session.visible
 
         implicitWidth: osd.implicitWidth * (1 - osd.offsetScale)
@@ -65,23 +93,22 @@ Item {
     Notifications.Wrapper {
         id: notifications
 
+        x: root.panelX("notifs", width)
+        y: root.panelY("notifs", height)
+
         screenState: root.screenState
         fullscreen: root.fullscreen
         sidebarPanel: sidebar
         osdPanel: osdWrapper
         sessionPanel: sessionWrapper
         utilitiesPanel: utilities
-
-        anchors.top: parent.top
-        anchors.right: parent.right
     }
 
     Item {
         id: sessionWrapper
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: sidebar.width * (1 - sidebar.offsetScale)
+        x: root.panelX("session", width) - (root.panelEnd("session") ? sidebar.width * (1 - sidebar.offsetScale) : 0)
+        y: root.panelY("session", height)
         clip: sidebar.visible
 
         implicitWidth: session.implicitWidth * (1 - session.offsetScale)
@@ -101,21 +128,21 @@ Item {
     Launcher.Wrapper {
         id: launcher
 
+        x: root.panelX("launcher", width)
+        y: root.panelY("launcher", height) + PanelLayout.hiddenY("launcher", Config.launcher.placement, implicitHeight) * offsetScale
+
         screen: root.screen
         screenState: root.screenState
         panels: root
-
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
     }
 
     Dashboard.Wrapper {
         id: dashboard
 
-        screenState: root.screenState
+        x: root.panelX("dashboard", width)
+        y: root.panelY("dashboard", height) + PanelLayout.hiddenY("dashboard", Config.dashboard.placement, implicitHeight) * offsetScale
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
+        screenState: root.screenState
     }
 
     BarPopouts.ClipWrapper {
@@ -128,12 +155,12 @@ Item {
     Utilities.Wrapper {
         id: utilities
 
+        x: root.panelX("utilities", width)
+        y: root.panelY("utilities", height) + PanelLayout.hiddenY("utilities", Config.utilities.placement, implicitHeight) * offsetScale
+
         screenState: root.screenState
         sidebar: sidebar
         popouts: popoutsWrapper.content
-
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
     }
 
     Toasts.Toasts {
@@ -147,11 +174,10 @@ Item {
     Sidebar.Wrapper {
         id: sidebar
 
-        screenState: root.screenState
+        x: root.panelX("sidebar", width) + PanelLayout.hiddenX("sidebar", Config.sidebar.placement, width) * offsetScale
+        y: root.sidebarY()
+        height: root.sidebarDefaultHeight
 
-        anchors.top: notifications.bottom
-        anchors.bottom: utilities.top
-        anchors.right: parent.right
-        anchors.topMargin: -notifications.anchors.topMargin
+        screenState: root.screenState
     }
 }

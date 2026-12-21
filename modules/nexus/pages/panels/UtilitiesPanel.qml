@@ -157,5 +157,16 @@ PageBase {
             checked: root.isToggleOn("vpn")
             onToggled: root.setToggleOn("vpn", checked)
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "utilities"
+            first: true
+            last: true
+        }
+
     }
 }

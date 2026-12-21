@@ -16,6 +16,9 @@ Item {
     required property bool fullscreen
 
     readonly property bool disabled: Strings.testRegexList(Config.bar.excludedScreens, screen.name)
+    readonly property bool onStart: PanelLayout.isStart("bar", Config.bar.placement)
+    readonly property bool onEnd: PanelLayout.isEnd("bar", Config.bar.placement)
+    readonly property bool onCenter: PanelLayout.isCenter("bar", Config.bar.placement)
 
     readonly property int clampedWidth: Math.max(Config.border.minThickness, implicitWidth)
     readonly property int padding: Math.max(Tokens.padding.small, Config.border.thickness)

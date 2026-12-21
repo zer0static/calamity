@@ -7,6 +7,8 @@
 #include "settings/objectnode.hpp"
 #include "common.hpp"
 
+#include "panelplacement.hpp"
+
 namespace calamity::shell::config {
 
 using Qt::StringLiterals::operator""_s;
@@ -95,6 +97,7 @@ class UtilitiesConfig : public settings::ObjectNode {
             LIST_ENTRY(dnd, true),
             LIST_ENTRY(vpn, false),
         }))
+    CONFIG_SUBOBJECT(PanelPlacement, placement)
 };
 
 } // namespace calamity::shell::config

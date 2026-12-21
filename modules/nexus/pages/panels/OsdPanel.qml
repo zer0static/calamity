@@ -69,5 +69,16 @@ PageBase {
             checked: Config.osd.enableMicrophone
             onToggled: GlobalConfig.osd.enableMicrophone = checked
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "osd"
+            first: true
+            last: true
+        }
+
     }
 }

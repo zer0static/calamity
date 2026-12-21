@@ -136,5 +136,16 @@ PageBase {
             stepSize: 5
             onMoved: v => GlobalConfig.dashboard.dragThreshold = v
         }
+        // Position
+        SectionHeader {
+            text: Tr.tr("Position")
+        }
+
+        PlacementControls {
+            panelKey: "dashboard"
+            first: true
+            last: true
+        }
+
     }
 }
