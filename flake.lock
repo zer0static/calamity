@@ -5,7 +5,7 @@
         "caelestia-lib": [
           "caelestia-lib"
         ],
-        "caelestia-shell": [],
+        "calamity-shell": [],
         "nixpkgs": [
           "nixpkgs"
         ]

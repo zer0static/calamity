@@ -1,6 +1,6 @@
 import QtQuick
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.components.effects
 import qs.services
@@ -24,11 +24,11 @@ Item {
     Loader {
         asynchronous: true
         anchors.centerIn: parent
-        sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : distroIcon
+        sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : distroIcon
     }
 
     Component {
-        id: caelestiaLogo
+        id: calamityLogo
 
         Logo {
             implicitWidth: Math.round(Tokens.font.body.large.pointSize * 1.6)

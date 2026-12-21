@@ -38,7 +38,7 @@ Singleton {
     LoggingCategory {
         id: lc
 
-        name: "caelestia.internalipc"
+        name: "calamity.internalipc"
         defaultLogLevel: LoggingCategory.Info
     }
 

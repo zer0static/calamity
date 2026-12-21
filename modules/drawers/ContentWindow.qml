@@ -6,9 +6,9 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Caelestia.Config
-import Caelestia.Scheme
-import Caelestia.State
+import Calamity.Config
+import Calamity.Scheme
+import Calamity.State
 import qs.components
 import qs.components.containers
 import qs.components.effects

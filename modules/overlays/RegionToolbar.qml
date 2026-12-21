@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
+import Calamity.Components
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
 import qs.components
 import qs.components.annotation
 

@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Scheme
+import Calamity.Scheme
 import qs.components
 import qs.services
 

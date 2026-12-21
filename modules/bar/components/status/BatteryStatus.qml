@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Services.UPower
-import Caelestia.Scheme
+import Calamity.Scheme
 import qs.components
 import qs.utils
 

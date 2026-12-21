@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Caelestia.State
+import Calamity.State
 import qs.services // qmllint disable unused-imports
 
 Scope {

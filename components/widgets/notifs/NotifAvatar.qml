@@ -4,11 +4,11 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import M3Shapes
-import Caelestia
-import Caelestia.Config
-import Caelestia.Models
-import Caelestia.Multimedia
-import Caelestia.Scheme
+import Calamity
+import Calamity.Config
+import Calamity.Models
+import Calamity.Multimedia
+import Calamity.Scheme
 import qs.components
 import qs.components.effects
 import qs.components.widgets

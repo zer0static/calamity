@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.modules.drawers
 import qs.modules.nexus.common

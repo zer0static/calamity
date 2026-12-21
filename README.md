@@ -1,4 +1,4 @@
-<h1 align=center>caelestia-shell</h1>
+<h1 align=center>calamity-shell</h1>
 
 <div align=center>
 
@@ -16,12 +16,12 @@ https://github.com/user-attachments/assets/0840f496-575c-4ca6-83a8-87bb01a85c5f
 
 - Widgets: [`Quickshell`](https://quickshell.outfoxxed.me)
 - Window manager: [`Hyprland`](https://hypr.land)
-- Dots: [`caelestia`][dots-repo]
+- Dots: [`calamity`][dots-repo]
 
 ## Installation
 
 > [!NOTE]
-> This repo is for Caelestia's desktop shell only. If you want installation instructions
+> This repo is for Calamity's desktop shell only. If you want installation instructions
 > for the entire dotfiles (which include this shell), head to [the main repo][dots-repo] instead.
 
 ### Arch Linux
@@ -30,18 +30,18 @@ https://github.com/user-attachments/assets/0840f496-575c-4ca6-83a8-87bb01a85c5f
 > If you want to make your own changes/tweaks to the shell, do NOT edit the files installed by the AUR
 > package. Instead, follow the instructions in the [manual installation section](#manual-installation).
 
-The shell is available from the AUR as `caelestia-shell`. You can install it with an AUR helper (recommended),
+The shell is available from the AUR as `calamity-shell`. You can install it with an AUR helper (recommended),
 like [`paru`](https://github.com/morganamilo/paru), or by manually downloading the PKGBUILD and running `makepkg -si`.
 
-A package following the latest commit also exists as `caelestia-shell-git`. This is bleeding-edge
-and likely to be unstable/have bugs. Regular users are recommended to use the stable package (`caelestia-shell`).
+A package following the latest commit also exists as `calamity-shell-git`. This is bleeding-edge
+and likely to be unstable/have bugs. Regular users are recommended to use the stable package (`calamity-shell`).
 
 ### Nix
 
 You can run the shell directly via `nix run`:
 
 ```sh
-nix run github:caelestia-dots/shell#with-cli
+nix run github:zer0static/caelestia-shell#with-cli
 ```
 
 Or add it to your system configuration:
@@ -51,20 +51,20 @@ Or add it to your system configuration:
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    caelestia-shell = {
-      url = "github:caelestia-dots/shell";
+    calamity-shell = {
+      url = "github:zer0static/caelestia-shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 }
 ```
 
-For full functionality, use `caelestia-shell.packages.<system>.with-cli`, which can be added to your
+For full functionality, use `calamity-shell.packages.<system>.with-cli`, which can be added to your
 `environment.systemPackages`, `users.users.<username>.packages`, `home.packages` if using home-manager,
 or a devshell. The `default` package does not include the CLI.
-You can then run the shell with `caelestia-shell`.
+You can then run the shell with `calamity-shell`.
 
-For home-manager, you can also use Caelestia's Home Manager module (explained in [the configuration section](#home-manager-module)), which installs and configures the shell and CLI.
+For home-manager, you can also use Calamity's Home Manager module (explained in [the configuration section](#home-manager-module)), which installs and configures the shell and CLI.
 
 ### Manual installation
 
@@ -105,14 +105,14 @@ Build dependencies:
 > The commands below (and in the "Updating" section) assume `$XDG_CONFIG_HOME` is set.
 > If it is unset, substitute it with the path to your config folder (typically `~/.config`).
 
-To install the shell manually, install all dependencies and clone this repo to `$XDG_CONFIG_HOME/quickshell/caelestia`.
+To install the shell manually, install all dependencies and clone this repo to `$XDG_CONFIG_HOME/quickshell/calamity`.
 Then build and install using CMake.
 
 ```sh
 cd $XDG_CONFIG_HOME/quickshell
-git clone https://github.com/caelestia-dots/shell.git caelestia
+git clone https://github.com/zer0static/caelestia-shell.git calamity
 
-cd caelestia
+cd calamity
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
 cmake --build build
 sudo cmake --install build
@@ -122,39 +122,39 @@ sudo cmake --install build
 > You can customise the installation location via the CMake flags `INSTALL_QMLDIR` and
 > `INSTALL_QSCONFDIR` for the QML plugin and Quickshell config directories respectively.
 >
-> For example, installing to `~/.config/quickshell/caelestia` for easy local changes:
+> For example, installing to `~/.config/quickshell/calamity` for easy local changes:
 >
 > ```sh
-> mkdir -p ~/.config/quickshell/caelestia
-> cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QSCONFDIR="$HOME/.config/quickshell/caelestia"
+> mkdir -p ~/.config/quickshell/calamity
+> cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QSCONFDIR="$HOME/.config/quickshell/calamity"
 > cmake --build build
 > sudo cmake --install build
-> sudo chown -R $USER ~/.config/quickshell/caelestia
+> sudo chown -R $USER ~/.config/quickshell/calamity
 > ```
 
 ## Usage
 
-You can start the shell by running `caelestia shell -d` (preferred) or `qs -c caelestia -n -d`.
+You can start the shell by running `calamity shell -d` (preferred) or `qs -c calamity -n -d`.
 You may omit `-d` from the command to keep the shell attached to the current terminal if necessary,
 though you likely want it to be detached (so it doesn't close when the terminal is closed).
 
-If using the [Caelestia dotfiles][dots-repo], the shell will be autostarted on login
+If using the [Calamity dotfiles][dots-repo], the shell will be autostarted on login
 via a `hl.on("hyprland.start", ...)` function in the Hyprland config.
 
 ### Shortcuts/IPC
 
 All keybinds are accessible via Hyprland [global shortcuts](https://wiki.hypr.land/Configuring/Basics/Binds/#dbus-global-shortcuts).
-If using the [Caelestia dotfiles][dots-repo], the keybinds are already configured for you.
+If using the [Calamity dotfiles][dots-repo], the keybinds are already configured for you.
 Otherwise, the [`keybinds.lua`](https://github.com/caelestia-dots/caelestia/blob/main/hypr/hyprland/keybinds.lua#L63-L67) file
 contains an example of how to use global shortcuts.
 
-All IPC commands can be accessed via `caelestia shell ...`, for example:
+All IPC commands can be accessed via `calamity shell ...`, for example:
 
 ```sh
-caelestia shell mpris getActive trackTitle
+calamity shell mpris getActive trackTitle
 ```
 
-You can view the list of available IPC commands by running `caelestia shell -s`.
+You can view the list of available IPC commands by running `calamity shell -s`.
 
 ### PFP/Wallpapers
 
@@ -162,19 +162,19 @@ The profile picture for the dashboard is read from the file `~/.face`. You can s
 or by manually copying or symlinking your image to the path.
 
 The wallpapers for the wallpaper switcher are read from `~/Pictures/Wallpapers`
-by default. To change it, modify `paths.wallpapersDir` in `~/.config/caelestia/config.json`.
+by default. To change it, modify `paths.wallpapersDir` in `~/.config/calamity/config.json`.
 The dynamic scheme's light/dark mode and flavour follow the wallpaper unless
 `scheme.smart.mode` or `scheme.smart.flavour` is set to `false` in the same file.
 
 To set the wallpaper, you can type `>wallpaper` in the launcher to open the wallpaper switcher.
-Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
-Use `caelestia wallpaper -h` for more info about this command.
+Alternatively, you can also use `calamity wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
+Use `calamity wallpaper -h` for more info about this command.
 
 ## Updating
 
 ### Packaged install (AUR)
 
-If using the full dotfiles or the CLI, run `caelestia update` to perform a full system update and
+If using the full dotfiles or the CLI, run `calamity update` to perform a full system update and
 update the dots.
 Otherwise, if you installed the shell on its own, update your system using your AUR helper (e.g., `paru`).
 
@@ -183,22 +183,22 @@ Otherwise, if you installed the shell on its own, update your system using your 
 If you installed the shell manually by cloning the repo, you can update by pulling the changes from git
 in the local checkout.
 
-For example, if you installed to `$XDG_CONFIG_HOME/quickshell/caelestia`:
+For example, if you installed to `$XDG_CONFIG_HOME/quickshell/calamity`:
 
 ```sh
-cd $XDG_CONFIG_HOME/quickshell/caelestia
+cd $XDG_CONFIG_HOME/quickshell/calamity
 git pull
 ```
 
 ## Configuring
 
-All configuration options belong in `~/.config/caelestia/shell.json`. This file is _not_ created by
+All configuration options belong in `~/.config/calamity/shell.json`. This file is _not_ created by
 default; you must create it manually. Options that you omit from the config file will use their default
 values.
 
 ### Per-monitor configuration
 
-You can configure per-monitor options in `~/.config/caelestia/monitors/<monitor_name>/shell.json`.
+You can configure per-monitor options in `~/.config/calamity/monitors/<monitor_name>/shell.json`.
 List the names of your available monitors by running:
 
 ```sh
@@ -210,7 +210,7 @@ per-monitor configs will inherit their values from the global config.
 
 For example, to automatically hide the bar on the monitor named `DP-1`:
 
-**`~/.config/caelestia/monitors/DP-1/shell.json`**
+**`~/.config/calamity/monitors/DP-1/shell.json`**
 
 ```json
 {
@@ -961,14 +961,14 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > tokens used internally within the shell, and can cause visual issues if modified incorrectly.
 > The available options may change or be removed without notice across versions.
 
-A separate `~/.config/caelestia/shell-tokens.json` file allows editing the internal tokens without
+A separate `~/.config/calamity/shell-tokens.json` file allows editing the internal tokens without
 touching the source code of the shell. These tokens affect the dimensions and appearance of visual elements,
 including individual rounding, spacing, padding, font size, animation durations and curves, and the sizes of
 certain components. The appearance scale values in `shell.json` are multiplied against these base
 token values to produce the final computed values.
 
 Per-monitor token overrides are also available at
-`~/.config/caelestia/monitors/<monitor_name>/shell-tokens.json`.
+`~/.config/calamity/monitors/<monitor_name>/shell-tokens.json`.
 
 ### Home Manager Module
 
@@ -977,7 +977,7 @@ For NixOS users, a Home Manager module is also available.
 <details><summary><code>home.nix</code></summary>
 
 ```nix
-programs.caelestia = {
+programs.calamity = {
   enable = true;
   systemd = {
     enable = false; # if you prefer starting from your compositor
@@ -1009,7 +1009,7 @@ The module automatically adds the shell to the path with **full functionality**.
 
 ### Need help or support?
 
-You can join the Caelestia Discord server for assistance and discussion [here][discord].
+You can join the Calamity Discord server for assistance and discussion [here][discord].
 
 ### I want to make my own changes to the Hyprland config!
 
@@ -1022,22 +1022,22 @@ See the [manual installation](#manual-installation) section for the correspondin
 ### I want to disable \_\_\_ feature!
 
 Please read the [configuring](#configuring) section.
-If there is no corresponding option, make a [feature request](https://github.com/caelestia-dots/shell/issues/new?template=feature.yml).
+If there is no corresponding option, make a [feature request](https://github.com/zer0static/caelestia-shell/issues/new?template=feature.yml).
 
 ### How do I make my colour scheme change to match my wallpaper?
 
-Set a wallpaper via `>wallpaper` in the launcher or `caelestia wallpaper`, and set the scheme to the dynamic scheme via
-`>scheme` in the launcher or `caelestia scheme set`, e.g.:
+Set a wallpaper via `>wallpaper` in the launcher or `calamity wallpaper`, and set the scheme to the dynamic scheme via
+`>scheme` in the launcher or `calamity scheme set`, e.g.:
 
 ```sh
-caelestia wallpaper -f <path_to_wallpaper>
-caelestia scheme set -n dynamic
+calamity wallpaper -f <path_to_wallpaper>
+calamity scheme set -n dynamic
 ```
 
 ### My wallpapers aren't showing up in the launcher!
 
 The launcher pulls wallpapers from `~/Pictures/Wallpapers` by default. You can change this via `paths.wallpapersDir` in
-`~/.config/caelestia/config.json`. Additionally,
+`~/.config/calamity/config.json`. Additionally,
 the launcher only shows an odd number of wallpapers at one time. If you only have 2 wallpapers, consider getting more
 (or just putting one).
 

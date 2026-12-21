@@ -1,8 +1,8 @@
 pragma Singleton
 
 import Quickshell
-import Caelestia.Config
-import Caelestia.Models
+import Calamity.Config
+import Calamity.Models
 import qs.utils
 
 Searcher {

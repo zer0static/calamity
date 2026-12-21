@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
+import Calamity.Config
 import qs.modules.bar as Bar
 
 Region {

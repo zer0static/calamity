@@ -52,7 +52,7 @@ function(qml_module arg_TARGET)
         install(FILES "${qml_file}" DESTINATION "${module_dir}/${deploy_subdir}")
     endforeach()
 
-    target_link_libraries(${arg_TARGET} PRIVATE caelestia-pch Qt::Core Qt::Qml ${arg_LIBRARIES})
+    target_link_libraries(${arg_TARGET} PRIVATE calamity-pch Qt::Core Qt::Qml ${arg_LIBRARIES})
 
     # Expose headers to other modules as <prefix>/xxx.hpp
     if(arg_INCLUDE_PREFIX)

@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import Caelestia.Config
+import Calamity.Config
 import qs.services
 
 Scope {
@@ -10,7 +10,7 @@ Scope {
     property real lastBaseTransparency
 
     function reloadHyprRules(): void {
-        const rule = `eval hl.layer_rule({ match = { namespace = "caelestia-drawers" }, %1 = %2 })`;
+        const rule = `eval hl.layer_rule({ match = { namespace = "calamity-drawers" }, %1 = %2 })`;
         const blur = Tokens.transparency.enabled && Tokens.transparency.blurEnabled;
         Hypr.extras.batchMessage([rule.arg("blur").arg(blur), rule.arg("ignore_alpha").arg(Math.max(0, Tokens.transparency.base - 0.03))]);
     }

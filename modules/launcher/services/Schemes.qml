@@ -2,8 +2,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.utils
 import qs.modules.launcher
 

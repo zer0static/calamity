@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 
 StyledRect {

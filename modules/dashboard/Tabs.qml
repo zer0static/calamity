@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates
 import Quickshell
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.components.controls
 

@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.Scheme
-import Caelestia.State
+import Calamity
+import Calamity.Config
+import Calamity.Scheme
+import Calamity.State
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
@@ -194,7 +194,7 @@ Scope {
     LoggingCategory {
         id: lc
 
-        name: "caelestia.qml.shortcuts"
+        name: "calamity.qml.shortcuts"
         defaultLogLevel: LoggingCategory.Info
     }
 }

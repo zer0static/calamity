@@ -1,0 +1,20 @@
+qml_module(calamity-multimedia
+    URI Calamity.Multimedia
+    SOURCES
+        visualsource.cpp
+        imagecache.cpp
+        ktxencoder.cpp
+        visualanalyser.cpp
+        remotecache.cpp
+        mediautils.cpp
+    QML_FILES
+        Visual.qml
+    LIBRARIES
+        Qt::Quick
+        Qt::Multimedia
+        Qt::Concurrent
+        Qt::Network
+        calamity-util
+        caelestia::caelestia
+        rgbcx
+)

@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import M3Shapes
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects

@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
-import Caelestia
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity
+import Calamity.Components
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.services
 

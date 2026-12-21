@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Widgets
-import Caelestia.Multimedia
+import Calamity.Multimedia
 
 IconImage {
     id: root

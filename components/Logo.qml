@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import Caelestia.Scheme
+import Calamity.Scheme
 
 Item {
     id: root

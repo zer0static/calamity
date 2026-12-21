@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
-import Caelestia.State
+import Calamity.Components
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
+import Calamity.State
 import qs.components
 import qs.components.controls
 import qs.services

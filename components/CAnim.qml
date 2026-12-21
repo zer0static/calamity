@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import Calamity.Config
 
 ColorAnimation {
     duration: Tokens.anim.durations.expressiveSlowEffects

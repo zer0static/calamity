@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Services.UPower
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
 import qs.components
 
 Column {

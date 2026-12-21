@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Caelestia.Blobs
-import Caelestia.Config
+import Calamity.Blobs
+import Calamity.Config
 import qs.components
 import qs.modules.bar as Bar
 

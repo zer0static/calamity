@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Components
+import Calamity.Components
 
 Item {
     id: root

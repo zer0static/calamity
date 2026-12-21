@@ -4,11 +4,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Models
-import Caelestia.State
+import Calamity
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Models
+import Calamity.State
 import qs.components.misc
 import qs.services
 
@@ -59,7 +59,7 @@ Singleton {
         bodyMarkupSupported: true
         imageSupported: true
         persistenceSupported: true
-        extraHints: ["x-caelestia-actions"]
+        extraHints: ["x-calamity-actions", "x-caelestia-actions"]
 
         onNotification: notif => store.add(notif, root.shouldShowPopup())
     }

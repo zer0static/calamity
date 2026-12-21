@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Models
-import Caelestia.Scheme
+import Calamity.Components
+import Calamity.Config
+import Calamity.Models
+import Calamity.Scheme
 import qs.components.controls
 
 ButtonRow {

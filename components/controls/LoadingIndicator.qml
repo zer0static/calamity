@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import M3Shapes
-import Caelestia.Scheme
+import Calamity.Scheme
 import qs.components
 
 MaterialShape {

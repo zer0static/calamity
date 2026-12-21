@@ -1,7 +1,7 @@
 import QtQuick
-import Caelestia
-import Caelestia.Models
-import Caelestia.Multimedia
+import Calamity
+import Calamity.Models
+import Calamity.Multimedia
 
 QtObject {
     property list<string> cwd

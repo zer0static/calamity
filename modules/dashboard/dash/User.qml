@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import M3Shapes
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Multimedia
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Multimedia
+import Calamity.Scheme
 import qs.components
 import qs.components.effects
 import qs.components.filedialog
@@ -147,7 +147,7 @@ Item {
 
         Loader {
             anchors.centerIn: parent
-            sourceComponent: SysInfo.isDefaultLogo ? caelestiaLogo : osLogo
+            sourceComponent: SysInfo.isDefaultLogo ? calamityLogo : osLogo
         }
     }
 
@@ -164,7 +164,7 @@ Item {
     }
 
     Component {
-        id: caelestiaLogo
+        id: calamityLogo
 
         Logo {
             implicitWidth: Tokens.sizes.dashboard.logoSize

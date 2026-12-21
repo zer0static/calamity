@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Models
+import Calamity
+import Calamity.Components
+import Calamity.Config
+import Calamity.Models
 import qs.components
 
 LazyListView {

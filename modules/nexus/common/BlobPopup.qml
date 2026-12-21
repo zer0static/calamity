@@ -1,7 +1,7 @@
 import QtQuick
-import Caelestia.Blobs
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Blobs
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 
 Item {

@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.utils
 import qs.modules.launcher.services

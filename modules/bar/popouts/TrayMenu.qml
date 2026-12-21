@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Widgets
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
 import qs.components
 
 StackView {

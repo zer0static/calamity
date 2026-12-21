@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Caelestia.Config
-import Caelestia.Services
+import Calamity.Config
+import Calamity.Services
 import qs.components
 import qs.components.containers
 import qs.components.widgets

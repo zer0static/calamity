@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Config
-import Caelestia.Multimedia
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Multimedia
+import Calamity.Scheme
 import qs.components
 import qs.components.controls
 

@@ -5,9 +5,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import M3Shapes
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Components
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 import qs.services
 import qs.utils

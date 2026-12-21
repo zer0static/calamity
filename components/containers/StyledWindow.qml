@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Caelestia.Config
+import Calamity.Config
 import qs.services
 
 // qmllint disable uncreatable-type
@@ -16,7 +16,7 @@ PanelWindow {
     required property string name
     property int animType: StyledWindow.Fade
 
-    WlrLayershell.namespace: `caelestia-${name}`
+    WlrLayershell.namespace: `calamity-${name}`
     color: "transparent"
 
     contentItem.Config.screen: screen.name

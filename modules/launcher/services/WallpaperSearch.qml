@@ -1,8 +1,8 @@
 pragma Singleton
 
 import QtQuick
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.utils
 
 Searcher {

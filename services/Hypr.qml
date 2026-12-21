@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Caelestia.I18n
-import Caelestia.Services
+import Calamity.I18n
+import Calamity.Services
 import qs.components.misc
 
 Singleton {
@@ -133,7 +133,7 @@ Singleton {
         const keys = ["Caps_Lock", "Num_Lock", "code:66"];
         const flags = "{ locked = true, non_consuming = true, ignore_mods = true, release = true, transparent = true, submap_universal = true }";
 
-        extras.batchMessage(keys.map(key => `eval hl.bind(${luaString(key)}, hl.dsp.global("caelestia:refreshDevices"), ${flags})`));
+        extras.batchMessage(keys.map(key => `eval hl.bind(${luaString(key)}, hl.dsp.global("calamity:refreshDevices"), ${flags})`));
     }
 
     onFocusedSpecialWorkspaceChanged: {
@@ -172,7 +172,7 @@ Singleton {
     FileView {
         id: kbLayoutFile
 
-        path: Quickshell.env("CAELESTIA_XKB_RULES_PATH") || "/usr/share/X11/xkb/rules/base.lst"
+        path: Quickshell.env("CALAMITY_XKB_RULES_PATH") || "/usr/share/X11/xkb/rules/base.lst"
         onLoaded: {
             const layoutMatch = text().match(/! layout\n([\s\S]*?)\n\n/);
             if (layoutMatch) {

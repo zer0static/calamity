@@ -1,9 +1,9 @@
 import QtQuick
-import Caelestia.Config
-import Caelestia.Models
-import Caelestia.Multimedia
-import Caelestia.Scheme
-import Caelestia.State
+import Calamity.Config
+import Calamity.Models
+import Calamity.Multimedia
+import Calamity.Scheme
+import Calamity.State
 import qs.components
 import qs.components.effects
 

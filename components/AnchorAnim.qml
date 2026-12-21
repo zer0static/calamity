@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import Calamity.Config
 
 AnchorAnimation {
     enum Type {

@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
-import Caelestia
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity
+import Calamity.Config
+import Calamity.Scheme
 
 MouseArea {
     id: root

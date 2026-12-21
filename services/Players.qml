@@ -3,9 +3,9 @@ pragma Singleton
 import QtQml
 import Quickshell
 import Quickshell.Services.Mpris
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import Calamity
+import Calamity.Config
+import Calamity.I18n
 import qs.components.misc
 
 Singleton {

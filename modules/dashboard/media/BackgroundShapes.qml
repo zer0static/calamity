@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import M3Shapes
-import Caelestia.Scheme
+import Calamity.Scheme
 import qs.components
 import qs.services
 

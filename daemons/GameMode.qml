@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.State
+import Calamity
+import Calamity.Config
+import Calamity.I18n
+import Calamity.State
 import qs.services
 
 Scope {

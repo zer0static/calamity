@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
-import Caelestia.Services
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
+import Calamity.Services
 import qs.components
 import qs.utils
 

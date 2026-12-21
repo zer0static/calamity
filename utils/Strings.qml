@@ -1,7 +1,7 @@
 pragma Singleton
 
 import Quickshell
-import Caelestia.I18n
+import Calamity.I18n
 
 Singleton {
     property var _regexCache: ({})

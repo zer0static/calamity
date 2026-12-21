@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia
-import Caelestia.Blobs
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
-import Caelestia.Services
+import Calamity
+import Calamity.Blobs
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
+import Calamity.Services
 import qs.components
 
 Item {

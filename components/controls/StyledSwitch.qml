@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Templates
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 
 Switch {

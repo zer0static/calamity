@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Scheme
-import Caelestia.Services
+import Calamity.Components
+import Calamity.Config
+import Calamity.I18n
+import Calamity.Scheme
+import Calamity.Services
 import qs.components
 
 StyledRect {

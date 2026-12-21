@@ -1,10 +1,10 @@
 import QtQuick
-import Caelestia
-import Caelestia.Config
-import Caelestia.Multimedia
-import Caelestia.Scheme
-import Caelestia.Shaders
-import Caelestia.State
+import Calamity
+import Calamity.Config
+import Calamity.Multimedia
+import Calamity.Scheme
+import Calamity.Shaders
+import Calamity.State
 
 Item {
     id: root

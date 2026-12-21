@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Wayland
-import Caelestia.Config
-import Caelestia.Multimedia
-import Caelestia.Scheme
-import Caelestia.State
+import Calamity.Config
+import Calamity.Multimedia
+import Calamity.Scheme
+import Calamity.State
 import qs.components
 
 WlSessionLockSurface {

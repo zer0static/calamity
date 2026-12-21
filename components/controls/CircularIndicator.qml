@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Templates
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Scheme
+import Calamity.Components
+import Calamity.Config
+import Calamity.Scheme
 import qs.components
 
 BusyIndicator {

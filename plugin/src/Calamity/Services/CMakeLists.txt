@@ -1,0 +1,39 @@
+qml_module(calamity-services
+    URI Calamity.Services
+    SOURCES
+        service.cpp
+        serviceref.cpp
+        beattracker.cpp
+        audiocollector.cpp
+        audioprovider.cpp
+        cavaprovider.cpp
+        tickingservice.cpp
+        sensorslib.cpp
+        cpu.cpp
+        gpu.cpp
+        memory.cpp
+        diskinfo.cpp
+        storage.cpp
+        lyriccandidate.cpp
+        lyrics.cpp
+        sessionmanager.cpp
+        networkusage.cpp
+        hyprdevices.cpp
+        hyprextras.cpp
+        recorder.cpp
+    LIBRARIES
+        Qt::Concurrent
+        Qt::DBus
+        Qt::Network
+        PkgConfig::Pipewire
+        PkgConfig::Aubio
+        PkgConfig::Cava
+        Sensors::Sensors
+        caelestia::caelestia
+        calamity-util
+        calamity-core
+        calamity-config
+    DEPENDENCIES
+        Calamity
+        Calamity.Config
+)

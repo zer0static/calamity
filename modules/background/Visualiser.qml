@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.Scheme
-import Caelestia.Services
+import Calamity.Components
+import Calamity.Config
+import Calamity.Scheme
+import Calamity.Services
 import qs.components
 import qs.services
 

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Caelestia.Services
+import Calamity.Services
 import qs.components.misc
 import qs.services
 
