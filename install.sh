@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
-# Calamity Shell installer — builds the C++ QML plugin, installs it, and deploys the QML shell
-# to ~/.config/quickshell/calamity. Run from a clone of the repository.
+# Calamity Shell installer — builds the C++ QML plugin, installs it, deploys the QML shell
+# to ~/.config/quickshell/calamity and replaces upstream Caelestia / other forks.
+# Works from a clone or piped via curl:
+#   curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/install.sh | bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_URL="${CALAMITY_REPO_URL:-https://github.com/zer0static/caelestia-shell.git}"
+SRC_DIR="${CALAMITY_SRC_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/calamity-shell}"
+_src="${BASH_SOURCE[0]:-}"
+SCRIPT_DIR=""
+if [ -n "$_src" ] && [ -f "$_src" ]; then
+    SCRIPT_DIR="$(cd -- "$(dirname -- "$_src")" && pwd -P)"
+fi
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 QS_DEST="$CONFIG_HOME/quickshell/calamity"
 BUILD_DIR="$CACHE_HOME/calamity/shell-build"
+QML_ROOT=""
 QML_DIRS=(assets components daemons modules services utils scripts sddm)
 QML_FILES=(shell.qml LICENSE)
 ASSUME_YES=0
@@ -33,6 +42,8 @@ Usage: ./install.sh [options]
       --uninstall  Remove the shell config and QML plugin
   -h, --help       Show this help
 
+Running it via curl automatically installs missing Arch dependencies.
+
 Manual dependencies are listed in the README. Arch Linux dependencies can be installed
 automatically with --yes (official packages via pacman, AUR packages via yay or paru).
 USAGE
@@ -55,22 +66,123 @@ done
 if command -v sudo >/dev/null 2>&1; then SUDO=sudo
 elif command -v doas >/dev/null 2>&1; then SUDO=doas
 else die "sudo or doas is required to install the QML plugin."; fi
+# Piped/curl installs can't prompt; behave as --yes automatically.
+[ -t 0 ] || ASSUME_YES=1
+
+QML_ROOT="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || true)"
+[ -n "$QML_ROOT" ] || QML_ROOT="/usr/lib/qt6/qml"
 
 if [ "$UNINSTALL" -eq 1 ]; then
     log "Removing $QS_DEST"
     rm -rf "$QS_DEST"
-    qmlroot="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || printf /usr/lib/qt6/qml)"
-    if [ -d "$qmlroot/Calamity" ]; then
-        log "Removing $qmlroot/Calamity"
-        "$SUDO" rm -rf "$qmlroot/Calamity"
+    if [ -d "$QML_ROOT/Calamity" ]; then
+        log "Removing $QML_ROOT/Calamity"
+        "$SUDO" rm -rf "$QML_ROOT/Calamity"
     fi
     log "Uninstalled."
     exit 0
 fi
 
-if [ ! -f "$SCRIPT_DIR/shell.qml" ] || [ ! -f "$SCRIPT_DIR/CMakeLists.txt" ]; then
-    die "Run this script from inside the Calamity shell repository."
+# If piped via curl (or not run from the repo), fetch/update the repo automatically.
+if [ -z "$SCRIPT_DIR" ] || [ ! -f "$SCRIPT_DIR/shell.qml" ] || [ ! -f "$SCRIPT_DIR/CMakeLists.txt" ]; then
+    command -v git >/dev/null 2>&1 || die "git is required to fetch Calamity Shell."
+    if [ -d "$SRC_DIR/.git" ]; then
+        info "Updating Calamity Shell source in $SRC_DIR..."
+        git -C "$SRC_DIR" pull --ff-only || warn "Could not update $SRC_DIR; continuing with existing checkout."
+    else
+        info "Cloning Calamity Shell into $SRC_DIR..."
+        mkdir -p "$(dirname "$SRC_DIR")"
+        git clone "$REPO_URL" "$SRC_DIR"
+    fi
+    SCRIPT_DIR="$SRC_DIR"
 fi
+
+# Replace upstream Caelestia and other forks so only Calamity remains.
+remove_conflicts() {
+    local cfg pkg name entry config_dir qs_conf qml_root
+
+    # Stop running shell instances (upstream, forks and old Calamity).
+    if command -v qs >/dev/null 2>&1; then
+        for name in caelestia cykler-caelestia vacuited midnight-shell calamity; do
+            qs -c "$name" kill >/dev/null 2>&1 || true
+        done
+    fi
+    pkill -x qs >/dev/null 2>&1 || true
+
+    # Remove conflicting Arch shell packages (keep caelestia-lib / the CLI).
+    if command -v pacman >/dev/null 2>&1; then
+        pkgs=()
+        while IFS= read -r pkg; do
+            case "$pkg" in
+                caelestia-shell|caelestia-shell-git|calamity-shell|calamity-shell-git|cykler-caelestia-shell|cykler-caelestia-shell-git|vacuited-shell|vacuited-shell-git|midnight-shell)
+                    pkgs+=("$pkg") ;;
+            esac
+        done < <(pacman -Qq 2>/dev/null || true)
+        if [ ${#pkgs[@]} -gt 0 ]; then
+            info "Removing conflicting shell packages: ${pkgs[*]}"
+            "$SUDO" pacman -R --noconfirm "${pkgs[@]}" || warn "Could not remove conflicting package(s): ${pkgs[*]}"
+        fi
+    fi
+
+    # Migrate the old upstream shell config to ~/.config/calamity if needed.
+    if [ -d "$CONFIG_HOME/caelestia" ]; then
+        mkdir -p "$CONFIG_HOME/calamity"
+        for cfg in shell.json shell-tokens.json; do
+            if [ -f "$CONFIG_HOME/caelestia/$cfg" ] && [ ! -f "$CONFIG_HOME/calamity/$cfg" ]; then
+                cp -a "$CONFIG_HOME/caelestia/$cfg" "$CONFIG_HOME/calamity/$cfg"
+                info "Migrated ~/.config/caelestia/$cfg to ~/.config/calamity/$cfg"
+            fi
+        done
+        if [ -d "$CONFIG_HOME/caelestia/monitors" ] && [ ! -e "$CONFIG_HOME/calamity/monitors" ]; then
+            cp -a "$CONFIG_HOME/caelestia/monitors" "$CONFIG_HOME/calamity/monitors"
+        fi
+    fi
+
+    # Remove old user shell configs from upstream and forks.
+    for name in caelestia cykler-caelestia vacuited midnight-shell vacuited-shell; do
+        for config_dir in "$CONFIG_HOME/quickshell/$name" "$CONFIG_HOME/quickshell/$name.bak"*; do
+            [ -e "$config_dir" ] || [ -L "$config_dir" ] || continue
+            info "Removing old shell config: $config_dir"
+            rm -rf "$config_dir"
+        done
+    done
+
+    # Remove old system config directories from packaged upstream/forks.
+    for config_dir in /etc/xdg/quickshell/caelestia /etc/xdg/quickshell/cykler-caelestia /etc/xdg/quickshell/vacuited /usr/local/etc/xdg/quickshell/caelestia /usr/local/etc/xdg/quickshell/cykler-caelestia /usr/local/etc/xdg/quickshell/vacuited; do
+        if [ -d "$config_dir" ]; then
+            info "Removing old system config: $config_dir"
+            "$SUDO" rm -rf "$config_dir"
+        fi
+    done
+
+    # Remove old shell QML modules. caelestia-lib owns Caelestia/Ipc, so keep that module.
+    for qml_root in "$QML_ROOT" /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/local/lib/qt6/qml; do
+        [ -d "$qml_root" ] || continue
+        if [ -d "$qml_root/Caelestia" ]; then
+            info "Removing old Caelestia shell modules from $qml_root/Caelestia (keeping Ipc)"
+            for entry in "$qml_root/Caelestia"/* "$qml_root/Caelestia"/.[!.]*; do
+                [ -e "$entry" ] || continue
+                [ "$(basename "$entry")" = "Ipc" ] && continue
+                "$SUDO" rm -rf "$entry"
+            done
+        fi
+        if [ -d "$qml_root/Calamity" ]; then
+            info "Removing previous Calamity QML plugin from $qml_root/Calamity"
+            "$SUDO" rm -rf "$qml_root/Calamity"
+        fi
+        for old_dir in "$qml_root/CyklerCaelestia" "$qml_root/Vacuited" "$qml_root/MiDnight"; do
+            [ -d "$old_dir" ] && "$SUDO" rm -rf "$old_dir"
+        done
+    done
+
+    # Remove legacy fork plugin library directories.
+    for config_dir in /usr/lib/calamity /usr/lib64/calamity; do
+        if [ -d "$config_dir" ]; then
+            info "Removing legacy plugin directory: $config_dir"
+            "$SUDO" rm -rf "$config_dir"
+        fi
+    done
+}
 
 if command -v pacman >/dev/null 2>&1 && [ "$SKIP_DEPS" -eq 0 ] && [ "$QML_ONLY" -eq 0 ]; then
     PAC_DEPS=(git cmake ninja pkgconf gcc qt6-base qt6-declarative qt6-shadertools qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-imageformats qt6-wayland qt6-5compat libqalculate pipewire aubio taglib lm_sensors fish bash python python-pyte wl-clipboard hyprland brightnessctl ddcutil networkmanager power-profiles-daemon)
@@ -101,12 +213,12 @@ if command -v pacman >/dev/null 2>&1 && [ "$SKIP_DEPS" -eq 0 ] && [ "$QML_ONLY" 
     fi
 fi
 
+remove_conflicts
+
 if [ "$QML_ONLY" -eq 0 ]; then
     for cmd in cmake ninja pkg-config; do
         command -v "$cmd" >/dev/null 2>&1 || die "Missing build tool '$cmd'. Install dependencies (see README)."
     done
-    QML_ROOT="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || true)"
-    [ -n "$QML_ROOT" ] || QML_ROOT="/usr/lib/qt6/qml"
 
     if [ "$CLEAN_BUILD" -eq 1 ]; then rm -rf "$BUILD_DIR"; fi
     mkdir -p "$BUILD_DIR"

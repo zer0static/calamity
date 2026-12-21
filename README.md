@@ -190,10 +190,12 @@ its own settings.
 ### One-command installer (Arch Linux)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/install.sh | bash
 ```
 
-The installer clones/updates the repo in `~/.local/share/calamity-shell`, builds the C++ QML plugin, installs it, deploys the QML shell to `~/.config/quickshell/calamity`, and can install missing Arch dependencies automatically.
+(or `curl -fsSL https://raw.githubusercontent.com/zer0static/caelestia-shell/main/bootstrap.sh | bash`)
+
+The installer fetches/updates the repo in `~/.local/share/calamity-shell`, builds the C++ QML plugin, installs it, deploys the QML shell to `~/.config/quickshell/calamity`, and installs missing Arch dependencies automatically when run via curl. It also replaces any existing Caelestia / fork installation: stops running shell instances, removes conflicting AUR packages, old `~/.config/quickshell/caelestia` / fork configs, old `Caelestia` shell QML modules (keeping `Caelestia/Ipc` from `caelestia-lib`), and migrates old `shell.json` / `shell-tokens.json` to `~/.config/calamity`.
 
 Or clone and run it directly:
 
