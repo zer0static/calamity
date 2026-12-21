@@ -271,6 +271,13 @@ class AppearanceTransparency : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, blurEnabled, true)
 };
 
+class AppearanceBlur : public settings::ObjectNode {
+    CONFIG_NODE(AppearanceBlur, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(int, strength, 8)
+    CONFIG_GLOBAL_PROPERTY(int, passes, 1)
+};
+
 class AppearanceConfig : public settings::ObjectNode {
     CONFIG_NODE(AppearanceConfig, settings::ObjectNode)
 
@@ -282,6 +289,7 @@ class AppearanceConfig : public settings::ObjectNode {
     CONFIG_SUBOBJECT(AppearanceFont, font)
     CONFIG_GLOBAL_SUBOBJECT(AppearanceAnim, anim)
     CONFIG_GLOBAL_SUBOBJECT(AppearanceTransparency, transparency)
+    CONFIG_GLOBAL_SUBOBJECT(AppearanceBlur, blur)
 };
 
 } // namespace calamity::shell::config

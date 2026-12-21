@@ -156,5 +156,32 @@ PageBase {
             checked: Colours.mode === ColoursImpl.Dark
             onToggled: Colours.setMode(checked ? ColoursImpl.Dark : ColoursImpl.Light)
         }
+
+        // Blur tuning
+        SectionHeader {
+            text: Tr.tr("Blur tuning")
+        }
+
+        StepperRow {
+            first: true
+            label: Tr.tr("Blur strength")
+            subtext: Tr.tr("Native Hyprland blur size (higher is stronger)")
+            value: Config.appearance.blur.strength
+            from: 1
+            to: 30
+            stepSize: 1
+            onMoved: v => GlobalConfig.appearance.blur.strength = Math.round(v)
+        }
+
+        StepperRow {
+            last: true
+            label: Tr.tr("Blur passes")
+            subtext: Tr.tr("Number of native blur passes")
+            value: Config.appearance.blur.passes
+            from: 1
+            to: 6
+            stepSize: 1
+            onMoved: v => GlobalConfig.appearance.blur.passes = Math.round(v)
+        }
     }
 }

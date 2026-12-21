@@ -24,14 +24,38 @@ Scope {
         }
     }
 
-    Component.onCompleted: root.requestReloadHyprRules()
+    function applyBlurTuning(): void {
+        const blur = GlobalConfig.appearance.blur;
+        Hypr.extras.applyOptions({
+            "decoration:blur:size": Math.max(1, Math.round(blur.strength)),
+            "decoration:blur:passes": Math.max(1, Math.round(blur.passes))
+        });
+    }
+
+    Component.onCompleted: {
+        root.requestReloadHyprRules();
+        root.applyBlurTuning();
+    }
 
     Connections {
         function onConfigReloaded(): void {
             root.reloadHyprRules();
+            root.applyBlurTuning();
         }
 
         target: Hypr
+    }
+
+    Connections {
+        function onStrengthChanged(): void {
+            root.applyBlurTuning();
+        }
+
+        function onPassesChanged(): void {
+            root.applyBlurTuning();
+        }
+
+        target: GlobalConfig.appearance.blur
     }
 
     Connections {
@@ -76,4 +100,32 @@ Scope {
         interval: Tokens.anim.durations.expressiveSlowEffects
         onTriggered: root.requestReloadHyprRules()
     }
+    InternalIpc.Handler {
+        function strength(): string {
+            return String(GlobalConfig.appearance.blur.strength);
+        }
+
+        function passes(): string {
+            return String(GlobalConfig.appearance.blur.passes);
+        }
+
+        function setStrength(value: string): string {
+            const parsed = parseInt(value);
+            if (isNaN(parsed))
+                return "Invalid strength";
+            GlobalConfig.appearance.blur.strength = Math.max(1, Math.min(30, parsed));
+            return strength();
+        }
+
+        function setPasses(value: string): string {
+            const parsed = parseInt(value);
+            if (isNaN(parsed))
+                return "Invalid passes";
+            GlobalConfig.appearance.blur.passes = Math.max(1, Math.min(6, parsed));
+            return passes();
+        }
+
+        target: "blur"
+    }
+
 }

@@ -415,6 +415,10 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "enabled": false,
             "base": 0.85,
             "layers": 0.4
+        },
+        "blur": {
+            "strength": 8,
+            "passes": 1
         }
     },
     "general": {
