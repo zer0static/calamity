@@ -71,10 +71,16 @@ PageBase {
         }
 
         ToggleRow {
-            last: true
             text: Tr.tr("Weather")
             checked: Config.dashboard.showWeather
             onToggled: GlobalConfig.dashboard.showWeather = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("GitHub")
+            checked: Config.dashboard.showGithub
+            onToggled: GlobalConfig.dashboard.showGithub = checked
         }
 
         // Performance widgets

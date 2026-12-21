@@ -222,5 +222,28 @@ PageBase {
             active: root.gpuItems[GlobalConfig.services.gpuType]
             onSelected: item => GlobalConfig.services.gpuType = root.gpuItems.indexOf(item)
         }
+        // GitHub
+        SectionHeader {
+            text: Tr.tr("GitHub")
+        }
+
+        TextFieldRow {
+            first: true
+            label: Tr.tr("Username")
+            subtext: Tr.tr("GitHub username for the dashboard contributions panel")
+            value: GlobalConfig.general.github.username
+            placeholderText: "octocat"
+            onEditingFinished: value => GlobalConfig.general.github.username = value.trim()
+        }
+
+        TextFieldRow {
+            last: true
+            label: Tr.tr("Token")
+            subtext: Tr.tr("Optional personal access token for private contributions")
+            value: GlobalConfig.general.github.token
+            placeholderText: "ghp_..."
+            onEditingFinished: value => GlobalConfig.general.github.token = value.trim()
+        }
+
     }
 }

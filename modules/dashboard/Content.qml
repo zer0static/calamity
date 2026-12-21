@@ -8,6 +8,7 @@ import Calamity.Config
 import Calamity.I18n
 import qs.components
 import qs.components.filedialog
+import qs.modules.dashboard.github
 
 Item {
     id: root
@@ -40,6 +41,12 @@ Item {
                 iconName: "cloud",
                 text: Tr.tr("Weather"),
                 enabled: Config.dashboard.showWeather
+            },
+            {
+                component: githubComponent,
+                iconName: "code",
+                text: Tr.tr("GitHub"),
+                enabled: Config.dashboard.showGithub
             }
         ];
         return allTabs.filter(tab => tab.enabled);
@@ -184,6 +191,12 @@ Item {
                 id: weatherComponent
 
                 WeatherTab {}
+            }
+
+            Component {
+                id: githubComponent
+
+                GithubTab {}
             }
 
             Behavior on contentX {

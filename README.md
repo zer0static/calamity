@@ -419,6 +419,10 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "general": {
         "logo": "",
         "showOverFullscreen": false,
+        "github": {
+            "username": "",
+            "token": ""
+        },
         "mediaGifSpeedAdjustment": 300,
         "sessionGifSpeed": 0.7,
         "apps": {
@@ -664,6 +668,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "showMedia": true,
         "showPerformance": true,
         "showWeather": true,
+        "showGithub": true,
         "mediaUpdateInterval": 500,
         "resourceUpdateInterval": 1000,
         "dragThreshold": 50,

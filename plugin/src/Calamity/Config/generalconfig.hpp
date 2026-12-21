@@ -99,6 +99,13 @@ class GeneralBattery : public settings::ObjectNode {
     CONFIG_PROPERTY(int, criticalLevel, 3)
 };
 
+class GeneralGithub : public settings::ObjectNode {
+    CONFIG_NODE(GeneralGithub, settings::ObjectNode)
+
+    CONFIG_GLOBAL_PROPERTY(QString, username, {})
+    CONFIG_GLOBAL_PROPERTY(QString, token, {})
+};
+
 class GeneralConfig : public settings::ObjectNode {
     CONFIG_NODE(GeneralConfig, settings::ObjectNode)
 
@@ -110,6 +117,7 @@ class GeneralConfig : public settings::ObjectNode {
     CONFIG_GLOBAL_SUBOBJECT(GeneralApps, apps)
     CONFIG_GLOBAL_SUBOBJECT(GeneralIdle, idle)
     CONFIG_GLOBAL_SUBOBJECT(GeneralBattery, battery)
+    CONFIG_GLOBAL_SUBOBJECT(GeneralGithub, github)
 };
 
 } // namespace calamity::shell::config
